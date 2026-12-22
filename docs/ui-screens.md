@@ -1,0 +1,96 @@
+# Screens and layout (Time-li)
+
+**Source of truth: the owner's reference screenshots in `docs/reference/`** (five images). Where this document and a screenshot disagree, the screenshot wins. Items not visible in the screenshots are marked [ASSUMED].
+
+The screen reached from the top-right menu is called **Preferences**. Where the spec says "Settings", it means this screen. Phone, portrait; every screen works left-to-right and fully right-to-left (Hebrew). English labels spell it "Mikva"; the header reads "Time-li".
+
+## Visual language
+
+- **Pink = period, blue = Mikva, purple = ovulation, soft grey = clean days.**
+- **Filled circle = recorded (actual). Outlined circle = predicted.**
+- The **selected day** has a rounded black square outline. It is the default date when the Add Period dialog opens.
+- With "Enable Hebrew Dates" on, each day shows its Hebrew date below the Gregorian number, the month header shows the Hebrew month or months, and the cards show the Hebrew date. With it off (screenshot 5) only Gregorian dates are shown. **There is no fully Hebrew calendar view.**
+- [ASSUMED] Dark mode uses the same hues adjusted for contrast. Filled versus outlined, not color alone, carries the meaning.
+
+## Main screen (screenshots 1, 2 and 5)
+
+**Header:** a sunset icon on the left (opens the sunset flow, which asks which location to use), the title "Time-li" in the middle, and a menu icon on the right that opens Preferences.
+
+**Cards (display only, no tap action):**
+1. **Next Period** (pink): date of the next predicted start (Hebrew and Gregorian when Hebrew dates are on). When the period is current it shows the **day number** instead of the date (for example "Day 3"). During pregnancy mode it becomes **Last Period** and keeps the pre-pregnancy start date.
+2. **Predicted Mikva** (blue, Mikva mode only): the predicted Mikva date. When the Mikva date is today, it shows "Tonight" instead of the date. On each of the 7 clean days it shows which day it is (for example "3 of 7"), **switches to a white background, and its header changes to match.**
+3. **Fertile Window**, **below the two cards**, only when ovulation tracking is on: the ovulation day in large type and the window range smaller below it.
+
+There is **no "today's status" card.**
+
+**Calendar:** previous and next month arrows, the month name (with the Hebrew months below it when Hebrew dates are on), and a calendar icon showing today's date number that jumps back to today. Sunday is the first column.
+- Period days: filled pink when recorded, outlined pink when predicted (a predicted period shows its whole predicted length).
+- Clean days: **soft grey filled circles**. They are never predicted: they appear at once, on their expected days, when she marks the period as ended, and count as recorded with nothing to confirm. After "Hefsek on this day (restart clean days)" the tapped day is the new Hefsek day, the clean days show for the 7 days after it, and earlier marks since the end of the period are removed.
+- Mikva date: filled blue when recorded, outlined blue when predicted.
+- Ovulation: purple, outlined when predicted. The fertile window is a soft purple band. [ASSUMED]
+- The selected day: rounded black square.
+- **Selecting a day marked as a period opens the Edit Period dialog** (start and end dates and, for each day, flow, spotting/bleeding and notes). Marking the period as ended there is what assumes the Hefsek; there is no separate Hefsek button.
+- **Tapping a day that is not a period** opens a small dialog: Add Period, Add Note, Log Spotting/Bleeding. **Tapping a clean day** offers "Hefsek on this day (restart clean days)". The tapped day is the new Hefsek day.
+
+**Buttons below the calendar (dynamic, depend on what is enabled):**
+
+| Button | Shown when | What it does |
+|---|---|---|
+| **Add Period** | always | Opens the add-period dialog with the selected day preselected as the start date. |
+| **Ovulation** | ovulation tracking is on | Opens the ovulation dialog to edit the ovulation day or the fertile window. |
+| **Pill Stopped** / **Patch Removed** / **Ring Removed** (by method; the screenshots call it "Change Period") | birth-control calculations are on | Records the actual stop or removal date, bringing the current predicted period forward or delaying it. |
+| **Skip Period** (the screenshots call it "Edit Period") | birth-control calculations are on | Marks the predicted period as skipped. Faded when not applicable to the selected day. |
+
+**Period History list** (when "Show List View on Main Screen" is on): the last **three** periods, each with its start date and length in days, a red dot, and a pencil icon to edit. The full history (the last 25 periods) and the statistics are on their own screen.
+
+## Preferences screen (screenshots 3 and 4)
+
+**A sub-option appears only when its main toggle is on.** Names are taken from the screenshots.
+
+**General**
+- Pregnancy Mode (toggle; pauses predictions and all reminders, spec 18)
+- Enable Hebrew Dates (toggle; no sub-option)
+- Show Multiple Future Periods (toggle): off shows one prediction, on shows six.
+- Enable Ovulation Tracking (toggle)
+- Show List View on Main Screen (toggle)
+- Reminders (opens the reminders screen: global toggle with the permission note, per-type toggles and times, clean-day times and the daylight-saving choice)
+- Track Flow (toggle). When on, three sub-toggles appear: **General** (the 1 to 5 flow scale), **Pads** and **Tampons** (daily counts).
+
+**Enable Mikva Use**
+- Enable Mikva Use (toggle). When on, these appear:
+  - The tradition row, for example "5 Days (Ashkenazi)" or "4 Days (Sephardi)": the minimum days, which are also the assumed period length. Chosen in the first-run setup.
+  - **Enable Day/Night Selection** (toggle): when off, the "began at night" option is hidden.
+  - **Veset Calculation**, showing the current type (for example "Haflaga / interval"). Locked with a note and a feedback link when birth-control calculations are on.
+- When Mikva mode is off, all of this and every Mikva notification is hidden.
+
+**Birth Control**
+- Type (none, pill, patch, ring, IUD, implant, injection).
+- Calculate Period Based on Birth Control (toggle; pill, patch and ring only). When on, **Days After Birth Control Stop** appears (default **2**, editable).
+
+**About**
+- Language, Send Feedback ("Report bugs or suggest features"), and **Buy the Developer a Coffee** ("Support future updates and development"), which opens buymeacoffee.com/rabr in the browser.
+- [ASSUMED] Still to place near these: theme, location, replay tutorial, the disclaimer, the halachic disclaimer (Mikva mode only, with the yoatzot.org link) and the "Your data" explanation, grouped around Feedback (spec 27).
+
+## Other screens (not in the screenshots)
+
+| Screen | Contents |
+|---|---|
+| **Add period** | Start date (calendar picker, no keyboard), end date, "began at night" (Mikva mode and Day/Night Selection on). |
+| **Ovulation dialog** | Edit the predicted ovulation day (which changes the offset for future cycles) and the fertile window (default 5 days before and 2 after). |
+| **Day without a period** | A small dialog with Add Period, Add Note and Log Spotting/Bleeding. |
+| **Veset** (Mikva mode) | Reached from Veset Calculation: Beinonit, Chodesh, Haflaga or Track all (no "none"); under Track all with nothing established, three suggested start days. |
+| **Birth control details** | Pack type, scheduled dates for IUD, implant and injection, reminder settings. |
+| **Health reminders** | Breast self-exam and Pap smear: enable, last completed date, record completion (under Reminders). |
+| **History and statistics** | The last 25 periods; statistics as a list of start date, period length (days) and cycle length (days), with averages, shortest and longest, regularity, and ovulation statistics when ovulation tracking is on. No chart. |
+| **Location** | Saved location, search by city or zip code, current location; always asks first. |
+| **First-run setup, then tutorial** | See `onboarding.md`. |
+
+## Markers not in the screenshots (proposed, same style)
+
+| Marker | Meaning |
+|---|---|
+| Small dot | Day with a note |
+| Droplet | Logged bleeding that is not a period |
+| Veset mark | Veset day by type. Under Track all, only the first day of each of the three possibilities is marked "suggested". |
+| Night onah | A Veset whose onah is the night: a **half circle on the bottom half of its prediction circle marker** |
+| Pregnancy banner | Pregnancy mode is on |

@@ -1,0 +1,106 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { addDays, parseCalendarDate as d } from "../src/engine/calendarDate.ts";
+import { isExpired, MAX_PERIODS, purgeExpired, retentionCutoff } from "../src/engine/retention.ts";
+import type { PeriodRecord, TrackingRecords } from "../src/engine/types.ts";
+
+function period(id: string, start: string, flowScale?: number): PeriodRecord {
+  const s = d(start);
+  return {
+    id,
+    start: s,
+    end: addDays(s, 4),
+    endConfirmed: true,
+    startedAtNight: false,
+    timezoneId: "Asia/Jerusalem",
+    flow: flowScale === undefined ? [] : [{ date: s, scale: flowScale }],
+  };
+}
+
+/** n periods 28 days apart. p1 is the newest, so p<n> is the oldest. */
+function many(n: number, newestStart = "2026-12-01"): PeriodRecord[] {
+  return Array.from({ length: n }, (_, i) => period(`p${i + 1}`, addDays(d(newestStart), -28 * i)));
+}
+
+test("the limit is 25 periods", () => {
+  assert.equal(MAX_PERIODS, 25);
+});
+
+test("no cutoff while fewer than 25 periods exist", () => {
+  assert.equal(retentionCutoff([]), null);
+  assert.equal(retentionCutoff(many(24)), null);
+  assert.equal(isExpired(d("2000-01-01"), many(24)), false);
+});
+
+test("with exactly 25 periods the cutoff is the oldest period's start", () => {
+  const periods = many(25);
+  const oldest = periods[24]!.start;
+  assert.equal(retentionCutoff(periods), oldest);
+  assert.equal(isExpired(oldest, periods), false); // the cutoff day itself is kept
+  assert.equal(isExpired(addDays(oldest, -1), periods), true);
+});
+
+test("with more than 25 periods the cutoff is the 25th newest", () => {
+  const periods = many(30);
+  assert.equal(retentionCutoff(periods), periods[24]!.start);
+});
+
+test("a long gap such as a pregnancy does not shorten the history", () => {
+  // 24 recent periods, then a gap of about two years, then 1 older period: still all 25 kept.
+  const recent = many(24, "2026-12-01");
+  const old = period("old", "2023-01-01");
+  const { data, removed } = purgeExpired({ periods: [old, ...recent], notes: [], bleeding: [] });
+  assert.deepEqual(removed, { periods: 0, notes: 0, bleeding: 0 });
+  assert.equal(data.periods.length, 25);
+});
+
+test("the 26th period removes the oldest, with notes and bleeding before the new oldest start", () => {
+  const periods = many(26);
+  const keptOldest = periods[24]!; // 25th newest, the new oldest
+  const dropped = periods[25]!; // 26th newest, removed
+  const data: TrackingRecords = {
+    periods,
+    notes: [
+      { date: addDays(dropped.start, 1), text: "belongs to the dropped period" },
+      { date: keptOldest.start, text: "on the cutoff day" },
+      { date: d("2026-12-10"), text: "recent" },
+    ],
+    bleeding: [
+      { id: "b1", date: addDays(dropped.start, 2), text: "" },
+      { id: "b2", date: addDays(keptOldest.start, 2), text: "" },
+    ],
+  };
+  const { data: out, removed } = purgeExpired(data);
+  assert.deepEqual(removed, { periods: 1, notes: 1, bleeding: 1 });
+  assert.equal(out.periods.length, 25);
+  assert.ok(!out.periods.some((p) => p.id === dropped.id));
+  assert.deepEqual(out.notes.map((n) => n.text), ["on the cutoff day", "recent"]);
+  assert.deepEqual(out.bleeding.map((b) => b.id), ["b2"]);
+});
+
+test("flow stays with its kept period and goes with a removed one", () => {
+  const periods = [period("kept", "2026-12-01", 3), ...many(25, "2026-11-01").map((p) => ({ ...p }))];
+  const oldestStart = periods.map((p) => p.start).sort()[0]!;
+  const oldest = periods.find((p) => p.start === oldestStart)!;
+  const withFlow = periods.map((p) => (p.id === oldest.id ? { ...p, flow: [{ date: p.start, scale: 5 }] } : p));
+  const { data } = purgeExpired({ periods: withFlow, notes: [], bleeding: [] });
+  assert.equal(data.periods.find((p) => p.id === "kept")?.flow[0]?.scale, 3);
+  assert.ok(!data.periods.some((p) => p.id === oldest.id));
+});
+
+test("nothing is removed below 25 periods, however old the records are", () => {
+  const data: TrackingRecords = {
+    periods: many(24),
+    notes: [{ date: d("2015-06-01"), text: "very old note" }],
+    bleeding: [],
+  };
+  const result = purgeExpired(data);
+  assert.equal(result.data, data);
+  assert.deepEqual(result.removed, { periods: 0, notes: 0, bleeding: 0 });
+});
+
+test("purge never mutates its input", () => {
+  const data: TrackingRecords = { periods: many(27), notes: [], bleeding: [] };
+  purgeExpired(data);
+  assert.equal(data.periods.length, 27);
+});

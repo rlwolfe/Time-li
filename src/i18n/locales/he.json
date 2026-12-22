@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "Time-li"
+  },
+  "calendar": {
+    "today": "היום",
+    "weekStart": "ראשון"
+  },
+  "actions": {
+    "addPeriod": "הוספת מחזור",
+    "addNote": "הוספת הערה",
+    "save": "שמירה",
+    "cancel": "ביטול",
+    "delete": "מחיקה",
+    "logSpottingBleeding": "רישום כתם/דימום",
+    "restartCleanDays": "הפסק טהרה ביום זה (התחלת ימים נקיים מחדש)",
+    "skipPeriod": "דילוג על מחזור",
+    "pillStopped": "הפסקת גלולות",
+    "patchRemoved": "הסרת מדבקה",
+    "ringRemoved": "הוצאת טבעת"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "language": "שפה",
+    "theme": {
+      "system": "לפי המערכת",
+      "light": "בהיר",
+      "dark": "כהה"
+    },
+    "privacyAndDisclaimer": "פרטיות והבהרה",
+    "showHebrewDates": "הפעלת תאריכים עבריים"
+  },
+  "notifications": {
+    "permissionDenied": "ההתראות כבויות כי לא ניתנה הרשאה במכשיר זה."
+  },
+  "validation": {
+    "startInFuture": "תאריך ההתחלה לא יכול להיות אחרי היום.",
+    "endBeforeStart": "תאריך הסיום לא יכול להיות לפני תאריך ההתחלה.",
+    "tooLong": "מחזור לא יכול להימשך יותר מ-14 ימים.",
+    "overlapsExisting": "המחזור חופף למחזור אחר שנרשם.",
+    "outsideRetention": "נשמרים רק 25 המחזורים האחרונים וההערות הקשורות אליהם.",
+    "noteTooLong": "הערה יכולה להכיל עד 1,000 תווים.",
+    "noteEmpty": "ההערה ריקה."
+  }
+}

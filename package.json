@@ -1,5 +1,5 @@
 {
-  "name": "time-li-expo",
+  "name": "time-li",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -28,6 +28,7 @@
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },
@@ -37,11 +38,13 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test:engine": "node --test \"tests/**/*.test.ts\""
   },
   "overrides": {
-  "@expo/fingerprint": {
-    "minimatch": "^11.0.10"
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.10"
     }
   },
   "private": true

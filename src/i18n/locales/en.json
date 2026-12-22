@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "Time-li"
+  },
+  "calendar": {
+    "today": "Today",
+    "weekStart": "Sunday"
+  },
+  "actions": {
+    "addPeriod": "Add period",
+    "addNote": "Add note",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "logSpottingBleeding": "Log spotting/bleeding",
+    "restartCleanDays": "Hefsek on this day (restart clean days)",
+    "skipPeriod": "Skip Period",
+    "pillStopped": "Pill Stopped",
+    "patchRemoved": "Patch Removed",
+    "ringRemoved": "Ring Removed"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "privacyAndDisclaimer": "Privacy and disclaimer",
+    "showHebrewDates": "Enable Hebrew Dates"
+  },
+  "notifications": {
+    "permissionDenied": "Notifications are off because permission is not granted on this device."
+  },
+  "validation": {
+    "startInFuture": "The start date cannot be after today.",
+    "endBeforeStart": "The end date cannot be before the start date.",
+    "tooLong": "A period cannot be longer than 14 days.",
+    "overlapsExisting": "This period overlaps another recorded period.",
+    "outsideRetention": "Only the 25 most recent periods and their notes are kept.",
+    "noteTooLong": "A note can be at most 1,000 characters.",
+    "noteEmpty": "The note is empty."
+  }
+}

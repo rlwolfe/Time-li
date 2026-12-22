@@ -1,0 +1,299 @@
+# Time-li: Requirements Specification
+
+**App name:** Time-li (header, feedback subject and strings). English labels spell it "Mikva" (per the screenshots); this document writes "Mikvah". This is the consolidated spec from Parts 1 to 5 plus all answers, revision 3 (2026-12-22). Section numbers follow the original parts so items can be traced back.
+
+**Status tags**
+- **[AGREED]** requirement or accepted decision.
+- **[ASSUMED]** my reading of your answer or a working default; confirm or correct it (listed in `open-questions.md`).
+- **[RAV]** needs a rabbi-approved worked example before the rule is implemented.
+
+**Terminology:** "scheduled date", never "due date" or "overdue" (use "past the scheduled date").
+**Change control:** calculation rules change only with the owner's approval, and tests change with them.
+
+---
+
+## 1. Product purpose [AGREED]
+
+A personal period and Mikvah tracking application for Android and iOS: period and cycle tracking, Veset calculations and predictions, Mikvah tracking and reminders, ovulation and fertile-window predictions, birth-control calculations and reminders, pregnancy mode, health reminders, and calendar-based history, notes and statistics.
+
+All calculations and personal tracking data are handled locally on the device. No account or registration.
+
+## 2. Platforms and development [AGREED]
+
+- Android and iOS from one codebase (React Native with Expo, TypeScript). Windows development, Android first; a Mac and iPhone are available occasionally.
+- Minimize platform-specific native code; platform differences in notifications are acceptable where necessary.
+- Prioritize maintainability. Version 1 is phone only, portrait only, single user. Tablet, landscape and accessibility later.
+
+## 3. Languages and calendar [AGREED]
+
+English, French, Russian, Hebrew. Gregorian is the default in every language; users can turn on "Enable Hebrew Dates" to show the Hebrew date under each Gregorian date. **There is no fully Hebrew calendar view** in the first release (too complex for the initial stages). Week starts on Sunday. Hebrew is fully right-to-left, including navigation, calendars, dialogs and relevant icons.
+
+## 4. Appearance [AGREED]
+
+Follows the device light/dark setting; the user can choose light or dark. The calendar is the primary screen.
+
+## 5. Privacy and data storage
+
+- [AGREED] Tracking data is stored locally. No account, login or server-side storage. No analytics or crash reporting that collects personal information. No app-level encryption; OS backups are acceptable if the user enabled them. No app lock in version 1.
+- [AGREED] No database or extra storage complexity without a clear reason and approval. [ASSUMED] One versioned JSON document, no database.
+- [AGREED] **The app never uses any information from the user without asking and telling her each time** (location in particular, see 20.2). The only network use is the location search (only the typed text is sent).
+- [AGREED] Settings has a short, simple explanation of all data used or collected, and a disclaimer section (see 27).
+
+## 6. Data retention [AGREED]
+
+- **The app keeps the 25 most recent periods and their connected data.** There is no time limit, so a pregnancy or other long gap does not shorten the history. Older periods and their connected data are deleted.
+- Connected data: the daily flow stored in each period, and notes and bleeding entries dated on or after the start date of the oldest kept period. The purge runs **only when a new entry is added**. [ASSUMED] Nothing is deleted while fewer than 25 periods exist.
+- Settings and reminder anchors are not tracking records and are never purged (last completed dates, scheduled dates for IUD/implant/injection, saved location, selected Veset).
+- [ASSUMED] A period is judged by its start date, notes and bleeding entries by their own date. A new period older than the 25 most recent, or a note or bleeding entry dated before the oldest kept period once 25 are stored, is rejected because it would be deleted immediately.
+- Backup and import (later release) apply the same 25-period rule.
+
+## 7. First-release scope [AGREED]
+
+Everything agreed is in the first public release. Deferred and not allowed to delay it: backup and restore; phone-to-phone transfer.
+
+## 8. Documentation and code quality [AGREED]
+
+Concise, accurate documentation of important logic. Calculation rules live in centralized, testable logic. Rule changes need approval and matching test updates. Never claim tests passed unless they were run and passed.
+
+---
+
+## 9. Period tracking
+
+### 9.1 Adding a period [AGREED]
+- Adding a period requires only a start date; the app assumes an end date. The user can edit start and end dates and individual daily flow records.
+- "Period began at night" is visible only when Mikvah mode is on **and the Preferences toggle "Enable Day/Night Selection" is on**. The user selects the civil date the night began. **A night start counts as starting the following day**: the minimum days are counted from that next day and the Hebrew date is the next day's. Example (Ashkenazi): a period that starts the night of 7 November counts from 8 November, so its assumed end is 12 November and it is recorded as a 6-day period.
+
+### 9.2 Assumed duration [AGREED]
+- Mikvah mode off: assume 5 days; after at least three recorded periods, use the average of the last three.
+- Mikvah mode on: the assumed (and predicted) period length is the tradition's minimum days: **Ashkenazi 5, Sephardi 4**. It is set in the first-run setup when the user turns Mikvah mode on there and chooses a tradition (and follows the tradition setting if she changes it later). The average is not used. Assumed and confirmed ends are distinguishable. Period duration and the minimum waiting days are separate concepts. The period's last day for calculation is the confirmed end if present, otherwise the assumed one.
+
+### 9.3 Editing and deleting [AGREED]
+Editing a historical period recalculates dependent predictions; manual overrides are kept where possible. Deleting needs confirmation and recalculates. Periods never entered are never created automatically as missed.
+
+### 9.4 Validation [AGREED]
+No start after today, no overlapping periods, maximum 14 days (start and end day both count).
+
+---
+
+## 10. Mikvah mode
+
+Optional. When it is off, everything Mikvah-related is hidden and disabled: Mikvah screen and card, night-start option, Veset, and all Mikvah notifications.
+
+### 10.1 Minimum waiting days [AGREED]
+- Sephardi: 4 days. Ashkenazi custom: 5 days. This is the minimum number of days, counted from the period start, before Hefsek can be performed. It is not an assertion that bleeding continued that long. The preference affects nothing else, and the app does not assume or calculate other halachic rulings.
+- If the period is shorter, Hefsek can be done on the minimum day. If the period is longer, Hefsek is done on the last day of the period.
+- Earliest Hefsek date = the later of (period's last day) and (start date + minimum days − 1), counting the start day as day 1. Example: Ashkenazi, start 1 June, 3-day period: earliest Hefsek 5 June. For a night start the counting begins the following day (9.1): a start on the night of 7 November, Ashkenazi, gives an earliest Hefsek on 12 November, and the assumed end of an unconfirmed period is that same day.
+- [AGREED] This formula and the night-start rule were confirmed by the owner on 2026-12-22.
+
+### 10.2 Hefsek and clean days
+- [AGREED] **There is no separate Hefsek entry.** Hefsek is assumed when the user marks the period as ended: the assumed Hefsek date is the later of the end date she marks and the minimum day (start + minimum days − 1). To move it, she edits the period's end date. After Hefsek the app calculates seven clean days.
+- [AGREED] Clean days are the 7 days after the Hefsek date; the 7th clean day is the Mikvah day (the Mikvah is that evening). Your screenshot fits this: Ashkenazi, period 7 to 11 November, Hefsek on 11 November, grey clean days 12 to 17 November, and the 7th day, 18 November, is the Mikva day (blue).
+- [AGREED] **There are no predicted clean days.** When she marks the period as ended, the 7 clean days appear at once, on their expected days, as **soft grey filled circles**. They count as recorded and need no confirmation.
+- [AGREED] **Restarting:** tapping a clean day offers **"Hefsek on this day (restart clean days)"**. The tapped day becomes the new Hefsek day, so the new clean days are the 7 days after it and the tapped day itself is no longer marked. Marks on every earlier day since the end of the period are removed. Example: clean days 12 to 18 November, restart on 14 November: Hefsek 14 November, clean days 15 to 21 November, Mikva on 21 November. [ASSUMED] The tapped day must be a current clean day and not after today, because Hefsek is something already done. A later restart works the same way on the then-current clean days and replaces the earlier one. If the period's end date is edited so that its own Hefsek is on or after the restart day, the restart no longer applies.
+- [AGREED] Logging a bleeding and marking it as a period also interrupts the clean days (see 15).
+
+### 10.3 Mikvah date [AGREED]
+Calculated from the seven clean days; the user can override it and record the actual Mikvah date. If an underlying date changes so the calculated date differs from the override, show a dialog and never change the override silently. A period that ends early still starts the calculation from the minimum-waiting rule.
+
+### 10.4 Checklist [AGREED]
+Standard starting checklist (localized); the user can add, edit and remove items.
+
+### 10.5 Derived states [AGREED]
+Started, ended (Hefsek assumed), counting clean days, Mikvah done are derived from recorded dates, never stored as a status.
+
+---
+
+## 11. Veset
+
+The Veset options are exactly **Beinonit, Chodesh, Haflaga and Track all Vesetot**. There is no "none" option, and Veset applies only in Mikvah mode. Display priority: Beinonit, Chodesh, Haflaga. Each count runs from the period **start day** (for a period that began at night, the following day, per 9.1) [ASSUMED].
+
+- [ASSUMED] Default when Mikvah mode is turned on: Track all Vesetot.
+- [AGREED] The selected Veset is a setting; editing or purging history shows a notice and never changes it silently.
+
+### 11.1 Track all Vesetot [AGREED]
+- Evaluation runs only under Track all. It re-runs on every new period until one type is established, then freezes. It restarts only if the user chooses Track all again.
+- While no type is established there is **no assumption**: all three possible start dates are shown as predicted start dates, and only the first day of each is marked as "suggested" (no predicted length).
+- After pregnancy mode, the Veset resets to Track all; the user can then select one manually (see 18).
+
+### 11.2 Automatic switching algorithm [AGREED]
+Examine the latest three cycles (start-to-start) first. If they support exactly one type with no overlap, switch. If several remain or dates overlap, examine a fourth cycle, then a fifth, then a sixth, switching only when one type is clearly established; after six cycles with several remaining, keep the current selection. Overlap means predicted dates coincide on the same day in the relevant months.
+- [AGREED] "Supports" means the calculation is supported for each of the three types on start-to-start cycles, using the identification rules in 11.4.
+- [AGREED] Test scenarios must include the case where Cheshvan and Kislev both have 30 days, so the Veset cannot be determined until after the 5th period. Test data is generated with a known Hebrew calendar library (`@hebcal/core`) and checked by the owner during testing.
+
+### 11.3 Chodesh [AGREED]
+Based on the same Hebrew date in the following month. If the date is the 30th and the next month has 29 days, use the 29th. Do not subtract an extra day when the date exists. Test table generated with a known Hebrew calendar library (`@hebcal/core`) and checked by the owner during testing: Elul to Tishrei, Adar I/II in leap years, 30th falling back to 29th, Cheshvan/Kislev both 30 days.
+
+### 11.4 Haflaga and Beinonit [AGREED]
+Haflaga: the interval repeats across the relevant cycles, is not 30 days, and the Hebrew start dates do not coincide. Beinonit: the interval is 30 days across the relevant cycles and the Hebrew start dates do not coincide. When several possibilities remain, use 11.2 to examine more cycles.
+
+### 11.5 Gaps [AGREED]
+Cycles longer than 60 days, and the interval across a pregnancy, are excluded from averages, Haflaga and Veset evaluation. The user can include a long gap manually.
+
+---
+
+## 12. Cycle predictions
+
+### 12.1 Period predictions
+- [AGREED] Counting is from the start day. A predicted period shows its start and predicted length, except the Track-all case in 11.1. The same applies when Mikvah mode is off.
+- [AGREED] Predictions are based on the selected Veset (Mikvah mode) or the cycle calculation (Mikvah off). When a predicted period is entered as an actual one, later predictions use the actual data.
+- [ASSUMED] Mikvah off: next start from the average of the last three start-to-start intervals (28 days if fewer); predicted length per 9.2. Mikvah on with a selected Veset: predicted length is the tradition's minimum days (Ashkenazi 5, Sephardi 4), per 9.2.
+
+### 12.2 Number displayed [AGREED]
+One or six future predictions; no other number. Preferences: the toggle "Show Multiple Future Periods" off shows one, on shows six.
+
+### 12.3 Skipped periods [AGREED]
+Available only when birth-control calculations are on (the **Skip Period** button on the main screen). The skipped period's expected date becomes the start of the next 28-day prediction. A period that was not marked skipped and is entered later is added to history and used. No invented skipped records.
+
+---
+
+## 13. Ovulation and fertile window
+
+- [AGREED] Ovulation tracking can be enabled or disabled. When enabled, ovulation statistics are tracked even if the user never edits a date.
+- [AGREED] Ovulation is predicted 14 days before the next predicted period, calculated backwards from it.
+- [AGREED] **The ovulation date and the offset are linked.** Editing the date changes the offset used for future cycles; editing the offset moves the date. There is no set range; only technical validity applies (a whole number of days of at least 1, with the date after the last period's start). [ASSUMED] Editing the date of an already-past cycle changes only that record (and statistics).
+- [AGREED] Fertile window: default 5 days before ovulation through 2 days after. Editable: 1 to 10 days before, 0 to 5 days after.
+- [ASSUMED, open] Default for the ovulation toggle.
+
+---
+
+## 14. Birth control
+
+### 14.1 Methods [AGREED]
+One active method: pills (combined, progestin-only), patch, vaginal ring, IUD and implant, injection. A "None" option turns birth-control calculations off.
+
+### 14.2 Calculation capabilities [AGREED]
+Pills, patch and ring support cycle calculations; IUD, implant and injection are reminder-only. Pill packs: 21/7, 24/4, 28-day combined, progestin-only, continuous. Patch: 3 weeks on, 1 off.
+
+### 14.3 Reminders
+- [AGREED] Pills: daily. Patch: weekly. IUD/implant: advance warning (default one month before, calendar picker) and scheduled-date reminders. Injection: on the date the user selects. After the scheduled date passes: send once, then prompt for the next date. Times are user-selectable per type, default 09:00 (weekday too for the patch).
+- [AGREED] **Ring: the insertion date is the baseline. Removal is assumed 21 days after insertion, and reinsertion one more week after removal (28 days after insertion).** All three are editable.
+
+### 14.4 Stop or placebo date and the 28-day cycle [AGREED, details ASSUMED]
+- The user can record the date she stops the pills, begins the placebo period, or removes the patch or ring. An optional reminder (can be disabled) asks her to record it, fired on the last day of the active pills or the removal day.
+- **The birth-control cycle is 28 days in total.** The stop/placebo/removal date usually falls around day 22 (after the 21 active days), and the expected period comes a configurable number of days after it (default 2, editable in Preferences), so those days are **part of the last week inside the same 28-day cycle, not added on top of it.**
+- The user records the actual stop/removal date, which may be before or after the suggested one. [ASSUMED] The recorded date then sets the cycle: the period is expected recorded date + 2 (the configured number), and the next cycle's stop/removal date is recorded date + 28 (so expected periods stay 28 days apart). With no recorded date, assume a 28-day cycle from the previous one.
+- Worked example [ASSUMED, to confirm]: stop recorded 22 January, so the period is expected 24 January and the next stop is expected 19 February with the next period on 21 February.
+- **Main-screen buttons, only when birth-control calculations are on:** one records the actual stop/removal date (this brings the current prediction forward or delays it), the other is **Skip Period**. Labels: **Pill Stopped**, **Patch Removed** or **Ring Removed** (by method) and **Skip Period**.
+- An early or delayed date affects only the current prediction; later ones follow the 28-day cycle.
+- **The last-day notification must say clearly that today is the last day** (for pills: still take today's pill; for ring and patch: remove it today). Wording stays discreet and is approved in the strings file.
+- **When birth-control calculations and Mikvah mode are both on:** the Veset is set automatically to Haflaga with an assumed 28-day cycle. The Veset selector is locked with a note that the Veset type cannot be changed while birth control is on, and a link to the feedback dialog in case the user thinks this is wrong. [ASSUMED] When birth-control calculations are turned off, the selector unlocks and resets to Track all.
+
+### 14.5 Current method [AGREED]
+Only the active method is stored. Switching or removing it disables the method going forward only: nothing previously calculated or scheduled is deleted, and future reminders and calculations stop.
+
+---
+
+## 15. Irregular bleeding and spotting [AGREED]
+
+- Logging is a separate **"Log Spotting/Bleeding"** action, available with Mikvah mode on or off.
+- The app finds the **nearest predicted period start, whether before or after the bleeding date**. If the bleeding is within one day of it, the app asks whether to record it as a period.
+- Bleeding counts as a period **only if the user chooses to mark it as one**; otherwise it is a plain-text note and changes nothing. The choice can be changed later. There is no separate "include in calculations" setting.
+- A bleeding marked as a period is a normal period record. With Mikvah mode on it **interrupts the clean days; when she marks that period as ended, a new Hefsek is assumed** (see 10.2). With Mikvah mode off there are no clean days or Mikvah calculations to affect.
+
+## 16. Flow tracking [AGREED]
+
+Optional. A "Track Flow" toggle in Preferences reveals three sub-toggles: "General" (the 1 to 5 flow scale), "Pads" and "Tampons" (separate daily counts, max 99). One value per day, edited with the period. No reminders. Data is kept (hidden) if the option is turned off. Display and statistics only.
+
+## 17. Notes [AGREED]
+
+One plain-text note per day, at most 1,000 characters, purged under retention, shown as a calendar marker. No mood or symptom tracking.
+
+---
+
+## 18. Pregnancy mode [AGREED]
+
+- When on: **predicted periods, ovulation and fertile-window predictions are cleared for future months, and ALL reminders are paused**: expected period, ovulation, Veset, clean-day, Mikvah, health (breast exam and Pap smear) and every birth-control reminder. In-progress clean-day marks and the Mikvah prediction are **not** cleared; they stay visible, but their reminders are paused too. Existing history is unchanged.
+- **The predicted-period card is replaced by a "last period" card** showing the start date of the last period (the date the pregnancy is assumed to be counted from). **The card keeps this pre-pregnancy date even after a period is logged during the pregnancy.**
+- Periods and bleeding can still be tracked. With Mikvah mode on, minimum waiting days, clean days and Mikvah predictions are calculated as if the period were not during a pregnancy. The "mark as period" choice (15) stays available.
+- Leaving: predictions remain paused **only if the last recorded period is more than 42 days old**; otherwise predictions resume. The previous cycle length and ovulation offset are the starting basis. The Veset resets to Track all (it can then be selected manually). Reminders resume when pregnancy mode is turned off; a reminder whose scheduled date passed during the pregnancy is not sent retroactively [ASSUMED].
+- [ASSUMED] No pregnancy start date is asked for, because the card already keeps the last period's start date. When the last period is more than 42 days old on leaving, she logs a new period to restart predictions.
+
+## 19. Health reminders [AGREED]
+
+- Breast self-exam monthly; Pap smear every three years, with an advance warning one month before and a scheduled-date reminder. None on by default. **Both are paused during pregnancy mode** (see 18).
+- Enabling asks for the last completed date, with an "unknown" option (scheduled from the enable date). The next scheduled date is the last completed date plus the interval. Only the latest completion is stored.
+- **Missing days:** if the target day does not exist (a completion on 31 January makes the next one 28 February in a non-leap year), the last day of that month is used, and that day (the 28th) is used for future months unless the user changes it in settings.
+
+## 20. Sunset and location
+
+### 20.1 Sunset [AGREED]
+- Sunset only, no other Zmanim. **Informational only**: described in the app as information, not a ruling for halachic decisions.
+- **Calculation: the sun's center 0.833° below the horizon, matching the Shkiah time published by Chabad.org.** [ASSUMED] Tests compare against reference times from Chabad.org for several cities, within one minute.
+- **A simple sunset icon on the calendar screen** opens the sunset time for the selected day (today by default). Sunset also appears on period entry and day detail. The user still chooses day or night manually.
+
+### 20.2 Location selection [AGREED]
+- **Every time sunset is requested, a dialog tells the user which location will be used and asks first**: saved location preselected (one tap to confirm), or search, or use the current location. The app never uses location silently.
+- Search by **city or zip code** (online). Only the typed text is sent; the provider also sees the device's IP address, and the dialog says so. Current location uses foreground permission, is shown as "Current location", and is not sent anywhere. [ASSUMED] Open-Meteo geocoding; verify it handles postal codes in the target countries.
+- Coordinates and the location's timezone are stored locally. Without a connection and without a saved location, the sunset time is unavailable and the dialog says why.
+
+### 20.3 Timezone [AGREED]
+The phone's current timezone is used when traveling; a stored period stays fixed to the timezone in which it was entered. [ASSUMED] Dates are stored as plain calendar dates with the entry timezone ID as metadata only; the phone's timezone affects only "today" and when reminders fire.
+
+---
+
+## 21. Notifications
+
+Discreet wording, not customizable; tapping opens the app on the relevant day, no action buttons. One global toggle plus a toggle per type. Android delivery may be a few minutes late. **All reminders are paused while pregnancy mode is on** (see 18).
+
+### 21.1 Clean-day reminders [AGREED]
+Morning and evening during the seven clean days at user-selected times, fixed clock times (not sunset). The user chooses to keep the clock times all year, or adjust them at daylight saving changes so the absolute time stays fixed.
+
+### 21.2 Birth-control reminders: as in 14.3 and 14.4.
+### 21.3 Health reminders: as in 19.
+
+### 21.4 Permissions [AGREED]
+If denied, notifications are disabled with a note under the toggle. If granted later, only future reminders are scheduled; missed ones are never sent late.
+
+### 21.5 Rescheduling [AGREED]
+Changes to periods, Hefsek, Mikvah dates, birth-control dates and other relevant records reschedule affected notifications. Reminders keep the same local clock time across timezones and survive reboots where the OS supports it.
+
+### 21.6 Defaults [AGREED]
+**On by default:** expected period, Veset days (day before and day of), earliest Hefsek date, Mikvah date, with configurable advance warning. **Off by default:** fertile window. **When Mikvah mode is off, all Mikvah-related notifications are disabled and hidden.** **Night onah:** reminders are unchanged (the day before and the day of). A Veset whose onah is the night is shown on the calendar as a **half circle on the bottom half of its prediction circle marker**.
+
+---
+
+## 22. Calendar and main interface [AGREED]
+
+The layout follows the owner's reference screenshots (`docs/reference/`, described in `ui-screens.md`), which are the source of truth for the interface:
+- Pink marks periods, blue Mikvah, purple ovulation. Filled circles are recorded, outlined circles are predicted. The selected day has a rounded black square outline.
+- Display-only cards on top: **Next Period** and, when Mikvah mode is on, **Predicted Mikva**; when ovulation tracking is on, a **Fertile Window** card below them (the ovulation day in large type, the window range smaller below it). There is **no "today's status" card**. A sunset icon is on the left of the header and a menu to Preferences on the right.
+- The cards change with the day: when the period is current, the Next Period card shows the day number (for example "Day 3") instead of the date; when the Mikva date is today, the Mikva card shows "Tonight" instead of the date; on each of the 7 clean days the Mikva card shows which day it is (for example 3 of 7), switches to a white background, and its header changes to match.
+- Clean days are soft grey filled circles and are never predicted; the fertile window is a soft purple band. Period and Mikva markers are filled when recorded and outlined when predicted.
+- Buttons below the calendar are dynamic: Add Period (always; the dialog defaults to the selected day), Ovulation (edit the day or window; ovulation tracking on), and, only when birth-control calculations are on, the stop/removal-date button (Pill Stopped, Patch Removed or Ring Removed, by method) and Skip Period.
+- Selecting a day marked as a period opens the **Edit Period dialog**: start and end dates and, for each day, the flow, spotting/bleeding and notes. Marking the period as ended there is what assumes the Hefsek.
+- Tapping a day that is not a period opens a small dialog with **Add Period**, **Add Note** and **Log Spotting/Bleeding**. Tapping a clean day offers "Hefsek on this day (restart clean days)".
+- A Period History list on the main screen (toggle "Show List View on Main Screen") shows the last three period start dates and their lengths in days.
+- Preferences is dynamic: a sub-option appears only when its main toggle is on.
+
+## 23. Onboarding and tutorial [AGREED]
+
+**First-run setup comes first, then the tutorial**, so the tutorial can appear in the user's language and reflect whether Mikvah mode is on. The tutorial is skippable and can be reopened from Settings. Setup covers language, Mikvah mode and tradition, birth control, location (optional) and previous periods (optional).
+
+## 24. Date and keyboard behavior [AGREED]
+
+Dates are chosen with a calendar picker. Opening a picker never opens the keyboard; tapping outside dismisses it.
+
+## 25. Feedback [AGREED]
+
+Opens the device email app with a prefilled message. **Recipient: a placeholder constant until the real address is set. Subject defaults to "feedback for Time-li".** The message includes app version, phone model and OS version; no tracking data. If no mail app exists, show the address to copy. The feedback dialog is also linked from the Veset note in 14.4.
+
+## 26. History and statistics
+
+### 26.1 History [AGREED]
+Period and cycle history for the last 25 periods.
+
+### 26.2 Statistics [AGREED]
+- Based on the last six relevant confirmed periods (five cycles); pregnancy gaps, skipped periods and gaps over 60 days are excluded. A bleeding counts only if the user marked it as a period.
+- Average cycle length, average period duration, shortest and longest cycle, shortest and longest period, period regularity ("regular" when the spread between shortest and longest cycle is 7 days or less; shown with at least three cycles). No yearly period count.
+- **No bar chart.** Cycle history is a list showing each period's **start date, period length (days) and cycle length (days)**.
+- When ovulation tracking is on: average ovulation day and average time between ovulation and the next period, even if no dates were edited.
+
+---
+
+## 27. Settings: disclaimers, data explanation, feedback [AGREED]
+
+At the bottom of Settings, grouped around Feedback:
+- **Disclaimer** (privacy and general): predictions are a tool, not medical or halachic advice.
+- **Halachic disclaimer, shown when Mikvah mode is on:** the app does not make halachic decisions; when a question arises, ask a yoetzet halacha (or a rabbi), with a link to yoatzot.org.
+- **"Your data" section:** a simple, concise explanation of every item used or collected: tracking records and settings (stored on the phone only), saved location (city and coordinates, on the phone), location search text (sent to the search provider, which also sees the IP address), current location (used only when chosen, never sent), notifications (scheduled on the phone), and the feedback email (app version, phone model, OS version, only when she sends it).
+- **Support link:** "Buy the Developer a Coffee" in Preferences > About opens buymeacoffee.com/rabr in the browser. The app sends nothing to it, and the "Your data" text says so.

@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "Time-li"
+  },
+  "calendar": {
+    "today": "Aujourd'hui",
+    "weekStart": "Dimanche"
+  },
+  "actions": {
+    "addPeriod": "Ajouter des règles",
+    "addNote": "Ajouter une note",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "logSpottingBleeding": "Noter des pertes ou un saignement",
+    "restartCleanDays": "Hefsek ce jour (relancer les jours propres)",
+    "skipPeriod": "Sauter les règles",
+    "pillStopped": "Pilule arrêtée",
+    "patchRemoved": "Patch retiré",
+    "ringRemoved": "Anneau retiré"
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue",
+    "theme": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "privacyAndDisclaimer": "Confidentialité et avertissement",
+    "showHebrewDates": "Activer les dates hébraïques"
+  },
+  "notifications": {
+    "permissionDenied": "Les notifications sont désactivées car l'autorisation n'est pas accordée sur cet appareil."
+  },
+  "validation": {
+    "startInFuture": "La date de début ne peut pas être postérieure à aujourd'hui.",
+    "endBeforeStart": "La date de fin ne peut pas être antérieure à la date de début.",
+    "tooLong": "Une période ne peut pas durer plus de 14 jours.",
+    "overlapsExisting": "Cette période chevauche une autre période enregistrée.",
+    "outsideRetention": "Seules les 25 dernières périodes et leurs notes sont conservées.",
+    "noteTooLong": "Une note peut contenir au maximum 1 000 caractères.",
+    "noteEmpty": "La note est vide."
+  }
+}
