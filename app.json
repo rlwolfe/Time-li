@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Time-li-expo",
-    "slug": "Time-li-expo",
+    "name": "Time-li",
+    "slug": "Time-li",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "timeliexpo",
+    "scheme": "time-li",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
