@@ -1,5 +1,5 @@
 {
-  "name": "time-ly-expo",
+  "name": "time-li-expo",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -38,6 +38,11 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint"
+  },
+  "overrides": {
+  "@expo/fingerprint": {
+    "minimatch": "^11.0.10"
+    }
   },
   "private": true
 }
