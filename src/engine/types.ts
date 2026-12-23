@@ -23,6 +23,8 @@ export interface PeriodRecord {
   endConfirmed: boolean;
   /** Only meaningful in Mikvah mode (spec 9.1). */
   startedAtNight: boolean;
+  /** Explicitly include the long cycle before this period (spec 11.5). */
+  includeGapBefore?: boolean;
   /** IANA timezone in which the period was entered. Metadata only, never used in calculations. */
   timezoneId: string;
   flow: DayFlow[];

@@ -33,8 +33,9 @@ src/engine/         pure TypeScript, no UI, no I/O      all calculation rules
 ## Engine design
 
 - **Dates.** All dates are `CalendarDate` values (`YYYY-MM-DD`), never timestamps. Arithmetic uses UTC day numbers internally, so DST and the phone's timezone cannot shift a date. "Today" is passed in, never read inside the engine.
-- **Hebrew calendar.** The engine defines a `HebrewCalendar` interface; the `@hebcal/core` adapter lives outside the engine. Tests of Hebrew-date rules run against the real adapter plus a rabbi-reviewed table, not a hand-written fake.
-- **Night start.** One isolated function maps (civil date, night flag) to the halachic date. When the rules are confirmed, only that function changes.
+- **Hebrew calendar.** `src/engine/hebrewCalendar.ts` owns every `@hebcal/core` call and implements the `HebrewCalendar` port. Gregorian `CalendarDate` values convert through UTC day numbers and Rata Die, never local `Date` values, so timezone and DST cannot shift a Hebrew date. Veset logic receives the calendar port as an input.
+- **Night start.** The engine normalizes a night-start period to the following calendar day for Veset interval measurement and Hebrew-date conversion (spec 9.1, 11).
+- **Veset.** `src/engine/veset.ts` classifies consecutive normalized start intervals, excludes pregnancy and long gaps, evaluates Track all over 3–6 eligible intervals, and returns a pure decision plus onah-aware candidates. It does not persist the selection or pregnancy episodes. A shared marker-date helper maps night onah to the prior calendar day for calendar/reminder/text consumers.
 - **Derived state.** Mikvah status is computed from recorded dates (spec 10.5). Nothing stores a status flag that can disagree with the dates.
 - **Settings vs records.** Records (periods, notes, bleeding, flow) are subject to retention. Settings and reminder anchors (selected Veset, last completed dates, scheduled dates, saved location) are not.
 - **Confirmed vs assumed.** Each period end carries `endConfirmed`. Averages and statistics use confirmed values only.
@@ -75,7 +76,7 @@ The data set is small (the 25 most recent periods and their day records, well un
 
 ## Testing strategy
 
-- Engine and storage: `node --test`, one file per module in `tests/`, edge cases first. Every approved example from `rules-examples` becomes a test case.
+- Engine and storage: `node --test`, one file per module in `tests/`, edge cases first. Veset calendar tables are generated using `@hebcal/core` and remain pending owner review before their expected values are final.
 - UI: component tests with `jest-expo` once screens exist; manual checks on a real Android device, then iOS at milestones.
 - Never report a test as passing unless it ran and passed.
 

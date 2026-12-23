@@ -91,6 +91,6 @@ There is **no "today's status" card.**
 |---|---|
 | Small dot | Day with a note |
 | Droplet | Logged bleeding that is not a period |
-| Veset mark | Veset day by type. Under Track all, only the first day of each of the three possibilities is marked "suggested". |
-| Night onah | A Veset whose onah is the night: a **half circle on the bottom half of its prediction circle marker** |
+| Veset mark | Every Veset prediction is a half-circle marker by type. Day onah uses the **top half** of the cell; night onah uses the **bottom half**. Under Track all, each available candidate's first day is marked "suggested"; coinciding candidates remain separate. |
+| Veset marker date | Use the engine's shared onah-to-calendar-day function: the normalized date for a day onah and the preceding calendar day for a night onah. Reminder dates and scheduled-date text use this same function. |
 | Pregnancy banner | Pregnancy mode is on |

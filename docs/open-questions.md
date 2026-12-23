@@ -2,9 +2,16 @@
 
 Everything answered is merged into `spec.md`. What is really still open is short. Do not implement a rule tagged [OPEN] until it is answered.
 
-## 1. Needs your answer
+## 1. Veset items pending review or a later step
 
-Nothing is blocking. Restarting the clean days is answered: the tapped day is the new Hefsek day, and the label says so.
+- Review `veset-test-tables.md` before its generated expected dates are treated as final.
+- [ASSUMED] Candidate omission: Beinonit/Chodesh can be suggested from the latest period; Haflaga needs a latest eligible or manually included non-30-day interval.
+- [ASSUMED] `includeGapBefore?: boolean` is placed on the later `PeriodRecord` and only affects non-pregnancy intervals over 60 days.
+- [ASSUMED] Pregnancy-episode recording and persistence are not defined. The engine receives episodes as inputs; storage integration needs separate approval.
+- [ASSUMED, pending approval at the storage step] Add `Settings.vesetSelection` and persist pregnancy episodes in one approved migration. No settings/schema change is part of the engine task.
+- [OPEN] Decide the trigger and wording for a notice after a period is edited or purged in the UI step.
+
+The Veset selection rules, counting convention, Adar sequence, onah behavior, and interval evaluation were confirmed by the owner on 2026-12-22. No unresolved halachic rule is being implemented by inference.
 
 ## 2. Defaults I am using unless you object
 
@@ -16,9 +23,8 @@ These were my suggested answers and you did not object. They are tagged [ASSUMED
 - Editing an ovulation date on a past cycle changes only that record; on the current or next cycle it sets the offset for future cycles.
 - The ovulation toggle is on by default.
 - When the tradition is changed later in Preferences, the assumed period length follows it.
-- Veset counts use the halachic start day (a night start counts from the next day).
 - Pregnancy mode: no start-date question; after pregnancy, reminders resume, and a reminder whose scheduled date passed is not sent late.
-- Chodesh and Cheshvan/Kislev test tables are generated with `@hebcal/core` and you check them during testing.
+- The generated Chodesh and Cheshvan/Kislev tables use `@hebcal/core`; owner review is pending before expected values are final.
 
 ## 3. Other items
 

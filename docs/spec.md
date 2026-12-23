@@ -1,6 +1,6 @@
 # Time-li: Requirements Specification
 
-**App name:** Time-li (header, feedback subject and strings). English labels spell it "Mikva" (per the screenshots); this document writes "Mikvah". This is the consolidated spec from Parts 1 to 5 plus all answers, revision 3 (2026-12-22). Section numbers follow the original parts so items can be traced back.
+**App name:** Time-li (header, feedback subject and strings). English labels spell it "Mikva" (per the screenshots); this document writes "Mikvah". This is the consolidated spec from Parts 1 to 5 plus all answers, revision 4 (2026-12-22). Section numbers follow the original parts so items can be traced back.
 
 **Status tags**
 - **[AGREED]** requirement or accepted decision.
@@ -105,29 +105,43 @@ Started, ended (Hefsek assumed), counting clean days, Mikvah done are derived fr
 
 ## 11. Veset
 
-The Veset options are exactly **Beinonit, Chodesh, Haflaga and Track all Vesetot**. There is no "none" option, and Veset applies only in Mikvah mode. Display priority: Beinonit, Chodesh, Haflaga. Each count runs from the period **start day** (for a period that began at night, the following day, per 9.1) [ASSUMED].
+The Veset options are exactly **Beinonit, Chodesh, Haflaga and Track all Vesetot**. There is no "none" option, and Veset applies only in Mikvah mode. Display priority: Beinonit, Chodesh, Haflaga. Each count uses the period's normalized start: a period that began at night uses the following calendar day as its start (spec 9.1). Each predicted Veset also carries the onah of the latest period's start (`day` or `night`). This applies equally to Ashkenazi and Sephardi.
 
 - [ASSUMED] Default when Mikvah mode is turned on: Track all Vesetot.
-- [AGREED] The selected Veset is a setting; editing or purging history shows a notice and never changes it silently.
+- [AGREED] Once selected or established, a Veset type remains selected when history changes; evaluation never changes it silently.
+- [OPEN] The trigger and wording for any notice after editing or purging history will be decided in the UI step.
 
 ### 11.1 Track all Vesetot [AGREED]
-- Evaluation runs only under Track all. It re-runs on every new period until one type is established, then freezes. It restarts only if the user chooses Track all again.
-- While no type is established there is **no assumption**: all three possible start dates are shown as predicted start dates, and only the first day of each is marked as "suggested" (no predicted length).
-- After pregnancy mode, the Veset resets to Track all; the user can then select one manually (see 18).
+- Automatic evaluation runs only while the current selection is Track all. A manually selected type bypasses evaluation until the user explicitly selects Track all again. The only other automatic reset to Track all is leaving pregnancy mode (spec 18).
+- Once a type is established, later periods update its predictions but do not change the selection. Choosing Track all again restarts evaluation using the available history.
+- While no type is established there is **no assumption**: return up to three labelled candidates (Beinonit, Chodesh, Haflaga), each with its normalized Gregorian scheduled date and the onah of the latest period's start. Candidates have no predicted length and are not merged when dates coincide.
+- [ASSUMED] Omit any candidate whose calculation lacks required data: Beinonit and Chodesh require a latest period; Haflaga requires a latest eligible or manually included non-30-day interval. Do not invent a date when data is missing.
+- The engine returns a pure `VesetDecision` (`established` or `undetermined`) with the current/new selection, the reason when undetermined (`notEnoughIntervals`, `noneSupported`, `severalSupported`, or `overlap`), the number of intervals examined, and its candidates. Persistence is outside this calculation step.
 
 ### 11.2 Automatic switching algorithm [AGREED]
-Examine the latest three cycles (start-to-start) first. If they support exactly one type with no overlap, switch. If several remain or dates overlap, examine a fourth cycle, then a fifth, then a sixth, switching only when one type is clearly established; after six cycles with several remaining, keep the current selection. Overlap means predicted dates coincide on the same day in the relevant months.
-- [AGREED] "Supports" means the calculation is supported for each of the three types on start-to-start cycles, using the identification rules in 11.4.
-- [AGREED] Test scenarios must include the case where Cheshvan and Kislev both have 30 days, so the Veset cannot be determined until after the 5th period. Test data is generated with a known Hebrew calendar library (`@hebcal/core`) and checked by the owner during testing.
+The evaluation window starts with the latest three complete start-to-start intervals. If several types remain or their predictions overlap, examine a fourth, fifth, then sixth interval. A type is established only when exactly one type is supported and it does not overlap another supported type. If fewer than three consecutive eligible intervals are available, no type is established. After six eligible intervals with several types still remaining, keep Track all; evaluation runs again on the next recorded period using the latest window, starting at three intervals and growing up to six.
+
+- "Support" is determined only from intervals. Beinonit is supported when every interval in the window is 30 days. Haflaga is supported when every interval has the same length and that length is not 30 days. Chodesh is supported when each start matches the next Hebrew month's date under 11.3.
+- Overlap occurs when two supported types predict the same date on any interval in the window (each type's prediction is calculated from that interval's preceding start). The Hebrew-start-date coincidence condition from 11.4 is part of this overlap check, not an additional support condition.
+- The window is the most recent N consecutive eligible or user-included intervals, with no excluded interval among them. An excluded gap breaks the window.
+- [AGREED] In a complete Hebrew year where both Cheshvan and Kislev have 30 days, starts on the 1st of Tishrei, Cheshvan, Kislev, Tevet, then Shevat leave Beinonit and Chodesh overlapping through the fourth period; Chodesh is established after the fifth period.
+- Test dates are generated with `@hebcal/core` and are listed in `docs/veset-test-tables.md` for owner review before expected values are treated as final.
 
 ### 11.3 Chodesh [AGREED]
-Based on the same Hebrew date in the following month. If the date is the 30th and the next month has 29 days, use the 29th. Do not subtract an extra day when the date exists. Test table generated with a known Hebrew calendar library (`@hebcal/core`) and checked by the owner during testing: Elul to Tishrei, Adar I/II in leap years, 30th falling back to 29th, Cheshvan/Kislev both 30 days.
+The scheduled date is the same Hebrew day in the following Hebrew month. The following month is the next month in the calendar sequence for that Hebrew year: in a leap year Shevat → Adar I → Adar II → Nisan; in a non-leap year Shevat → Adar → Nisan. This mapping is the same for Ashkenazi and Sephardi. If the source date is the 30th and the following month has only 29 days, use the 29th. Do not subtract an extra day when the target date exists. This rule applies in the forward direction from the source month to its next month. Hebrew conversion and next-month mapping use the engine's `@hebcal/core` adapter.
 
 ### 11.4 Haflaga and Beinonit [AGREED]
-Haflaga: the interval repeats across the relevant cycles, is not 30 days, and the Hebrew start dates do not coincide. Beinonit: the interval is 30 days across the relevant cycles and the Hebrew start dates do not coincide. When several possibilities remain, use 11.2 to examine more cycles.
+Beinonit is supported when every interval in the evaluated window is exactly 30 days. Haflaga is supported when every interval in the window has the same length and that length is not 30 days. The Hebrew-start-date coincidence condition is handled as overlap under 11.2, not as a support condition.
 
 ### 11.5 Gaps [AGREED]
-Cycles longer than 60 days, and the interval across a pregnancy, are excluded from averages, Haflaga and Veset evaluation. The user can include a long gap manually.
+An interval longer than 60 days and any interval that crosses a pregnancy episode are excluded from averages, Haflaga and Veset evaluation. An interval of exactly 60 days is not a long gap. Pregnancy overlap is inclusive at both episode boundaries; pregnancy exclusion cannot be overridden.
+
+- The engine receives pregnancy episodes as `{ start: CalendarDate; end: CalendarDate | null }[]`; `null` means ongoing. They are used only to classify intervals in this calculation step.
+- Each consecutive period pair is classified from normalized starts as `eligible`, `tooLong`, `includedByUser`, or `crossesPregnancy`. A pregnancy-crossing interval takes precedence over any long-gap inclusion flag. Excluded intervals break the evaluation window.
+- A long gap may be included manually only when it does not cross a pregnancy; an included interval can then contribute to averages, Haflaga, and Veset evaluation.
+- [ASSUMED] The inclusion flag is `includeGapBefore?: boolean` on the later `PeriodRecord`, absent meaning false. It has an effect only when the interval is over 60 days and does not cross a pregnancy.
+- [ASSUMED] Pregnancy-episode recording and persistence are not defined here; the engine receives the episode list as an argument. Add its storage integration only with separate approval.
+- [ASSUMED, pending approval at the storage step] Persist the current selection as `Settings.vesetSelection` alongside the pregnancy-episode list in a separately approved migration. No settings field or schema change is made in this engine step.
 
 ---
 
@@ -248,7 +262,7 @@ If denied, notifications are disabled with a note under the toggle. If granted l
 Changes to periods, Hefsek, Mikvah dates, birth-control dates and other relevant records reschedule affected notifications. Reminders keep the same local clock time across timezones and survive reboots where the OS supports it.
 
 ### 21.6 Defaults [AGREED]
-**On by default:** expected period, Veset days (day before and day of), earliest Hefsek date, Mikvah date, with configurable advance warning. **Off by default:** fertile window. **When Mikvah mode is off, all Mikvah-related notifications are disabled and hidden.** **Night onah:** reminders are unchanged (the day before and the day of). A Veset whose onah is the night is shown on the calendar as a **half circle on the bottom half of its prediction circle marker**.
+**On by default:** expected period, Veset days (day before and day of), earliest Hefsek date, Mikvah date, with configurable advance warning. **Off by default:** fertile window. **When Mikvah mode is off, all Mikvah-related notifications are disabled and hidden.** **Night onah:** reminders are unchanged (the day before and the day of). Veset marker dates, reminder dates, and scheduled-date text use the engine's shared onah-to-calendar-day function: the normalized date for a day onah and the preceding calendar day for a night onah.
 
 ---
 
@@ -259,6 +273,7 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 - Display-only cards on top: **Next Period** and, when Mikvah mode is on, **Predicted Mikva**; when ovulation tracking is on, a **Fertile Window** card below them (the ovulation day in large type, the window range smaller below it). There is **no "today's status" card**. A sunset icon is on the left of the header and a menu to Preferences on the right.
 - The cards change with the day: when the period is current, the Next Period card shows the day number (for example "Day 3") instead of the date; when the Mikva date is today, the Mikva card shows "Tonight" instead of the date; on each of the 7 clean days the Mikva card shows which day it is (for example 3 of 7), switches to a white background, and its header changes to match.
 - Clean days are soft grey filled circles and are never predicted; the fertile window is a soft purple band. Period and Mikva markers are filled when recorded and outlined when predicted.
+- Every Veset prediction is a half-circle marker: day onah uses the top half of its cell; night onah uses the bottom half. The marker appears on the calendar day returned by the shared onah-to-calendar-day function (spec 21.6).
 - Buttons below the calendar are dynamic: Add Period (always; the dialog defaults to the selected day), Ovulation (edit the day or window; ovulation tracking on), and, only when birth-control calculations are on, the stop/removal-date button (Pill Stopped, Patch Removed or Ring Removed, by method) and Skip Period.
 - Selecting a day marked as a period opens the **Edit Period dialog**: start and end dates and, for each day, the flow, spotting/bleeding and notes. Marking the period as ended there is what assumes the Hefsek.
 - Tapping a day that is not a period opens a small dialog with **Add Period**, **Add Note** and **Log Spotting/Bleeding**. Tapping a clean day offers "Hefsek on this day (restart clean days)".

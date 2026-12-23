@@ -54,3 +54,13 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Time-li implementation status
+
+The pure Veset calculation engine and Hebrew-calendar adapter are implemented in `src/engine`. The generated Hebrew-date examples in [docs/veset-test-tables.md](./docs/veset-test-tables.md) are awaiting owner review.
+
+### Not implemented yet
+
+- Storage and schema migration for Veset selection, pregnancy episodes, and the optional long-gap inclusion flag.
+- Veset preferences/screens, calendar markers, and reminder integration.
+- Full Android device verification; iOS verification is pending.
