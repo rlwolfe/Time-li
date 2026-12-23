@@ -42,7 +42,7 @@ Follows the device light/dark setting; the user can choose light or dark. The ca
 ## 6. Data retention [AGREED]
 
 - **The app keeps the 25 most recent periods and their connected data.** There is no time limit, so a pregnancy or other long gap does not shorten the history. Older periods and their connected data are deleted.
-- Connected data: the daily flow stored in each period, and notes and bleeding entries dated on or after the start date of the oldest kept period. The purge runs **only when a new entry is added**. [ASSUMED] Nothing is deleted while fewer than 25 periods exist.
+- Connected data: the daily flow stored in each period; notes and bleeding entries dated on or after the oldest kept period's start; and pregnancies that are ongoing or end on or after that start. An ended pregnancy is purged only when its end is before the cutoff; an ongoing pregnancy is never purged. The purge runs **only when a new entry is added**. [ASSUMED] Nothing is deleted while fewer than 25 periods exist.
 - Settings and reminder anchors are not tracking records and are never purged (last completed dates, scheduled dates for IUD/implant/injection, saved location, selected Veset).
 - [ASSUMED] A period is judged by its start date, notes and bleeding entries by their own date. A new period older than the 25 most recent, or a note or bleeding entry dated before the oldest kept period once 25 are stored, is rejected because it would be deleted immediately.
 - Backup and import (later release) apply the same 25-period rule.
@@ -81,6 +81,7 @@ Optional. When it is off, everything Mikvah-related is hidden and disabled: Mikv
 
 ### 10.1 Minimum waiting days [AGREED]
 - The tradition choice is **Ashkenazi (5 days), Sephardi (4 days), or Custom (a whole number from 1 to 7)**. The Custom picker starts at 1 [AGREED]. This is the minimum number of days, counted from the period start, before Hefsek can be performed. It is not an assertion that bleeding continued that long. The choice affects only this minimum, including the assumed period length in 9.2; it does not change any other calculation or rule. Veset calculations are unaffected (11). The app does not assume or calculate other halachic rulings.
+- Stored `Settings.tradition` is always Ashkenazi, Sephardi, or Custom; new data defaults to Ashkenazi. `customMinimumDays` is stored only for Custom and must be a whole number from 1 to 7.
 - If the period is shorter, Hefsek can be done on the minimum day. If the period is longer, Hefsek is done on the last day of the period.
 - Earliest Hefsek date = the later of (period's last day) and (start date + minimum days − 1), counting the start day as day 1. Example: Ashkenazi, start 1 June, 3-day period: earliest Hefsek 5 June. For a night start the counting begins the following day (9.1): a start on the night of 7 November, Ashkenazi, gives an earliest Hefsek on 12 November, and the assumed end of an unconfirmed period is that same day.
 - [AGREED] This formula and the night-start rule were confirmed by the owner on 2026-12-22.
@@ -112,7 +113,7 @@ The Veset options are exactly **Beinonit, Chodesh, Haflaga and Track all Vesetot
 - [OPEN] The trigger and wording for any notice after editing or purging history will be decided in the UI step.
 
 ### 11.1 Track all Vesetot [AGREED]
-- Automatic evaluation runs only while the current selection is Track all. A manually selected type bypasses evaluation until the user explicitly selects Track all again. The only other automatic reset to Track all is leaving pregnancy mode (spec 18).
+- Evaluation does not run when Mikvah mode is off or while the birth-control Haflaga lock is on. Automatic evaluation runs only while the current selection is Track all. A manually selected type bypasses evaluation until the user explicitly selects Track all again. The only other automatic reset to Track all is leaving pregnancy mode (spec 18).
 - Once a type is established, later periods update its predictions but do not change the selection. Choosing Track all again restarts evaluation using the available history.
 - While no type is established there is **no assumption**: return up to three labelled candidates (Beinonit, Chodesh, Haflaga), each with its normalized Gregorian scheduled date and the onah of the latest period's start. Candidates have no predicted length and are not merged when dates coincide.
 - [ASSUMED] Omit any candidate whose calculation lacks required data: Beinonit and Chodesh require a latest period; Haflaga requires a latest eligible or manually included non-30-day interval. Do not invent a date when data is missing.
@@ -125,7 +126,7 @@ The evaluation window starts with the latest three complete start-to-start inter
 - Overlap occurs when two supported types predict the same date on any interval in the window (each type's prediction is calculated from that interval's preceding start). The Hebrew-start-date coincidence condition from 11.4 is part of this overlap check, not an additional support condition.
 - The window is the most recent N consecutive eligible or user-included intervals, with no excluded interval among them. An excluded gap breaks the window.
 - [AGREED] A history beginning with 1 Tishrei in a year where both Cheshvan and Kislev have 30 days is a worst-case example: Beinonit and Chodesh may remain overlapping through the fourth period and resolve in favor of Chodesh after the fifth. Other starting months may establish a type earlier.
-- Test dates are generated with `@hebcal/core` and are listed in `docs/veset-test-tables.md` for owner review before expected values are treated as final.
+- Test dates are generated with `@hebcal/core` and are listed in `docs/veset-test-tables.md`; the owner approved the expected values on 2026-12-23.
 
 ### 11.3 Chodesh [AGREED]
 The scheduled date is the same Hebrew day in the following Hebrew month. The following month is the next month in the calendar sequence for that Hebrew year: in a leap year Shevat → Adar I → Adar II → Nisan; in a non-leap year Shevat → Adar → Nisan. This mapping is the same for Ashkenazi and Sephardi. If the source date is the 30th and the following month has only 29 days, use the 29th. Do not subtract an extra day when the target date exists. This rule applies in the forward direction from the source month to its next month. Hebrew conversion and next-month mapping use the engine's `@hebcal/core` adapter.
@@ -134,14 +135,14 @@ The scheduled date is the same Hebrew day in the following Hebrew month. The fol
 Beinonit is supported when every interval in the evaluated window is exactly 30 days. Haflaga is supported when every interval in the window has the same length and that length is not 30 days. The Hebrew-start-date coincidence condition is handled as overlap under 11.2, not as a support condition.
 
 ### 11.5 Gaps [AGREED]
-An interval longer than 60 days and any interval that crosses a pregnancy episode are excluded from averages, Haflaga and Veset evaluation. An interval of exactly 60 days is not a long gap. Pregnancy overlap is inclusive at both episode boundaries; pregnancy exclusion cannot be overridden.
+An interval longer than 60 days and any interval that crosses a pregnancy are excluded from averages, Haflaga and Veset evaluation. An interval of exactly 60 days is not a long gap. Pregnancy overlap is inclusive at both pregnancy boundaries; pregnancy exclusion cannot be overridden.
 
-- The engine receives pregnancy episodes as `{ start: CalendarDate; end: CalendarDate | null }[]`; `null` means ongoing. They are used only to classify intervals in this calculation step.
+- The engine receives pregnancies as `{ start: CalendarDate; end: CalendarDate | null }[]`; `null` means ongoing. They are used only to classify intervals in this calculation step.
+- Each stored pregnancy has valid CalendarDate values and `start <= end`. Pregnancies do not overlap; at most one is ongoing. On load, entries with invalid dates or `start > end` are dropped, overlapping pregnancies keep the earlier-starting one, and when several are ongoing only the latest-starting one is kept. The load result lists repaired settings and lists for the UI to report.
 - Each consecutive period pair is classified from normalized starts as `eligible`, `tooLong`, `includedByUser`, or `crossesPregnancy`. A pregnancy-crossing interval takes precedence over any long-gap inclusion flag. Excluded intervals break the evaluation window.
 - A long gap may be included manually only when it does not cross a pregnancy; an included interval can then contribute to averages, Haflaga, and Veset evaluation.
 - [ASSUMED] The inclusion flag is `includeGapBefore?: boolean` on the later `PeriodRecord`, absent meaning false. It has an effect only when the interval is over 60 days and does not cross a pregnancy.
-- [ASSUMED] Pregnancy-episode recording and persistence are not defined here; the engine receives the episode list as an argument. Add its storage integration only with separate approval.
-- [ASSUMED, pending approval at the storage step] Persist the current selection as `Settings.vesetSelection` alongside the pregnancy-episode list in a separately approved migration. No settings field or schema change is made in this engine step.
+- Pregnancy recording and persistence use `AppData.pregnancies`; `Settings.vesetSelection` defaults to Track all. The approved v1-to-v2 migration adds both fields and changes a stored null tradition to Ashkenazi while preserving all other values.
 
 ---
 

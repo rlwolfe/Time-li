@@ -2,6 +2,9 @@
 // more records (Hefsek, clean days, Mikvah, birth control, ...) are added feature by feature.
 
 import type { CalendarDate } from "./calendarDate.ts";
+import type { MinimumDaysSetting } from "./mikvah.ts";
+import type { Pregnancy } from "./veset.ts";
+import type { VesetSelection } from "./veset.ts";
 
 export const SUPPORTED_LANGUAGES = ["en", "fr", "ru", "he"] as const;
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number];
@@ -53,23 +56,30 @@ export interface BleedingEntry {
 }
 
 export type ThemeMode = "system" | "light" | "dark";
-export type Tradition = "ashkenazi" | "sephardi";
+export type Tradition = MinimumDaysSetting["tradition"];
 
 /** Settings are not tracking records and are never purged (spec 6). */
-export interface Settings {
+interface SettingsFields {
   language: LanguageCode;
   themeMode: ThemeMode;
   /** Show the Hebrew date under each Gregorian date. There is no fully Hebrew view (spec 3). */
   showHebrewDates: boolean;
   predictionsShown: 1 | 6;
   mikvahMode: boolean;
-  tradition: Tradition | null;
+  vesetSelection: VesetSelection;
 }
+
+type TraditionFields =
+  | { tradition: Exclude<Tradition, "custom">; customMinimumDays?: never }
+  | { tradition: "custom"; customMinimumDays: number };
+
+export type Settings = SettingsFields & TraditionFields;
 
 export interface TrackingRecords {
   periods: PeriodRecord[];
   notes: DayNote[];
   bleeding: BleedingEntry[];
+  pregnancies: Pregnancy[];
 }
 
 export interface AppData extends TrackingRecords {

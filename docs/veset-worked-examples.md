@@ -2,8 +2,7 @@
 
 The owner approved these calculation conventions on 2026-12-22. The generated
 Gregorian/Hebrew dates and expected-next-date values in
-[`veset-test-tables.md`](./veset-test-tables.md) remain provisional until the
-owner reviews that table.
+[`veset-test-tables.md`](./veset-test-tables.md) were approved on 2026-12-23.
 
 ### Example 1: Counting a 30-day interval
 
@@ -71,11 +70,11 @@ Hebrew-start-date coincidence is handled by the overlap check, not by support.
 
 Tradition: Ashkenazi
 Inputs: normalized starts 2026-01-01 and 2026-03-03 (61 days apart); compare
-with a pregnancy episode `{ start: 2026-02-01, end: 2026-02-28 }`
+with a pregnancy `{ start: 2026-02-01, end: 2026-02-28 }`
 Expected: Without pregnancy, the interval is `tooLong`, unless the later
 period has `includeGapBefore: true`, in which case it is `includedByUser`.
-With the pregnancy episode, it is `crossesPregnancy` even when the flag is true.
-Episode overlap includes both endpoints. Excluded intervals break the evidence
+With the pregnancy, it is `crossesPregnancy` even when the flag is true.
+Pregnancy overlap includes both endpoints. Excluded intervals break the evidence
 window. A gap of exactly 60 days is eligible.
 
 ### Example 8: Track all candidates and manual selections
@@ -105,6 +104,6 @@ persist the returned selection.
 and, when undetermined, one reason: `notEnoughIntervals`, `noneSupported`,
 `severalSupported`, or `overlap`. Candidates carry the type, normalized
 Gregorian scheduled date, onah, marker date, and suggested status; they never
-carry a period length. The engine receives pregnancy episodes as input and
+carry a period length. The engine receives pregnancies as input and
 does not write records or settings. `Settings.vesetSelection` and pregnancy
-episode storage require a separate approved storage migration.
+storage are included in schema v2, approved on 2026-12-23.

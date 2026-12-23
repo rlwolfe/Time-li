@@ -1,9 +1,15 @@
 // Veset interval evaluation and predictions (spec section 11).
 
-import { addDays, compareDates, daysBetween, type CalendarDate } from "./calendarDate.ts";
+import {
+  addDays,
+  compareDates,
+  daysBetween,
+  tryParseCalendarDate,
+  type CalendarDate,
+} from "./calendarDate.ts";
 import type { HebrewCalendar } from "./hebrewCalendar.ts";
 import { halachicStart } from "./mikvah.ts";
-import type { PeriodRecord } from "./types.ts";
+import type { AppData, PeriodRecord } from "./types.ts";
 
 export type VesetType = "beinonit" | "chodesh" | "haflaga";
 export type VesetSelection = "trackAll" | VesetType;
@@ -12,9 +18,91 @@ export type Onah = "day" | "night";
 export type VesetPeriod = Pick<PeriodRecord, "id" | "start" | "startedAtNight"> &
   Pick<Partial<PeriodRecord>, "includeGapBefore">;
 
-export interface PregnancyEpisode {
+export interface Pregnancy {
   start: CalendarDate;
   end: CalendarDate | null;
+}
+
+export interface NormalizedPregnancies {
+  pregnancies: Pregnancy[];
+  repaired: boolean;
+}
+
+interface IndexedPregnancy {
+  pregnancy: Pregnancy;
+  index: number;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Removes invalid or overlapping stored pregnancies without mutating the input. */
+export function normalizePregnancies(value: unknown): NormalizedPregnancies {
+  if (!Array.isArray(value)) return { pregnancies: [], repaired: true };
+
+  let repaired = false;
+  let valid: IndexedPregnancy[] = [];
+  value.forEach((valueAtIndex: unknown, index: number) => {
+    if (!isRecord(valueAtIndex)) {
+      repaired = true;
+      return;
+    }
+    const start = tryParseCalendarDate(valueAtIndex.start);
+    const end =
+      valueAtIndex.end === null ? null : tryParseCalendarDate(valueAtIndex.end);
+    if (
+      start === null ||
+      (valueAtIndex.end !== null && end === null) ||
+      (end !== null && compareDates(start, end) > 0)
+    ) {
+      repaired = true;
+      return;
+    }
+    valid.push({ pregnancy: { start, end }, index });
+  });
+
+  const ongoing = valid.filter(({ pregnancy }) => pregnancy.end === null);
+  if (ongoing.length > 1) {
+    let latest = ongoing[0];
+    for (const candidate of ongoing.slice(1)) {
+      if (
+        latest !== undefined &&
+        compareDates(candidate.pregnancy.start, latest.pregnancy.start) > 0
+      ) {
+        latest = candidate;
+      }
+    }
+    const latestIndex = latest?.index;
+    valid = valid.filter(
+      ({ pregnancy, index }) => pregnancy.end !== null || index === latestIndex,
+    );
+    repaired = true;
+  }
+
+  valid.sort(
+    (left, right) =>
+      compareDates(left.pregnancy.start, right.pregnancy.start) ||
+      left.index - right.index,
+  );
+  const kept: IndexedPregnancy[] = [];
+  for (const candidate of valid) {
+    const overlapsEarlier = kept.some(
+      ({ pregnancy }) =>
+        pregnancy.end === null ||
+        compareDates(candidate.pregnancy.start, pregnancy.end) <= 0,
+    );
+    if (overlapsEarlier) {
+      repaired = true;
+    } else {
+      kept.push(candidate);
+    }
+  }
+
+  return {
+    pregnancies: kept.map(({ pregnancy }) => pregnancy),
+    repaired,
+  };
 }
 
 export type CycleIntervalStatus = "eligible" | "tooLong" | "includedByUser" | "crossesPregnancy";
@@ -86,30 +174,45 @@ function normalizedPeriods(periods: readonly VesetPeriod[]): NormalizedPeriod[] 
 function intervalCrossesPregnancy(
   start: CalendarDate,
   end: CalendarDate,
-  episodes: readonly PregnancyEpisode[],
+  pregnancies: readonly Pregnancy[],
 ): boolean {
-  return episodes.some((episode) => {
+  return pregnancies.some((pregnancy) => {
     return (
-      compareDates(episode.start, end) <= 0 &&
-      (episode.end === null || compareDates(start, episode.end) <= 0)
+      compareDates(pregnancy.start, end) <= 0 &&
+      (pregnancy.end === null || compareDates(start, pregnancy.end) <= 0)
     );
   });
 }
 
-function validatePregnancyEpisodes(episodes: readonly PregnancyEpisode[]): void {
-  for (const episode of episodes) {
-    if (episode.end !== null && compareDates(episode.end, episode.start) < 0) {
-      throw new RangeError("Pregnancy episode end cannot precede its start.");
+function validatePregnancies(pregnancies: readonly Pregnancy[]): void {
+  const sorted = [...pregnancies].sort((a, b) => compareDates(a.start, b.start));
+  let ongoingCount = 0;
+  for (let index = 0; index < sorted.length; index += 1) {
+    const pregnancy = sorted[index];
+    const previous = sorted[index - 1];
+    if (pregnancy === undefined) continue;
+    if (pregnancy.end !== null && compareDates(pregnancy.end, pregnancy.start) < 0) {
+      throw new RangeError("Pregnancy end cannot precede its start.");
     }
+    if (pregnancy.end === null) ongoingCount += 1;
+    if (
+      previous !== undefined &&
+      (previous.end === null || compareDates(pregnancy.start, previous.end) <= 0)
+    ) {
+      throw new RangeError("Pregnancies cannot overlap.");
+    }
+  }
+  if (ongoingCount > 1) {
+    throw new RangeError("Only one pregnancy may be ongoing.");
   }
 }
 
 /** Classifies each adjacent period pair using normalized start dates (spec 11.5). */
 export function classifyCycleIntervals(
   periods: readonly VesetPeriod[],
-  pregnancyEpisodes: readonly PregnancyEpisode[],
+  pregnancies: readonly Pregnancy[],
 ): CycleInterval[] {
-  validatePregnancyEpisodes(pregnancyEpisodes);
+  validatePregnancies(pregnancies);
   const normalized = normalizedPeriods(periods);
   const intervals: CycleInterval[] = [];
 
@@ -122,7 +225,7 @@ export function classifyCycleIntervals(
     const crossesPregnancy = intervalCrossesPregnancy(
       previous.start,
       current.start,
-      pregnancyEpisodes,
+      pregnancies,
     );
     let status: CycleIntervalStatus;
     if (crossesPregnancy) {
@@ -246,11 +349,11 @@ function candidateList(
 export function evaluateVeset(
   periods: readonly VesetPeriod[],
   selection: VesetSelection,
-  pregnancyEpisodes: readonly PregnancyEpisode[],
+  pregnancies: readonly Pregnancy[],
   calendar: HebrewCalendar,
 ): VesetDecision {
   const normalized = normalizedPeriods(periods);
-  const intervals = classifyCycleIntervals(periods, pregnancyEpisodes);
+  const intervals = classifyCycleIntervals(periods, pregnancies);
   const latest = normalized[normalized.length - 1];
   const latestInterval = intervals[intervals.length - 1];
 
@@ -316,5 +419,38 @@ export function evaluateVeset(
     reason: finalReason,
     intervalsExamined: maximumWindow,
     candidates,
+  };
+}
+
+/** Builds Veset inputs from stored data; evaluation is disabled outside Mikva mode. */
+export function evaluateAppVeset(
+  data: AppData,
+  calendar: HebrewCalendar,
+): VesetDecision | null {
+  if (!data.settings.mikvahMode) return null;
+  return evaluateVeset(
+    data.periods,
+    data.settings.vesetSelection,
+    data.pregnancies,
+    calendar,
+  );
+}
+
+/** Persists only an established automatic selection while Mikva mode and Track all are active. */
+export function applyEstablishedVesetDecision(
+  data: AppData,
+  decision: VesetDecision | null,
+): AppData {
+  if (
+    !data.settings.mikvahMode ||
+    decision === null ||
+    decision.kind !== "established" ||
+    data.settings.vesetSelection !== "trackAll"
+  ) {
+    return data;
+  }
+  return {
+    ...data,
+    settings: { ...data.settings, vesetSelection: decision.selection },
   };
 }

@@ -57,10 +57,10 @@ Join our community of developers creating universal apps.
 
 ## Time-li implementation status
 
-The pure Veset calculation engine and Hebrew-calendar adapter are implemented in `src/engine`. The pure Mikva engine supports Ashkenazi (5), Sephardi (4), and Custom minimum-day calculations (1 to 7); Custom starts at 1. Veset calculations are unaffected. The generated Hebrew-date examples in [docs/veset-test-tables.md](./docs/veset-test-tables.md) are awaiting owner review.
+The pure Veset calculation engine and Hebrew-calendar adapter are implemented in `src/engine`. The pure Mikva engine supports Ashkenazi (5), Sephardi (4), and Custom minimum-day calculations (1 to 7); Custom starts at 1. Veset calculations are unaffected by tradition. Storage schema v2 includes Veset selection and pregnancy retention; generated Hebrew-date examples in [docs/veset-test-tables.md](./docs/veset-test-tables.md) were approved by the owner on 2026-12-23.
 
 ### Not implemented yet
 
-- Storage and schema migration for Veset selection, pregnancy episodes, and the optional long-gap inclusion flag.
 - Veset preferences/screens, calendar markers, and reminder integration.
+- Birth-control integration, including the Haflaga evaluation lock.
 - Full Android device verification; iOS verification is pending.

@@ -5,8 +5,21 @@ import { CURRENT_SCHEMA_VERSION } from "./defaults.ts";
 
 type RawDocument = Record<string, unknown> & { schemaVersion: number };
 
-/** migrations[n] upgrades version n to version n + 1. Empty until the first schema change. */
-const migrations: Record<number, (doc: RawDocument) => RawDocument> = {};
+/** migrations[n] upgrades version n to version n + 1. */
+const migrations: Record<number, (doc: RawDocument) => RawDocument> = {
+  1: (doc) => {
+    const settings = doc.settings as Record<string, unknown>;
+    return {
+      ...doc,
+      settings: {
+        ...settings,
+        tradition: settings.tradition === null ? "ashkenazi" : settings.tradition,
+        vesetSelection: "trackAll",
+      },
+      pregnancies: [],
+    };
+  },
+};
 
 export class UnsupportedSchemaError extends Error {}
 

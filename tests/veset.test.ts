@@ -13,12 +13,17 @@ import {
   type HebrewCalendar,
 } from "../src/engine/hebrewCalendar.ts";
 import {
+  applyEstablishedVesetDecision,
   classifyCycleIntervals,
+  evaluateAppVeset,
   evaluateVeset,
   vesetMarkerDate,
-  type PregnancyEpisode,
+  type Pregnancy,
+  type VesetDecision,
   type VesetPeriod,
 } from "../src/engine/veset.ts";
+import { emptyAppData } from "../src/storage/defaults.ts";
+import type { PeriodRecord } from "../src/engine/types.ts";
 
 const realCalendar = createHebrewCalendar();
 
@@ -61,6 +66,18 @@ function periods(
       includeGapBefore: options.includeGapAt === index ? true : undefined,
     }),
   );
+}
+
+function appPeriod(start: CalendarDate, id: string): PeriodRecord {
+  return {
+    id,
+    start,
+    end: addDays(start, 4),
+    endConfirmed: true,
+    startedAtNight: false,
+    timezoneId: "Asia/Jerusalem",
+    flow: [],
+  };
 }
 
 function matchingCalendar(starts: readonly CalendarDate[]): HebrewCalendar {
@@ -377,7 +394,7 @@ test("a long gap is included only by the later period's explicit flag", () => {
   );
 });
 
-test("pregnancy overlap is inclusive at either period-start boundary and ongoing episodes", () => {
+test("pregnancy overlap is inclusive at either period-start boundary and ongoing pregnancies", () => {
   const starts = periods([d("2026-01-01"), d("2026-01-31")]);
   const startsOnPeriod = classifyCycleIntervals(starts, [
     { start: d("2026-01-31"), end: d("2026-02-10") },
@@ -554,7 +571,7 @@ test("same history produces identical decisions for both traditions", () => {
   assert.deepEqual(runForTradition("ashkenazi"), runForTradition("sephardi"));
 });
 
-test("invalid pregnancy episodes and non-increasing normalized starts fail explicitly", () => {
+test("invalid pregnancies and non-increasing normalized starts fail explicitly", () => {
   assert.throws(
     () =>
       classifyCycleIntervals([], [
@@ -566,7 +583,7 @@ test("invalid pregnancy episodes and non-increasing normalized starts fail expli
     () =>
       classifyCycleIntervals(periods([d("2026-01-01"), d("2026-01-31")]), [
         { start: d("2026-02-01"), end: d("2026-01-31") },
-      ] satisfies readonly PregnancyEpisode[]),
+      ] satisfies readonly Pregnancy[]),
     RangeError,
   );
   assert.throws(
@@ -580,6 +597,76 @@ test("invalid pregnancy episodes and non-increasing normalized starts fail expli
       ),
     RangeError,
   );
+});
+
+test("stored pregnancies reject overlaps and multiple ongoing records during evaluation", () => {
+  assert.throws(
+    () =>
+      classifyCycleIntervals([], [
+        { start: d("2026-01-01"), end: d("2026-01-10") },
+        { start: d("2026-01-10"), end: d("2026-01-20") },
+      ]),
+    RangeError,
+  );
+  assert.throws(
+    () =>
+      classifyCycleIntervals([], [
+        { start: d("2026-01-01"), end: null },
+        { start: d("2026-02-01"), end: null },
+      ]),
+    RangeError,
+  );
+});
+
+test("AppData Veset evaluation and application are disabled outside Mikva mode", () => {
+  const data = emptyAppData();
+  const decision: VesetDecision = {
+    kind: "established",
+    selection: "chodesh",
+    intervalsExamined: 3,
+    candidates: [],
+  };
+
+  assert.equal(evaluateAppVeset(data, realCalendar), null);
+  assert.equal(applyEstablishedVesetDecision(data, decision), data);
+  assert.equal(data.settings.vesetSelection, "trackAll");
+});
+
+test("AppData Veset selection changes only for an automatic established decision", () => {
+  const data = emptyAppData();
+  data.settings.mikvahMode = true;
+  data.periods = elulFirstHistory().map((start, index) => appPeriod(start, `p${index + 1}`));
+  const original = JSON.parse(JSON.stringify(data)) as typeof data;
+  const decision = evaluateAppVeset(data, realCalendar);
+  assert.equal(decision?.kind, "established");
+  if (decision === null || decision.kind !== "established") {
+    throw new Error("Expected an established Veset decision.");
+  }
+
+  const updated = applyEstablishedVesetDecision(data, decision);
+  assert.equal(updated.settings.vesetSelection, decision.selection);
+  assert.notEqual(updated, data);
+  assert.deepEqual(data, original);
+  assert.deepEqual(updated, {
+    ...original,
+    settings: { ...original.settings, vesetSelection: decision.selection },
+  });
+
+  const undetermined: VesetDecision = {
+    kind: "undetermined",
+    selection: "trackAll",
+    reason: "notEnoughIntervals",
+    intervalsExamined: 0,
+    candidates: [],
+  };
+  assert.equal(applyEstablishedVesetDecision(data, undetermined), data);
+
+  const manuallySelected = {
+    ...data,
+    settings: { ...data.settings, vesetSelection: "haflaga" as const },
+  };
+  assert.equal(applyEstablishedVesetDecision(manuallySelected, decision), manuallySelected);
+  assert.equal(manuallySelected.settings.vesetSelection, "haflaga");
 });
 
 test("start-to-start interval length uses normalized dates for a night start", () => {

@@ -1,6 +1,6 @@
 import type { AppData, Settings } from "../engine/types.ts";
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export function defaultSettings(): Settings {
   return {
@@ -9,7 +9,8 @@ export function defaultSettings(): Settings {
     showHebrewDates: false, // Gregorian is the default in every language (spec 3)
     predictionsShown: 1,
     mikvahMode: false,
-    tradition: null,
+    tradition: "ashkenazi",
+    vesetSelection: "trackAll",
   };
 }
 
@@ -20,5 +21,6 @@ export function emptyAppData(): AppData {
     periods: [],
     notes: [],
     bleeding: [],
+    pregnancies: [],
   };
 }

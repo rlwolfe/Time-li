@@ -35,8 +35,8 @@ src/engine/         pure TypeScript, no UI, no I/O      all calculation rules
 - **Dates.** All dates are `CalendarDate` values (`YYYY-MM-DD`), never timestamps. Arithmetic uses UTC day numbers internally, so DST and the phone's timezone cannot shift a date. "Today" is passed in, never read inside the engine.
 - **Hebrew calendar.** `src/engine/hebrewCalendar.ts` owns every `@hebcal/core` call and implements the `HebrewCalendar` port. Gregorian `CalendarDate` values convert through UTC day numbers and Rata Die, never local `Date` values, so timezone and DST cannot shift a Hebrew date. Veset logic receives the calendar port as an input.
 - **Night start.** The engine normalizes a night-start period to the following calendar day for Veset interval measurement and Hebrew-date conversion (spec 9.1, 11).
-- **Minimum waiting days.** A pure engine mapper converts Ashkenazi (5), Sephardi (4), or a Custom whole number from 1 to 7 into the minimum-day count. Date calculations receive that count; the setting affects only minimum waiting days and assumed period length, never Veset calculations (spec 9.2, 10.1, 11). The Custom picker starts at 1 [AGREED].
-- **Veset.** `src/engine/veset.ts` classifies consecutive normalized start intervals, excludes pregnancy and long gaps, evaluates Track all over 3–6 eligible intervals, and returns a pure decision plus onah-aware candidates. It does not persist the selection or pregnancy episodes. A shared marker-date helper maps night onah to the prior calendar day for calendar/reminder/text consumers.
+- **Minimum waiting days.** `Settings.tradition` is Ashkenazi, Sephardi, or Custom (default Ashkenazi). A pure engine mapper converts Ashkenazi (5), Sephardi (4), or a Custom whole number from 1 to 7 into the minimum-day count. `customMinimumDays` is stored only for Custom and validated with the engine's existing validator. Date calculations receive the mapper output; the setting affects only minimum waiting days and assumed period length, never Veset calculations (spec 9.2, 10.1, 11). The Custom picker starts at 1 [AGREED].
+- **Veset.** `src/engine/veset.ts` classifies consecutive normalized start intervals, excludes pregnancies and long gaps, evaluates Track all over 3–6 eligible intervals, and returns a pure decision plus onah-aware candidates. It does not persist the selection or pregnancies. The AppData wrapper is a no-op while Mikva mode is off. Evaluation must also not run while the birth-control Haflaga lock is on; that gate is handled with the birth-control feature. A shared marker-date helper maps night onah to the prior calendar day for calendar/reminder/text consumers.
 - **Derived state.** Mikvah status is computed from recorded dates (spec 10.5). Nothing stores a status flag that can disagree with the dates.
 - **Settings vs records.** Records (periods, notes, bleeding, flow) are subject to retention. Settings and reminder anchors (selected Veset, last completed dates, scheduled dates, saved location) are not.
 - **Confirmed vs assumed.** Each period end carries `endConfirmed`. Averages and statistics use confirmed values only.
@@ -45,11 +45,12 @@ src/engine/         pure TypeScript, no UI, no I/O      all calculation rules
 
 The data set is small (the 25 most recent periods and their day records, well under 1 MB) and the engine works on in-memory arrays, so no database is needed (spec 5). Instead:
 
-- `AppData` is one JSON document with a `schemaVersion`. It is loaded fully at startup into the store.
-- `JsonRepository` talks to a small `KeyValueStore` port (get/set string); the AsyncStorage adapter implements it. `MemoryKeyValueStore` is used in tests.
-- Saves write the whole document in one call. A backup copy of the previous document is written first and used if the main copy cannot be parsed.
-- Migrations are pure functions `vN -> vN+1`, applied in order on load.
-- The purge (spec 6) runs inside the "add entry" path only. It keeps the 25 most recent periods and the notes and bleeding entries dated on or after the oldest kept period's start; nothing is deleted below 25 periods.
+- `AppData` is one JSON document at schema version 2. It is loaded fully at startup into the store; settings include the Veset selection and custom minimum, and `pregnancies` stores `{ start: CalendarDate; end: CalendarDate | null }` records.
+- `JsonRepository` talks to a small `KeyValueStore` port for get, set, and remove operations. `MemoryKeyValueStore` is used in tests; no AsyncStorage adapter is part of schema v2.
+- Saves write the whole document in one call. A backup copy of the previous document is written first and used if the main copy cannot be parsed. If either stored value has a newer schema, saves are refused until `discardNewerData()` is explicitly called; refusal leaves both values unchanged.
+- Migrations are pure functions `vN -> vN+1`, applied in order on load. The v1-to-v2 migration adds Track all and an empty pregnancies list, and changes only a stored null tradition to Ashkenazi.
+- Load repairs invalid tradition and selection settings and invalid pregnancy entries, reports repaired fields/lists in `LoadResult.repairs`, and preserves every other tracking record.
+- The purge (spec 6) runs inside the "add entry" path only. It keeps the 25 most recent periods, notes and bleeding entries dated on or after the oldest kept period's start, and pregnancies unless an ended pregnancy is before that cutoff; ongoing pregnancies are retained. Nothing is deleted below 25 periods.
 - Why not SQLite: no queries beyond in-memory filtering are needed, and one JSON blob makes the deferred backup/restore trivial. The repository interface lets SQLite replace it later without touching the engine.
 
 ## Notifications
@@ -77,7 +78,7 @@ The data set is small (the 25 most recent periods and their day records, well un
 
 ## Testing strategy
 
-- Engine and storage: `node --test`, one file per module in `tests/`, edge cases first. Veset calendar tables are generated using `@hebcal/core` and remain pending owner review before their expected values are final.
+- Engine and storage: `node --test`, one file per module in `tests/`, edge cases first. Veset calendar tables are generated using `@hebcal/core` and were approved by the owner on 2026-12-23.
 - UI: component tests with `jest-expo` once screens exist; manual checks on a real Android device, then iOS at milestones.
 - Never report a test as passing unless it ran and passed.
 
