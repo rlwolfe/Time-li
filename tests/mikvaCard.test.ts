@@ -1,0 +1,56 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
+import type { PeriodRecord } from "../src/engine/types.ts";
+import { emptyAppData } from "../src/storage/defaults.ts";
+import { getMikvaCardState } from "../src/ui-logic/mikvaCard.ts";
+
+function period(endConfirmed: boolean): PeriodRecord {
+  return {
+    id: "p1",
+    start: d("2026-11-07"),
+    end: d("2026-11-11"),
+    endConfirmed,
+    startedAtNight: false,
+    timezoneId: "UTC",
+    flow: [],
+  };
+}
+
+test("card is hidden when Mikva mode is off or no period is recorded", () => {
+  const data = emptyAppData();
+  assert.equal(getMikvaCardState(data, d("2026-11-14")), null);
+  data.settings.mikvahMode = true;
+  assert.equal(getMikvaCardState(data, d("2026-11-14")), null);
+});
+
+test("confirmed clean days show their count, and the seventh day reads tonight", () => {
+  const data = emptyAppData();
+  data.settings.mikvahMode = true;
+  data.periods.push(period(true));
+
+  assert.deepEqual(getMikvaCardState(data, d("2026-11-14")), {
+    kind: "cleanDay",
+    day: 3,
+  });
+  assert.deepEqual(getMikvaCardState(data, d("2026-11-18")), {
+    kind: "tonight",
+    onCleanDay: true,
+  });
+});
+
+test("unconfirmed periods still show a predicted Mikva date and Tonight without clean-day states", () => {
+  const data = emptyAppData();
+  data.settings.mikvahMode = true;
+  data.periods.push(period(false));
+
+  assert.deepEqual(getMikvaCardState(data, d("2026-11-17")), {
+    kind: "date",
+    date: d("2026-11-18"),
+  });
+  assert.deepEqual(getMikvaCardState(data, d("2026-11-18")), {
+    kind: "tonight",
+    onCleanDay: false,
+  });
+});

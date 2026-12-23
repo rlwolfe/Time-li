@@ -17,6 +17,7 @@ test("first launch loads empty default data", async () => {
   const loaded = await repo.load();
   const { data, source } = loaded;
   assert.equal(source, "empty");
+  assert.equal(loaded.hadStoredData, false);
   assert.equal(data.schemaVersion, CURRENT_SCHEMA_VERSION);
   assert.equal(data.settings.themeMode, "system");
   assert.equal(data.settings.showHebrewDates, false);
@@ -61,6 +62,7 @@ test("corrupt main copy falls back to the backup", async () => {
   store.items.set(DATA_KEY, "{ this is not json");
   const loaded = await repo.load();
   assert.equal(loaded.source, "backup");
+  assert.equal(loaded.hadStoredData, true);
   assert.equal(loaded.data.settings.language, "fr");
 });
 
@@ -182,6 +184,7 @@ test("unreadable record lists in both copies fall back to empty data", async () 
 
   const loaded = await new JsonRepository(store).load();
   assert.equal(loaded.source, "empty");
+  assert.equal(loaded.hadStoredData, true);
   assert.deepEqual(loaded.data, emptyAppData());
 });
 

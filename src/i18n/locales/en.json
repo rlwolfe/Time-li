@@ -4,7 +4,85 @@
   },
   "calendar": {
     "today": "Today",
-    "weekStart": "Sunday"
+    "weekStart": "Sunday",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "returnToToday": "Return to today",
+    "weekday": {
+      "sun": "Su",
+      "mon": "Mo",
+      "tue": "Tu",
+      "wed": "We",
+      "thu": "Th",
+      "fri": "Fr",
+      "sat": "Sa"
+    },
+    "periodHistory": "Recent periods",
+    "noPeriods": "No periods recorded yet.",
+    "periodLength_one": "{{count}} day",
+    "periodLength_two": "{{count}} days",
+    "periodLength_few": "{{count}} days",
+    "periodLength_many": "{{count}} days",
+    "periodLength_other": "{{count}} days",
+    "periodDay": "Period day",
+    "assumedPeriodDay": "Assumed period day",
+    "cleanDayAccessibility": "Clean day {{count}} of 7",
+    "mikvaDay": "Mikva day",
+    "predictedMikvaDay": "Predicted Mikva day",
+    "dayAccessibility": "Day {{day}}. {{mark}}",
+    "editPeriodAccessibility": "Edit period starting {{date}}"
+  },
+  "startup": {
+    "loading": "Loading your local data…",
+    "continue": "Continue",
+    "repair": {
+      "title": "Some saved data needed repair",
+      "body": "The following items were reset while your other records were kept:",
+      "tradition": "Tradition settings",
+      "vesetSelection": "Veset selection",
+      "pregnancies": "Pregnancy entries"
+    },
+    "source": {
+      "title": "Saved data notice",
+      "backup": "The main saved copy could not be read. A backup copy was opened instead.",
+      "empty": "Saved data could not be read. The app will start with a fresh local calendar."
+    },
+    "newer": {
+      "title": "Data from a newer app version",
+      "body": "This saved data was created by a newer version of Time-li. The current version cannot safely open or change it.",
+      "discardTitle": "Discard newer data?",
+      "discardConfirm": "This permanently removes the incompatible saved copy. Continue only if you accept losing that data.",
+      "discard": "Discard incompatible data",
+      "discarding": "Discarding…"
+    },
+    "error": {
+      "title": "Local data could not be loaded or saved",
+      "body": "{{message}}",
+      "retry": "Retry"
+    },
+    "setupPendingTitle": "First-run setup",
+    "setupPendingBody": "Your data is ready. First-run setup will continue in the next step.",
+    "readyTitle": "Local data is ready",
+    "readyBody": "Your saved data loaded successfully. The calendar will be added in the next step."
+  },
+  "setup": {
+    "title": "Welcome to Time-li",
+    "intro": "First, choose whether to track Mikva dates.",
+    "mikvaQuestion": "Turn on Mikva tracking?",
+    "mikvaOn": "On",
+    "mikvaOff": "Off",
+    "traditionQuestion": "Choose your tradition",
+    "ashkenazi": "Ashkenazi (5 days)",
+    "sephardi": "Sephardi (4 days)",
+    "custom": "Custom",
+    "minimumDays": "Minimum waiting days",
+    "traditionNote": "This sets the minimum waiting days and the period length Time-li assumes until you enter your own. It does not affect Veset calculations.",
+    "decreaseDays": "Decrease minimum days",
+    "increaseDays": "Increase minimum days",
+    "continue": "Continue",
+    "customValidation": "Choose a whole number from 1 to 7.",
+    "saveError": "Your setup could not be saved.",
+    "retry": "Retry"
   },
   "actions": {
     "addPeriod": "Add period",
@@ -12,12 +90,42 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
+    "ok": "OK",
     "logSpottingBleeding": "Log spotting/bleeding",
     "restartCleanDays": "Hefsek on this day (restart clean days)",
     "skipPeriod": "Skip Period",
     "pillStopped": "Pill Stopped",
     "patchRemoved": "Patch Removed",
     "ringRemoved": "Ring Removed"
+  },
+  "period": {
+    "addTitle": "Add period",
+    "editTitle": "Edit period",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "markEnded": "Period ended (confirm end date)",
+    "beganAtNight": "Period began at night",
+    "datePickerTitle": "Choose a date",
+    "confirmDeleteTitle": "Delete this period?",
+    "confirmDeleteBody": "This period will be removed and dependent dates will be recalculated.",
+    "notFound": "This period could not be found.",
+    "notReady": "The period could not be changed because the app is not ready.",
+    "saveFailed": "The change has not been saved. It remains in this session; retry saving before leaving.",
+    "retry": "Retry saving",
+    "saving": "Saving…"
+  },
+  "mikva": {
+    "cardTitle": "Predicted Mikva",
+    "cleanDayTitle": "Clean day",
+    "cleanDayCount": "{{count}} of 7",
+    "tonight": "Tonight",
+    "confirmRestartTitle": "Restart clean days?",
+    "confirmRestartBody": "This day will become the new Hefsek. The clean days and Mikva date will be recalculated.",
+    "restartErrorTitle": "Clean days could not be restarted",
+    "restartError": {
+      "notACleanDay": "This is no longer a current clean day.",
+      "inFuture": "A Hefsek cannot be set on a future day."
+    }
   },
   "settings": {
     "title": "Settings",

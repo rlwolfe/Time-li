@@ -1,0 +1,79 @@
+import { compareDates, type CalendarDate } from "../engine/calendarDate.ts";
+import { planMikvahForHistory } from "../engine/mikvah.ts";
+import { minimumDaysForSettings } from "../engine/periodDuration.ts";
+import type { AppData, PeriodRecord } from "../engine/types.ts";
+
+export interface PeriodDayMark {
+  state: "recorded" | "assumed";
+  periodId: string;
+}
+
+export interface MikvaDayMark {
+  state: "predicted" | "recorded";
+  periodId: string;
+}
+
+export interface DayMarks {
+  period: PeriodDayMark | null;
+  cleanDayNumber: number | null;
+  cleanDayPeriodId: string | null;
+  mikva: MikvaDayMark | null;
+}
+
+function emptyMarks(): DayMarks {
+  return { period: null, cleanDayNumber: null, cleanDayPeriodId: null, mikva: null };
+}
+
+function stateForPeriodDay(period: PeriodRecord, day: CalendarDate, today: CalendarDate): PeriodDayMark {
+  return {
+    state: period.endConfirmed || compareDates(day, today) <= 0 ? "recorded" : "assumed",
+    periodId: period.id,
+  };
+}
+
+/** Maps stored periods to marks for the requested visible dates; all dates are supplied by caller. */
+export function mapDayMarks(
+  data: AppData,
+  dates: readonly CalendarDate[],
+  today: CalendarDate,
+): Map<CalendarDate, DayMarks> {
+  const marks = new Map(dates.map((date) => [date, emptyMarks()]));
+  for (const period of data.periods) {
+    for (const date of dates) {
+      if (
+        compareDates(date, period.start) >= 0 &&
+        compareDates(date, period.end) <= 0
+      ) {
+        const dayMarks = marks.get(date);
+        if (dayMarks !== undefined) {
+          dayMarks.period = stateForPeriodDay(period, date, today);
+        }
+      }
+    }
+  }
+
+  if (!data.settings.mikvahMode) return marks;
+
+  const minimumDays = minimumDaysForSettings(data.settings);
+  for (const period of data.periods) {
+    const plan = planMikvahForHistory(period, data.periods, minimumDays);
+    plan.cleanDays.forEach((date, index) => {
+      const dayMarks = marks.get(date);
+      if (dayMarks === undefined || dayMarks.period !== null) return;
+      dayMarks.cleanDayNumber = index + 1;
+      dayMarks.cleanDayPeriodId = period.id;
+    });
+
+    if (plan.mikvahActive) {
+      const mikvaMarks = marks.get(plan.mikvah);
+      if (mikvaMarks !== undefined) {
+        mikvaMarks.mikva = {
+          state: period.endConfirmed ? "recorded" : "predicted",
+          periodId: period.id,
+        };
+      }
+    }
+  }
+
+  return marks;
+}

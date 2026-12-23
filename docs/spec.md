@@ -64,7 +64,7 @@ Concise, accurate documentation of important logic. Calculation rules live in ce
 - "Period began at night" is visible only when Mikvah mode is on **and the Preferences toggle "Enable Day/Night Selection" is on**. The user selects the civil date the night began. **A night start counts as starting the following day**: the minimum days are counted from that next day and the Hebrew date is the next day's. Example (Ashkenazi): a period that starts the night of 7 November counts from 8 November, so its assumed end is 12 November and it is recorded as a 6-day period.
 
 ### 9.2 Assumed duration [AGREED]
-- Mikvah mode off: assume 5 days; after at least three recorded periods, use the average of the last three.
+- Mikvah mode off: assume 5 days when there are no confirmed periods. Otherwise use the average duration of the last up to three confirmed periods, counting both the start and end day; ignore unconfirmed periods. With one confirmed period, use its duration; with two, use their average. Round to the nearest whole day, with an exact `.5` rounded down. Examples: durations 5 and 6 give 5; 4, 4 and 5 give 4; 4, 5 and 5 give 5. [AGREED, 2026-12-23]
 - Mikvah mode on: the assumed (and predicted) period length is the selected minimum days: **Ashkenazi 5, Sephardi 4, or Custom 1 to 7**. The choice is set in first-run setup and follows the selected setting if changed later. For Custom, the whole-number picker starts at 1 [AGREED]. The average is not used. Assumed and confirmed ends are distinguishable. Period duration and the minimum waiting days are separate concepts. The period's last day for calculation is the confirmed end if present, otherwise the assumed one.
 
 ### 9.3 Editing and deleting [AGREED]
@@ -285,9 +285,9 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 
 **First-run setup comes first, then the tutorial**, so the tutorial can appear in the user's language and reflect whether Mikvah mode is on. The tutorial is skippable and can be reopened from Settings. Setup covers language, Mikvah mode and tradition, birth control, location (optional) and previous periods (optional).
 
-## 24. Date and keyboard behavior [AGREED]
+## 24. Date and keyboard behavior [AGREED, relaxed on 2026-12-23, revisit in the UI stage]
 
-Dates are chosen with a calendar picker. Opening a picker never opens the keyboard; tapping outside dismisses it.
+Dates are chosen with a calendar picker. The keyboard may open if that is the simplest implementation; revisit the interaction in the UI stage.
 
 ## 25. Feedback [AGREED]
 

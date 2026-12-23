@@ -52,7 +52,8 @@ export function assumedEnd(start: CalendarDate, startedAtNight: boolean, minimum
   return minimumDayDate(start, startedAtNight, minimumDays);
 }
 
-type PeriodDates = Pick<PeriodRecord, "start" | "end" | "startedAtNight"> & Pick<Partial<PeriodRecord>, "hefsekRestart">;
+type PeriodDates = Pick<PeriodRecord, "start" | "end" | "startedAtNight"> &
+  Pick<Partial<PeriodRecord>, "endConfirmed" | "hefsekRestart">;
 
 /**
  * Hefsek is assumed when the period is marked as ended (spec 10.2): the later of the end date and
@@ -61,7 +62,7 @@ type PeriodDates = Pick<PeriodRecord, "start" | "end" | "startedAtNight"> & Pick
  */
 export function hefsekDate(period: PeriodDates, minimumDays: number): CalendarDate {
   const base = baseHefsekDate(period, minimumDays);
-  const restart = period.hefsekRestart;
+  const restart = period.endConfirmed === false ? undefined : period.hefsekRestart;
   return restart !== undefined && compareDates(restart, base) > 0 ? restart : base;
 }
 
@@ -87,10 +88,35 @@ export interface MikvahPlan {
   mikvah: CalendarDate;
 }
 
+export interface PeriodMikvahTimeline extends MikvahPlan {
+  mikvahActive: boolean;
+}
+
 /** Everything derived from one period's recorded dates. */
 export function planMikvah(period: PeriodDates, minimumDays: number): MikvahPlan {
   const hefsek = hefsekDate(period, minimumDays);
   return { hefsek, cleanDays: cleanDays(hefsek), mikvah: mikvahDate(hefsek) };
+}
+
+/** Applies later-period interruption and confirmation to a period's derived Mikvah dates. */
+export function planMikvahForHistory(
+  period: PeriodRecord,
+  periods: readonly PeriodRecord[],
+  minimumDays: number,
+): PeriodMikvahTimeline {
+  const plan = planMikvah(period, minimumDays);
+  const laterPeriods = periods.filter(
+    (candidate) => compareDates(candidate.start, period.start) > 0,
+  );
+  return {
+    ...plan,
+    cleanDays: period.endConfirmed
+      ? plan.cleanDays.filter((day) =>
+          laterPeriods.every((later) => compareDates(later.start, day) > 0),
+        )
+      : [],
+    mikvahActive: laterPeriods.every((later) => compareDates(later.start, plan.mikvah) > 0),
+  };
 }
 
 export type RestartError =
@@ -110,6 +136,7 @@ export function restartCleanDays<P extends PeriodDates>(
   minimumDays: number,
   today: CalendarDate,
 ): { ok: true; period: P } | { ok: false; error: RestartError } {
+  if (period.endConfirmed === false) return { ok: false, error: "notACleanDay" };
   if (!cleanDays(hefsekDate(period, minimumDays)).includes(day)) return { ok: false, error: "notACleanDay" };
   if (compareDates(day, today) > 0) return { ok: false, error: "inFuture" };
   return { ok: true, period: { ...period, hefsekRestart: day } };

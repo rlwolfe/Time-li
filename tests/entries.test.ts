@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addDays, parseCalendarDate as d } from "../src/engine/calendarDate.ts";
-import { addBleeding, saveNote, savePeriod } from "../src/engine/entries.ts";
+import { addBleeding, deletePeriod, saveNote, savePeriod } from "../src/engine/entries.ts";
 import { MAX_PERIODS } from "../src/engine/retention.ts";
 import { validateNote, validatePeriod } from "../src/engine/validation.ts";
 import type { AppData, PeriodRecord } from "../src/engine/types.ts";
@@ -128,6 +128,41 @@ test("savePeriod does not change data when validation fails", () => {
   const r = savePeriod(data, period("a", "2027-01-01", "2027-01-03"), today);
   assert.equal(r.ok, false);
   assert.equal(data.periods.length, 0);
+});
+
+test("editing a period does not run the retention purge", () => {
+  const stored = many(MAX_PERIODS + 1);
+  const oldest = stored[MAX_PERIODS]!;
+  const data: AppData = {
+    ...withPeriods(stored),
+    notes: [{ date: addDays(oldest.start, 1), text: "keep on edit" }],
+  };
+  const edited = savePeriod(
+    data,
+    { ...stored[0]!, end: addDays(stored[0]!.end, 1) },
+    today,
+  );
+
+  assert.equal(edited.ok, true);
+  if (edited.ok) {
+    assert.equal(edited.data.periods.length, MAX_PERIODS + 1);
+    assert.deepEqual(edited.data.notes, data.notes);
+  }
+});
+
+test("deletePeriod removes only the requested period and reports a missing id", () => {
+  const data: AppData = {
+    ...withPeriods([period("a", "2026-12-01", "2026-12-05"), period("b", "2026-11-01", "2026-11-05")]),
+    notes: [{ date: d("2026-12-01"), text: "keep" }],
+  };
+
+  const deleted = deletePeriod(data, "a");
+  assert.equal(deleted.ok, true);
+  if (deleted.ok) {
+    assert.deepEqual(deleted.data.periods.map((entry) => entry.id), ["b"]);
+    assert.deepEqual(deleted.data.notes, data.notes);
+  }
+  assert.deepEqual(deletePeriod(data, "missing"), { ok: false, error: "notFound" });
 });
 
 test("a 26th period removes the oldest one and the notes and bleeding before the new oldest start", () => {

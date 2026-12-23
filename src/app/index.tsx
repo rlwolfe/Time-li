@@ -1,98 +1,124 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { appStore, useAppStore } from "../state/appStore.ts";
+import { useAppColors } from "../ui/theme.ts";
+import { NewerDataScreen } from "../ui/components/NewerDataScreen.tsx";
+import { StartupNotice } from "../ui/components/StartupNotice.tsx";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+export default function StartupScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useAppColors();
+  const status = useAppStore((state) => state.status);
+  const notice = useAppStore((state) => state.notices[0] ?? null);
+  const lastError = useAppStore((state) => state.lastError);
+
+  useEffect(() => {
+    if (status === "idle") void appStore.getState().load();
+    else if (status === "setupRequired") router.replace("./setup");
+    else if (status === "ready") router.replace("./calendar");
+  }, [router, status]);
+
+  let content;
+  if (status === "idle" || status === "loading" || status === "saving") {
+    content = (
+      <View style={styles.statusContent}>
+        <ActivityIndicator color={colors.accent} />
+        <Text style={[styles.body, { color: colors.mutedText }]}>{t("startup.loading")}</Text>
+      </View>
     );
+  } else if (status === "newerDataBlocked") {
+    content = <NewerDataScreen onDiscard={() => appStore.getState().discardNewerData()} />;
+  } else if (status === "notice" && notice !== null) {
+    content = (
+      <StartupNotice
+        notice={notice}
+        onAcknowledge={() => void appStore.getState().acknowledgeNotice()}
+      />
+    );
+  } else if (status === "error") {
+    content = (
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Text style={[styles.title, { color: colors.text }]}>{t("startup.error.title")}</Text>
+        <Text style={[styles.body, { color: colors.mutedText }]}>
+          {t("startup.error.body", { message: lastError ?? "" })}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void appStore.getState().retry()}
+          style={[styles.button, { backgroundColor: colors.accent }]}
+        >
+          <Text style={styles.buttonText}>{t("startup.error.retry")}</Text>
+        </Pressable>
+      </View>
+    );
+  } else if (status === "setupRequired") {
+    content = (
+      <StatusCard
+        title={t("startup.setupPendingTitle")}
+        body={t("startup.setupPendingBody")}
+      />
+    );
+  } else {
+    content = <StatusCard title={t("startup.readyTitle")} body={t("startup.readyBody")} />;
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+      <View style={styles.header}>
+        <Text style={[styles.appName, { color: colors.text }]}>{t("app.name")}</Text>
+      </View>
+      {content}
+    </SafeAreaView>
   );
 }
 
-export default function HomeScreen() {
+function StatusCard({ title, body }: { title: string; body: string }) {
+  const colors = useAppColors();
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+      <Text style={[styles.body, { color: colors.mutedText }]}>{body}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    gap: 20,
+    paddingHorizontal: 20,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  header: {
+    alignItems: "center",
+    paddingVertical: 18,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  appName: { fontSize: 24, fontWeight: "500" },
+  statusContent: {
+    alignItems: "center",
+    gap: 12,
+    justifyContent: "center",
+    padding: 20,
   },
-  title: {
-    textAlign: 'center',
+  card: {
+    alignSelf: "stretch",
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 12,
+    padding: 20,
   },
-  code: {
-    textTransform: 'uppercase',
+  title: { fontSize: 20, fontWeight: "600", textAlign: "start" },
+  body: { fontSize: 16, lineHeight: 23, textAlign: "start" },
+  button: {
+    alignItems: "center",
+    borderRadius: 12,
+    marginTop: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
 });

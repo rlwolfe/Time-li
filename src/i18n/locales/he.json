@@ -4,7 +4,85 @@
   },
   "calendar": {
     "today": "היום",
-    "weekStart": "ראשון"
+    "weekStart": "ראשון",
+    "previousMonth": "החודש הקודם",
+    "nextMonth": "החודש הבא",
+    "returnToToday": "חזרה להיום",
+    "weekday": {
+      "sun": "א׳",
+      "mon": "ב׳",
+      "tue": "ג׳",
+      "wed": "ד׳",
+      "thu": "ה׳",
+      "fri": "ו׳",
+      "sat": "ש׳"
+    },
+    "periodHistory": "מחזורים אחרונים",
+    "noPeriods": "עדיין לא נרשמו מחזורים.",
+    "periodLength_one": "{{count}} יום",
+    "periodLength_two": "{{count}} ימים",
+    "periodLength_few": "{{count}} ימים",
+    "periodLength_many": "{{count}} ימים",
+    "periodLength_other": "{{count}} ימים",
+    "periodDay": "יום במחזור",
+    "assumedPeriodDay": "יום משוער במחזור",
+    "cleanDayAccessibility": "יום נקי {{count}} מתוך 7",
+    "mikvaDay": "יום המקווה",
+    "predictedMikvaDay": "יום המקווה המשוער",
+    "dayAccessibility": "יום {{day}}. {{mark}}",
+    "editPeriodAccessibility": "עריכת מחזור שהתחיל בתאריך {{date}}"
+  },
+  "startup": {
+    "loading": "הנתונים המקומיים נטענים…",
+    "continue": "המשך",
+    "repair": {
+      "title": "נדרשו תיקונים לחלק מהנתונים השמורים",
+      "body": "הפריטים הבאים אופסו, ושאר הרשומות נשמרו:",
+      "tradition": "הגדרות מנהג",
+      "vesetSelection": "בחירת וסת",
+      "pregnancies": "רישומי היריון"
+    },
+    "source": {
+      "title": "הודעה על נתונים שמורים",
+      "backup": "לא ניתן היה לקרוא את העותק הראשי. נפתח עותק גיבוי במקום.",
+      "empty": "לא ניתן היה לקרוא את הנתונים השמורים. האפליקציה תתחיל בלוח מקומי חדש."
+    },
+    "newer": {
+      "title": "נתונים מגרסה חדשה יותר של האפליקציה",
+      "body": "הנתונים נשמרו בגרסה חדשה יותר של Time-li. הגרסה הנוכחית אינה יכולה לפתוח או לשנות אותם בבטחה.",
+      "discardTitle": "למחוק נתונים מגרסה חדשה יותר?",
+      "discardConfirm": "הפעולה תמחק לצמיתות את העותק שאינו תואם. יש להמשיך רק אם מקובל לאבד את הנתונים האלה.",
+      "discard": "מחיקת נתונים שאינם תואמים",
+      "discarding": "הנתונים נמחקים…"
+    },
+    "error": {
+      "title": "לא ניתן לטעון או לשמור נתונים מקומיים",
+      "body": "{{message}}",
+      "retry": "ניסיון חוזר"
+    },
+    "setupPendingTitle": "הגדרה ראשונית",
+    "setupPendingBody": "הנתונים מוכנים. ההגדרה הראשונית תמשיך בשלב הבא.",
+    "readyTitle": "הנתונים המקומיים מוכנים",
+    "readyBody": "הנתונים השמורים נטענו. הלוח יתווסף בשלב הבא."
+  },
+  "setup": {
+    "title": "ברוכה הבאה ל-Time-li",
+    "intro": "תחילה בחרי אם לעקוב אחר תאריכי המקווה.",
+    "mikvaQuestion": "להפעיל מעקב אחר מקווה?",
+    "mikvaOn": "כן",
+    "mikvaOff": "לא",
+    "traditionQuestion": "בחרי את המנהג שלך",
+    "ashkenazi": "אשכנזי (5 ימים)",
+    "sephardi": "ספרדי (4 ימים)",
+    "custom": "מותאם אישית",
+    "minimumDays": "מספר ימי ההמתנה המינימלי",
+    "traditionNote": "הבחירה קובעת את מספר ימי ההמתנה המינימלי ואת משך הווסת ש-Time-li מניח עד שתזיני את שלך. היא אינה משפיעה על חישובי הווסתות.",
+    "decreaseDays": "הפחתת מספר הימים",
+    "increaseDays": "הגדלת מספר הימים",
+    "continue": "המשך",
+    "customValidation": "בחרי מספר שלם בין 1 ל-7.",
+    "saveError": "לא ניתן לשמור את ההגדרה.",
+    "retry": "ניסיון חוזר"
   },
   "actions": {
     "addPeriod": "הוספת מחזור",
@@ -12,12 +90,42 @@
     "save": "שמירה",
     "cancel": "ביטול",
     "delete": "מחיקה",
+    "ok": "אישור",
     "logSpottingBleeding": "רישום כתם/דימום",
     "restartCleanDays": "הפסק טהרה ביום זה (התחלת ימים נקיים מחדש)",
     "skipPeriod": "דילוג על מחזור",
     "pillStopped": "הפסקת גלולות",
     "patchRemoved": "הסרת מדבקה",
     "ringRemoved": "הוצאת טבעת"
+  },
+  "period": {
+    "addTitle": "הוספת מחזור",
+    "editTitle": "עריכת מחזור",
+    "startDate": "תאריך התחלה",
+    "endDate": "תאריך סיום",
+    "markEnded": "המחזור הסתיים (אישור תאריך הסיום)",
+    "beganAtNight": "המחזור התחיל בלילה",
+    "datePickerTitle": "בחירת תאריך",
+    "confirmDeleteTitle": "למחוק את המחזור הזה?",
+    "confirmDeleteBody": "המחזור יימחק והתאריכים התלויים בו יחושבו מחדש.",
+    "notFound": "לא ניתן למצוא את המחזור הזה.",
+    "notReady": "לא ניתן לשנות את המחזור כי האפליקציה אינה מוכנה.",
+    "saveFailed": "השינוי עדיין לא נשמר והוא נשאר זמנית במפגש הזה. נסי לשמור שוב לפני היציאה.",
+    "retry": "ניסיון שמירה מחדש",
+    "saving": "שומרת…"
+  },
+  "mikva": {
+    "cardTitle": "תאריך מקווה משוער",
+    "cleanDayTitle": "יום נקי",
+    "cleanDayCount": "{{count}} מתוך 7",
+    "tonight": "הלילה",
+    "confirmRestartTitle": "להתחיל את הימים הנקיים מחדש?",
+    "confirmRestartBody": "יום זה יהפוך להפסק הטהרה החדש. הימים הנקיים ותאריך המקווה יחושבו מחדש.",
+    "restartErrorTitle": "לא ניתן להתחיל מחדש את הימים הנקיים",
+    "restartError": {
+      "notACleanDay": "היום הזה אינו עוד יום נקי נוכחי.",
+      "inFuture": "אי אפשר לקבוע הפסק טהרה ביום עתידי."
+    }
   },
   "settings": {
     "title": "הגדרות",

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { daysBetween, parseCalendarDate as d } from "../src/engine/calendarDate.ts";
+import type { PeriodRecord } from "../src/engine/types.ts";
 import {
   assumedEnd,
   cleanDays,
@@ -11,6 +12,7 @@ import {
   minimumDayDate,
   minimumDaysForSetting,
   planMikvah,
+  planMikvahForHistory,
   restartCleanDays,
 } from "../src/engine/mikvah.ts";
 
@@ -63,6 +65,36 @@ test("owner's screenshot: Ashkenazi, period 7 to 11 November", () => {
   ]);
   assert.equal(plan.cleanDays[6], "2026-11-18"); // the 7th clean day
   assert.equal(plan.mikvah, "2026-11-18");
+});
+
+test("a later period interrupts prior clean days and the prior Mikva date", () => {
+  const first: PeriodRecord = {
+    id: "first",
+    start: d("2026-11-01"),
+    end: d("2026-11-05"),
+    endConfirmed: true,
+    startedAtNight: false,
+    timezoneId: "UTC",
+    flow: [],
+  };
+  const second: PeriodRecord = {
+    id: "second",
+    start: d("2026-11-09"),
+    end: d("2026-11-12"),
+    endConfirmed: true,
+    startedAtNight: false,
+    timezoneId: "UTC",
+    flow: [],
+  };
+  const timeline = planMikvahForHistory(first, [first, second], 5);
+
+  assert.deepEqual(timeline.cleanDays, [
+    d("2026-11-06"),
+    d("2026-11-07"),
+    d("2026-11-08"),
+  ]);
+  assert.equal(timeline.mikvah, d("2026-11-12"));
+  assert.equal(timeline.mikvahActive, false);
 });
 
 test("owner's night-start example: begins the night of 7 Nov, Ashkenazi, end assumed", () => {
@@ -182,6 +214,22 @@ test("restart is refused on days that are not clean days", () => {
   for (const day of ["2026-11-11", "2026-11-19", "2026-11-05"]) {
     assert.deepEqual(restartCleanDays(nov, d(day), 5, d("2026-12-01")), { ok: false, error: "notACleanDay" });
   }
+});
+
+test("restart is refused while the period end is unconfirmed", () => {
+  assert.deepEqual(
+    restartCleanDays({ ...nov, endConfirmed: false }, d("2026-11-14"), 5, d("2026-11-14")),
+    { ok: false, error: "notACleanDay" },
+  );
+});
+
+test("an unconfirmed period does not apply an earlier Hefsek restart", () => {
+  const unconfirmed = {
+    ...nov,
+    endConfirmed: false,
+    hefsekRestart: d("2026-11-14"),
+  };
+  assert.equal(hefsekDate(unconfirmed, 5), d("2026-11-11"));
 });
 
 test("restart is refused on a day after today", () => {

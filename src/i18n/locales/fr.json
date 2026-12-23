@@ -4,7 +4,85 @@
   },
   "calendar": {
     "today": "Aujourd'hui",
-    "weekStart": "Dimanche"
+    "weekStart": "Dimanche",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "returnToToday": "Revenir à aujourd'hui",
+    "weekday": {
+      "sun": "Di",
+      "mon": "Lu",
+      "tue": "Ma",
+      "wed": "Me",
+      "thu": "Je",
+      "fri": "Ve",
+      "sat": "Sa"
+    },
+    "periodHistory": "Règles récentes",
+    "noPeriods": "Aucune période enregistrée pour le moment.",
+    "periodLength_one": "{{count}} jour",
+    "periodLength_two": "{{count}} jours",
+    "periodLength_few": "{{count}} jours",
+    "periodLength_many": "{{count}} jours",
+    "periodLength_other": "{{count}} jours",
+    "periodDay": "Jour de règles",
+    "assumedPeriodDay": "Jour de règles supposé",
+    "cleanDayAccessibility": "Jour propre {{count}} sur 7",
+    "mikvaDay": "Jour du Mikva",
+    "predictedMikvaDay": "Jour prévu du Mikva",
+    "dayAccessibility": "Jour {{day}}. {{mark}}",
+    "editPeriodAccessibility": "Modifier les règles ayant commencé le {{date}}"
+  },
+  "startup": {
+    "loading": "Chargement de vos données locales…",
+    "continue": "Continuer",
+    "repair": {
+      "title": "Certaines données enregistrées ont dû être corrigées",
+      "body": "Les éléments suivants ont été réinitialisés ; vos autres données ont été conservées :",
+      "tradition": "Paramètres de tradition",
+      "vesetSelection": "Choix du véset",
+      "pregnancies": "Entrées de grossesse"
+    },
+    "source": {
+      "title": "Avis concernant les données enregistrées",
+      "backup": "La copie principale n'a pas pu être lue. Une copie de sauvegarde a été ouverte à la place.",
+      "empty": "Les données enregistrées n'ont pas pu être lues. L'application démarre avec un calendrier local vierge."
+    },
+    "newer": {
+      "title": "Données d'une version plus récente",
+      "body": "Ces données ont été créées par une version plus récente de Time-li. La version actuelle ne peut pas les ouvrir ni les modifier en toute sécurité.",
+      "discardTitle": "Supprimer les données plus récentes ?",
+      "discardConfirm": "Cette action supprime définitivement la copie incompatible. Continuez uniquement si vous acceptez de perdre ces données.",
+      "discard": "Supprimer les données incompatibles",
+      "discarding": "Suppression…"
+    },
+    "error": {
+      "title": "Impossible de charger ou d'enregistrer les données locales",
+      "body": "{{message}}",
+      "retry": "Réessayer"
+    },
+    "setupPendingTitle": "Configuration initiale",
+    "setupPendingBody": "Vos données sont prêtes. La configuration initiale continuera à l'étape suivante.",
+    "readyTitle": "Les données locales sont prêtes",
+    "readyBody": "Vos données enregistrées ont été chargées. Le calendrier sera ajouté à l'étape suivante."
+  },
+  "setup": {
+    "title": "Bienvenue sur Time-li",
+    "intro": "Pour commencer, choisissez si vous souhaitez suivre les dates du Mikva.",
+    "mikvaQuestion": "Activer le suivi du Mikva ?",
+    "mikvaOn": "Oui",
+    "mikvaOff": "Non",
+    "traditionQuestion": "Choisissez votre tradition",
+    "ashkenazi": "Ashkénaze (5 jours)",
+    "sephardi": "Séfarade (4 jours)",
+    "custom": "Personnalisé",
+    "minimumDays": "Nombre minimum de jours d'attente",
+    "traditionNote": "Ce choix définit le minimum de jours d'attente et la durée des règles que Time-li suppose jusqu'à ce que vous indiquiez la vôtre. Il ne modifie pas les calculs du véset.",
+    "decreaseDays": "Diminuer le nombre de jours",
+    "increaseDays": "Augmenter le nombre de jours",
+    "continue": "Continuer",
+    "customValidation": "Choisissez un nombre entier de 1 à 7.",
+    "saveError": "Impossible d'enregistrer votre configuration.",
+    "retry": "Réessayer"
   },
   "actions": {
     "addPeriod": "Ajouter des règles",
@@ -12,12 +90,42 @@
     "save": "Enregistrer",
     "cancel": "Annuler",
     "delete": "Supprimer",
+    "ok": "OK",
     "logSpottingBleeding": "Noter des pertes ou un saignement",
     "restartCleanDays": "Hefsek ce jour (relancer les jours propres)",
     "skipPeriod": "Sauter les règles",
     "pillStopped": "Pilule arrêtée",
     "patchRemoved": "Patch retiré",
     "ringRemoved": "Anneau retiré"
+  },
+  "period": {
+    "addTitle": "Ajouter des règles",
+    "editTitle": "Modifier les règles",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "markEnded": "Les règles sont terminées (confirmer la date de fin)",
+    "beganAtNight": "Les règles ont commencé la nuit",
+    "datePickerTitle": "Choisir une date",
+    "confirmDeleteTitle": "Supprimer ces règles ?",
+    "confirmDeleteBody": "Cette période sera supprimée et les dates qui en dépendent seront recalculées.",
+    "notFound": "Cette période est introuvable.",
+    "notReady": "Impossible de modifier la période, l'application n'est pas prête.",
+    "saveFailed": "La modification n'a pas été enregistrée. Elle reste dans cette session ; réessayez avant de partir.",
+    "retry": "Réessayer l'enregistrement",
+    "saving": "Enregistrement…"
+  },
+  "mikva": {
+    "cardTitle": "Mikva prévu",
+    "cleanDayTitle": "Jour propre",
+    "cleanDayCount": "{{count}} sur 7",
+    "tonight": "Ce soir",
+    "confirmRestartTitle": "Relancer les jours propres ?",
+    "confirmRestartBody": "Ce jour deviendra le nouveau Hefsek. Les jours propres et la date du Mikva seront recalculés.",
+    "restartErrorTitle": "Impossible de relancer les jours propres",
+    "restartError": {
+      "notACleanDay": "Ce jour ne fait plus partie des jours propres actuels.",
+      "inFuture": "Un Hefsek ne peut pas être fixé à une date future."
+    }
   },
   "settings": {
     "title": "Réglages",

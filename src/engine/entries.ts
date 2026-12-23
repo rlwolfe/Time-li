@@ -1,5 +1,5 @@
-// Adding entries. Every successful add also runs the retention purge (spec 6: the purge happens
-// only when a new entry is added). All functions are pure: they return new data, never mutate.
+// New entries run the retention purge; edits do not (spec 6). All functions are pure: they return
+// new data, never mutate.
 
 import { compareDates, type CalendarDate } from "./calendarDate.ts";
 import { purgeExpired } from "./retention.ts";
@@ -10,17 +10,33 @@ export type AddResult =
   | { ok: true; data: AppData }
   | { ok: false; errors: ValidationError[] };
 
+export type DeletePeriodResult =
+  | { ok: true; data: AppData }
+  | { ok: false; error: "notFound" };
+
 function byStart(a: PeriodRecord, b: PeriodRecord): number {
   return compareDates(a.start, b.start);
 }
 
 /** Adds a period, or replaces the one with the same id when editing. */
 export function savePeriod(data: AppData, period: PeriodRecord, today: CalendarDate): AddResult {
+  const isEdit = data.periods.some((existing) => existing.id === period.id);
   const others = data.periods.filter((p) => p.id !== period.id);
   const check = validatePeriod(period, others, today);
   if (!check.ok) return check;
   const next: AppData = { ...data, periods: [...others, period].sort(byStart) };
-  return { ok: true, data: purgeExpired(next).data };
+  return { ok: true, data: isEdit ? next : purgeExpired(next).data };
+}
+
+/** Deletes an existing period without purging unrelated history (spec 9.3). */
+export function deletePeriod(data: AppData, id: string): DeletePeriodResult {
+  if (!data.periods.some((period) => period.id === id)) {
+    return { ok: false, error: "notFound" };
+  }
+  return {
+    ok: true,
+    data: { ...data, periods: data.periods.filter((period) => period.id !== id) },
+  };
 }
 
 /** Sets the note for a day. There is one note per day, so an existing note is replaced. */

@@ -38,6 +38,8 @@ export interface LoadResult {
   data: AppData;
   /** "backup" or "empty" after a failed read lets the UI tell the user something went wrong. */
   source: LoadSource;
+  /** Distinguishes a first install from a failed read of existing stored values. */
+  hadStoredData: boolean;
   repairs: LoadRepair[];
   newerDataFound: boolean;
 }
@@ -185,9 +187,8 @@ export class JsonRepository {
   }
 
   private async tryRead(
-    key: string,
+    raw: string | null,
   ): Promise<{ data: AppData; repairs: LoadRepair[] } | null> {
-    const raw = await this.store.getItem(key);
     if (raw === null) return null;
     if (hasNewerSchema(raw)) this.newerDataFound = true;
     try {
@@ -211,14 +212,20 @@ export class JsonRepository {
   }
 
   async load(): Promise<LoadResult> {
+    const [mainRaw, backupRaw] = await Promise.all([
+      this.store.getItem(DATA_KEY),
+      this.store.getItem(BACKUP_KEY),
+    ]);
+    const hadStoredData = mainRaw !== null || backupRaw !== null;
     const [main, backup] = await Promise.all([
-      this.tryRead(DATA_KEY),
-      this.tryRead(BACKUP_KEY),
+      this.tryRead(mainRaw),
+      this.tryRead(backupRaw),
     ]);
     if (main) {
       return {
         data: main.data,
         source: "main",
+        hadStoredData,
         repairs: main.repairs,
         newerDataFound: this.newerDataFound,
       };
@@ -227,6 +234,7 @@ export class JsonRepository {
       return {
         data: backup.data,
         source: "backup",
+        hadStoredData,
         repairs: backup.repairs,
         newerDataFound: this.newerDataFound,
       };
@@ -234,6 +242,7 @@ export class JsonRepository {
     return {
       data: emptyAppData(),
       source: "empty",
+      hadStoredData,
       repairs: [],
       newerDataFound: this.newerDataFound,
     };
