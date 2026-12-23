@@ -1,9 +1,8 @@
 # Veset Hebrew-calendar test tables
 
 Generated with `@hebcal/core` 6.17.2 through `src/engine/hebrewCalendar.ts`.
-The generated dates and expected-next-date values are **provisional until the
-owner reviews this table**. Tests that use these rows carry the same review
-notice. These tables are not independent halachic rulings.
+The owner reviewed and approved the generated dates and expected-next-date
+values on **2026-12-23**. These tables are not independent halachic rulings.
 
 ## Calendar data
 

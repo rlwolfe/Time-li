@@ -1,13 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
+import { HDate } from "@hebcal/core";
+import {
+  dayNumber,
+  parseCalendarDate as d,
+} from "../src/engine/calendarDate.ts";
 import {
   calendarDateFromHebrew,
   createHebrewCalendar,
 } from "../src/engine/hebrewCalendar.ts";
 
-// Generated table values appear in docs/veset-test-tables.md and still need owner review.
+// Generated table values appear in docs/veset-test-tables.md; owner-approved 2026-12-23.
 const calendar = createHebrewCalendar();
+
+function findHebrewYear(leap: boolean): number {
+  for (let year = 5000; ; year++) {
+    if (HDate.isLeapYear(year) === leap) return year;
+  }
+}
 
 test("Hebrew date fields generate Gregorian dates through the adapter", () => {
   const date = calendarDateFromHebrew(5779, "Elul", 1);
@@ -18,6 +28,28 @@ test("Hebrew date fields generate Gregorian dates through the adapter", () => {
     day: 1,
   });
   assert.throws(() => calendarDateFromHebrew(5779, "Elul", 30), RangeError);
+});
+
+test("Hebrew Adar dates validate and convert correctly in leap years", () => {
+  const year = findHebrewYear(true);
+  const firstAdarI = calendarDateFromHebrew(year, "Adar I", 1);
+  const firstAdarII = calendarDateFromHebrew(year, "Adar II", 1);
+
+  assert.doesNotThrow(() => calendarDateFromHebrew(year, "Adar I", 30));
+  assert.throws(() => calendarDateFromHebrew(year, "Adar I", 31), RangeError);
+  assert.doesNotThrow(() => calendarDateFromHebrew(year, "Adar II", 29));
+  assert.throws(() => calendarDateFromHebrew(year, "Adar II", 30), RangeError);
+  assert.throws(() => calendarDateFromHebrew(year, "Adar", 1), RangeError);
+  assert.equal(dayNumber(firstAdarII) - dayNumber(firstAdarI), 30);
+});
+
+test("Hebrew Adar dates validate correctly in non-leap years", () => {
+  const year = findHebrewYear(false);
+
+  assert.doesNotThrow(() => calendarDateFromHebrew(year, "Adar", 29));
+  assert.throws(() => calendarDateFromHebrew(year, "Adar", 30), RangeError);
+  assert.throws(() => calendarDateFromHebrew(year, "Adar I", 1), RangeError);
+  assert.throws(() => calendarDateFromHebrew(year, "Adar II", 1), RangeError);
 });
 
 test("Hebrew conversion is timezone and DST independent", () => {

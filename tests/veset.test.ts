@@ -96,7 +96,7 @@ function intervalsFrom(start: CalendarDate, lengths: readonly number[]): Calenda
 }
 
 test("Tishrei-first 5780 worst case: Chodesh is established at period five after a four-period overlap", () => {
-  // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
+  // Generated from @hebcal/core; values are owner-approved (2026-12-23).
   const starts = elulFirstHistory().slice(1);
   const firstFour = periods(starts.slice(0, 4));
   assert.deepEqual(
@@ -122,7 +122,7 @@ test("Tishrei-first 5780 worst case: Chodesh is established at period five after
 });
 
 test("Elul-first history establishes Chodesh when the Kislev period is recorded", () => {
-  // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
+  // Generated from @hebcal/core; values are owner-approved (2026-12-23).
   const starts = elulFirstHistory();
   for (let periodCount = 1; periodCount <= 3; periodCount += 1) {
     const result = evaluateVeset(
@@ -154,7 +154,7 @@ test("Elul-first history establishes Chodesh when the Kislev period is recorded"
 });
 
 test("Elul-first Tevet re-evaluation extends overlap from three to four intervals", () => {
-  // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
+  // Generated from @hebcal/core; values are owner-approved (2026-12-23).
   const starts = elulFirstHistory();
   const intervalsNewestFirst = classifyCycleIntervals(periods(starts), []).reverse();
   assert.deepEqual(
@@ -181,7 +181,7 @@ test("Elul-first Tevet re-evaluation extends overlap from three to four interval
 });
 
 test("the newest three matching Haflaga intervals take priority over older irregular intervals", () => {
-  // Hebrew anchor from @hebcal; docs/veset-test-tables.md still needs owner review.
+  // Hebrew anchor from @hebcal; values are owner-approved (2026-12-23).
   const starts = intervalsFrom(firstOfHebrewMonth(5779, "Elul"), [28, 35, 28, 28, 28]);
   const newestFirst = classifyCycleIntervals(periods(starts), []).reverse();
   assert.deepEqual(newestFirst.map((interval) => interval.lengthDays), [28, 28, 28, 35, 28]);
@@ -194,7 +194,7 @@ test("the newest three matching Haflaga intervals take priority over older irreg
 });
 
 test("a newest interval that breaks three older Haflaga intervals establishes nothing", () => {
-  // Hebrew anchor from @hebcal; docs/veset-test-tables.md still needs owner review.
+  // Hebrew anchor from @hebcal; values are owner-approved (2026-12-23).
   const starts = intervalsFrom(firstOfHebrewMonth(5779, "Elul"), [28, 28, 28, 35]);
   const newestFirst = classifyCycleIntervals(periods(starts), []).reverse();
   assert.deepEqual(newestFirst.map((interval) => interval.lengthDays), [35, 28, 28, 28]);
@@ -207,7 +207,7 @@ test("a newest interval that breaks three older Haflaga intervals establishes no
 });
 
 test("30th starts fall back to 29th and rule out Beinonit after period four", () => {
-  // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
+  // Generated from @hebcal/core; values are owner-approved (2026-12-23).
   const starts = [
     d("2019-10-29"), // 30 Tishrei 5780
     d("2019-11-28"), // 30 Cheshvan 5780
@@ -226,7 +226,7 @@ test("30th starts fall back to 29th and rule out Beinonit after period four", ()
 });
 
 test("leap-year Adar I and Adar II transitions support Chodesh", () => {
-  // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
+  // Generated from @hebcal/core; values are owner-approved (2026-12-23).
   const starts = [
     d("2024-02-09"), // 30 Shevat 5784
     d("2024-03-10"), // 30 Adar I 5784
@@ -547,7 +547,7 @@ test("manual Haflaga with an eligible non-30 interval returns a candidate", () =
 });
 
 test("same history produces identical decisions for both traditions", () => {
-  // Generated table values appear in docs/veset-test-tables.md and still need owner review.
+  // Generated table values appear in docs/veset-test-tables.md; owner-approved 2026-12-23.
   const starts = elulFirstHistory();
   const runForTradition = (_tradition: "ashkenazi" | "sephardi") =>
     evaluateVeset(periods(starts), "trackAll", [], realCalendar);

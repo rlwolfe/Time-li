@@ -56,7 +56,14 @@ export function calendarDateFromHebrew(
     !Number.isInteger(year) ||
     year < 1 ||
     !Number.isInteger(day) ||
-    day < 1 ||
+    day < 1
+  ) {
+    throw new RangeError(`Invalid Hebrew date: ${year} ${monthName} ${day}`);
+  }
+  const leapYear = HDate.isLeapYear(year);
+  if (
+    (monthName === "Adar" && leapYear) ||
+    ((monthName === "Adar I" || monthName === "Adar II") && !leapYear) ||
     day > HDate.daysInMonth(month, year)
   ) {
     throw new RangeError(`Invalid Hebrew date: ${year} ${monthName} ${day}`);
