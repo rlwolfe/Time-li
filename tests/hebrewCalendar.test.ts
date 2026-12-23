@@ -1,10 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
-import { createHebrewCalendar } from "../src/engine/hebrewCalendar.ts";
+import {
+  calendarDateFromHebrew,
+  createHebrewCalendar,
+} from "../src/engine/hebrewCalendar.ts";
 
 // Generated table values appear in docs/veset-test-tables.md and still need owner review.
 const calendar = createHebrewCalendar();
+
+test("Hebrew date fields generate Gregorian dates through the adapter", () => {
+  const date = calendarDateFromHebrew(5779, "Elul", 1);
+  assert.deepEqual(calendar.dateFromGregorian(date), {
+    year: 5779,
+    month: 6,
+    monthName: "Elul",
+    day: 1,
+  });
+  assert.throws(() => calendarDateFromHebrew(5779, "Elul", 30), RangeError);
+});
 
 test("Hebrew conversion is timezone and DST independent", () => {
   const originalTimezone = process.env.TZ;

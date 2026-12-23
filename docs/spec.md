@@ -124,7 +124,7 @@ The evaluation window starts with the latest three complete start-to-start inter
 - "Support" is determined only from intervals. Beinonit is supported when every interval in the window is 30 days. Haflaga is supported when every interval has the same length and that length is not 30 days. Chodesh is supported when each start matches the next Hebrew month's date under 11.3.
 - Overlap occurs when two supported types predict the same date on any interval in the window (each type's prediction is calculated from that interval's preceding start). The Hebrew-start-date coincidence condition from 11.4 is part of this overlap check, not an additional support condition.
 - The window is the most recent N consecutive eligible or user-included intervals, with no excluded interval among them. An excluded gap breaks the window.
-- [AGREED] In a complete Hebrew year where both Cheshvan and Kislev have 30 days, starts on the 1st of Tishrei, Cheshvan, Kislev, Tevet, then Shevat leave Beinonit and Chodesh overlapping through the fourth period; Chodesh is established after the fifth period.
+- [AGREED] A history beginning with 1 Tishrei in a year where both Cheshvan and Kislev have 30 days is a worst-case example: Beinonit and Chodesh may remain overlapping through the fourth period and resolve in favor of Chodesh after the fifth. Other starting months may establish a type earlier.
 - Test dates are generated with `@hebcal/core` and are listed in `docs/veset-test-tables.md` for owner review before expected values are treated as final.
 
 ### 11.3 Chodesh [AGREED]

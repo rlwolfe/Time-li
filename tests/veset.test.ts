@@ -7,7 +7,9 @@ import {
   type CalendarDate,
 } from "../src/engine/calendarDate.ts";
 import {
+  calendarDateFromHebrew,
   createHebrewCalendar,
+  type HebrewMonthName,
   type HebrewCalendar,
 } from "../src/engine/hebrewCalendar.ts";
 import {
@@ -19,6 +21,20 @@ import {
 } from "../src/engine/veset.ts";
 
 const realCalendar = createHebrewCalendar();
+
+function firstOfHebrewMonth(year: number, month: HebrewMonthName): CalendarDate {
+  return calendarDateFromHebrew(year, month, 1);
+}
+
+function elulFirstHistory(): CalendarDate[] {
+  return [
+    firstOfHebrewMonth(5779, "Elul"),
+    firstOfHebrewMonth(5780, "Tishrei"),
+    firstOfHebrewMonth(5780, "Cheshvan"),
+    firstOfHebrewMonth(5780, "Kislev"),
+    firstOfHebrewMonth(5780, "Tevet"),
+  ];
+}
 
 function period(
   start: CalendarDate,
@@ -79,14 +95,14 @@ function intervalsFrom(start: CalendarDate, lengths: readonly number[]): Calenda
   return result;
 }
 
-test("Cheshvan and Kislev both 30 days keep Beinonit and Chodesh ambiguous until period five", () => {
+test("Tishrei-first 5780 worst case: Chodesh is established at period five after a four-period overlap", () => {
   // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
-  const firstFour = periods([
-    d("2019-09-30"), // 1 Tishrei 5780
-    d("2019-10-30"), // 1 Cheshvan 5780
-    d("2019-11-29"), // 1 Kislev 5780
-    d("2019-12-29"), // 1 Tevet 5780
-  ]);
+  const starts = elulFirstHistory().slice(1);
+  const firstFour = periods(starts.slice(0, 4));
+  assert.deepEqual(
+    classifyCycleIntervals(firstFour, []).map((interval) => interval.lengthDays),
+    [30, 30, 30],
+  );
   const fourPeriodResult = evaluateVeset(firstFour, "trackAll", [], realCalendar);
   assert.equal(fourPeriodResult.kind, "undetermined");
   if (fourPeriodResult.kind !== "undetermined") return;
@@ -94,7 +110,7 @@ test("Cheshvan and Kislev both 30 days keep Beinonit and Chodesh ambiguous until
   assert.equal(fourPeriodResult.intervalsExamined, 3);
 
   const fifthPeriodResult = evaluateVeset(
-    [...firstFour, period(d("2020-01-27"), "p5")], // 1 Shevat 5780
+    periods([...starts, firstOfHebrewMonth(5780, "Sh'vat")]),
     "trackAll",
     [],
     realCalendar,
@@ -103,6 +119,91 @@ test("Cheshvan and Kislev both 30 days keep Beinonit and Chodesh ambiguous until
   if (fifthPeriodResult.kind !== "established") return;
   assert.equal(fifthPeriodResult.selection, "chodesh");
   assert.equal(fifthPeriodResult.intervalsExamined, 3);
+});
+
+test("Elul-first history establishes Chodesh when the Kislev period is recorded", () => {
+  // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
+  const starts = elulFirstHistory();
+  for (let periodCount = 1; periodCount <= 3; periodCount += 1) {
+    const result = evaluateVeset(
+      periods(starts.slice(0, periodCount)),
+      "trackAll",
+      [],
+      realCalendar,
+    );
+    assert.equal(result.kind, "undetermined");
+    if (result.kind !== "undetermined") return;
+    assert.equal(result.reason, "notEnoughIntervals");
+    assert.equal(result.intervalsExamined, periodCount - 1);
+  }
+
+  const afterKislev = evaluateVeset(
+    periods(starts.slice(0, 4)),
+    "trackAll",
+    [],
+    realCalendar,
+  );
+  assert.deepEqual(
+    classifyCycleIntervals(periods(starts.slice(0, 4)), []).map((interval) => interval.lengthDays),
+    [29, 30, 30],
+  );
+  assert.equal(afterKislev.kind, "established");
+  if (afterKislev.kind !== "established") return;
+  assert.equal(afterKislev.selection, "chodesh");
+  assert.equal(afterKislev.intervalsExamined, 3);
+});
+
+test("Elul-first Tevet re-evaluation extends overlap from three to four intervals", () => {
+  // Generated from @hebcal/core; docs/veset-test-tables.md still needs owner review.
+  const starts = elulFirstHistory();
+  const intervalsNewestFirst = classifyCycleIntervals(periods(starts), []).reverse();
+  assert.deepEqual(
+    intervalsNewestFirst.map((interval) => interval.lengthDays),
+    [30, 30, 30, 29],
+  );
+
+  const latestThree = evaluateVeset(
+    periods(starts.slice(1)),
+    "trackAll",
+    [],
+    realCalendar,
+  );
+  assert.equal(latestThree.kind, "undetermined");
+  if (latestThree.kind !== "undetermined") return;
+  assert.equal(latestThree.reason, "overlap");
+  assert.equal(latestThree.intervalsExamined, 3);
+
+  const extended = evaluateVeset(periods(starts), "trackAll", [], realCalendar);
+  assert.equal(extended.kind, "established");
+  if (extended.kind !== "established") return;
+  assert.equal(extended.selection, "chodesh");
+  assert.equal(extended.intervalsExamined, 4);
+});
+
+test("the newest three matching Haflaga intervals take priority over older irregular intervals", () => {
+  // Hebrew anchor from @hebcal; docs/veset-test-tables.md still needs owner review.
+  const starts = intervalsFrom(firstOfHebrewMonth(5779, "Elul"), [28, 35, 28, 28, 28]);
+  const newestFirst = classifyCycleIntervals(periods(starts), []).reverse();
+  assert.deepEqual(newestFirst.map((interval) => interval.lengthDays), [28, 28, 28, 35, 28]);
+
+  const result = evaluateVeset(periods(starts), "trackAll", [], realCalendar);
+  assert.equal(result.kind, "established");
+  if (result.kind !== "established") return;
+  assert.equal(result.selection, "haflaga");
+  assert.equal(result.intervalsExamined, 3);
+});
+
+test("a newest interval that breaks three older Haflaga intervals establishes nothing", () => {
+  // Hebrew anchor from @hebcal; docs/veset-test-tables.md still needs owner review.
+  const starts = intervalsFrom(firstOfHebrewMonth(5779, "Elul"), [28, 28, 28, 35]);
+  const newestFirst = classifyCycleIntervals(periods(starts), []).reverse();
+  assert.deepEqual(newestFirst.map((interval) => interval.lengthDays), [35, 28, 28, 28]);
+
+  const result = evaluateVeset(periods(starts), "trackAll", [], realCalendar);
+  assert.equal(result.kind, "undetermined");
+  if (result.kind !== "undetermined") return;
+  assert.equal(result.reason, "noneSupported");
+  assert.equal(result.intervalsExamined, 3);
 });
 
 test("30th starts fall back to 29th and rule out Beinonit after period four", () => {
@@ -446,13 +547,8 @@ test("manual Haflaga with an eligible non-30 interval returns a candidate", () =
 });
 
 test("same history produces identical decisions for both traditions", () => {
-  const starts = [
-    d("2019-09-30"),
-    d("2019-10-30"),
-    d("2019-11-29"),
-    d("2019-12-29"),
-    d("2020-01-27"),
-  ];
+  // Generated table values appear in docs/veset-test-tables.md and still need owner review.
+  const starts = elulFirstHistory();
   const runForTradition = (_tradition: "ashkenazi" | "sephardi") =>
     evaluateVeset(periods(starts), "trackAll", [], realCalendar);
   assert.deepEqual(runForTradition("ashkenazi"), runForTradition("sephardi"));

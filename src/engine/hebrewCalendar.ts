@@ -5,6 +5,25 @@ import { dayNumber, fromDayNumber, type CalendarDate } from "./calendarDate.ts";
 
 const RATA_DIE_AT_UNIX_EPOCH = 719_163;
 
+const hebrewMonths = {
+  Nisan: months.NISAN,
+  Iyar: months.IYYAR,
+  Sivan: months.SIVAN,
+  Tamuz: months.TAMUZ,
+  Av: months.AV,
+  Elul: months.ELUL,
+  Tishrei: months.TISHREI,
+  Cheshvan: months.CHESHVAN,
+  Kislev: months.KISLEV,
+  Tevet: months.TEVET,
+  "Sh'vat": months.SHVAT,
+  Adar: months.ADAR_I,
+  "Adar I": months.ADAR_I,
+  "Adar II": months.ADAR_II,
+} as const;
+
+export type HebrewMonthName = keyof typeof hebrewMonths;
+
 export interface HebrewCalendarDate {
   year: number;
   month: number;
@@ -24,6 +43,25 @@ function toHDate(date: CalendarDate): HDate {
 
 function fromHDate(date: HDate): CalendarDate {
   return fromDayNumber(date.abs() - RATA_DIE_AT_UNIX_EPOCH);
+}
+
+/** Converts Hebrew date fields to a Gregorian CalendarDate without local Date conversions. */
+export function calendarDateFromHebrew(
+  year: number,
+  monthName: HebrewMonthName,
+  day: number,
+): CalendarDate {
+  const month = hebrewMonths[monthName];
+  if (
+    !Number.isInteger(year) ||
+    year < 1 ||
+    !Number.isInteger(day) ||
+    day < 1 ||
+    day > HDate.daysInMonth(month, year)
+  ) {
+    throw new RangeError(`Invalid Hebrew date: ${year} ${monthName} ${day}`);
+  }
+  return fromHDate(new HDate(day, month, year));
 }
 
 function nextMonth(year: number, month: number): { year: number; month: number } {
