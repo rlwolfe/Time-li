@@ -68,17 +68,7 @@
   "setup": {
     "title": "Bienvenue sur Time-li",
     "intro": "Pour commencer, choisissez si vous souhaitez suivre les dates du Mikva.",
-    "mikvaQuestion": "Activer le suivi du Mikva ?",
-    "mikvaOn": "Oui",
-    "mikvaOff": "Non",
-    "traditionQuestion": "Choisissez votre tradition",
-    "ashkenazi": "Ashkénaze (5 jours)",
-    "sephardi": "Séfarade (4 jours)",
-    "custom": "Personnalisé",
-    "minimumDays": "Nombre minimum de jours d'attente",
     "traditionNote": "Ce choix définit le minimum de jours d'attente et la durée des règles que Time-li suppose jusqu'à ce que vous indiquiez la vôtre. Il ne modifie pas les calculs du véset.",
-    "decreaseDays": "Diminuer le nombre de jours",
-    "increaseDays": "Augmenter le nombre de jours",
     "continue": "Continuer",
     "customValidation": "Choisissez un nombre entier de 1 à 7.",
     "saveError": "Impossible d'enregistrer votre configuration.",
@@ -138,9 +128,15 @@
     },
     "privacyAndDisclaimer": "Confidentialité et avertissement",
     "showHebrewDates": "Activer les dates hébraïques",
+    "enableMikvaUse": "Activer l’utilisation du Mikva",
     "tradition": {
-      "custom": "Personnalisé",
-      "minimumDays": "Nombre minimum de jours"
+      "label": "Tradition",
+      "ashkenazi": "Ashkénaze (5 jours)",
+      "sephardi": "Séfarade (4 jours)",
+      "custom": "Personnalisée (1 à 7 jours)",
+      "minimumDays": "Nombre minimum de jours",
+      "decreaseDays": "Diminuer le nombre minimum de jours",
+      "increaseDays": "Augmenter le nombre minimum de jours"
     }
   },
   "notifications": {

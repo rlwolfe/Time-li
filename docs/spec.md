@@ -286,6 +286,8 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 
 **First-run setup comes first, then the tutorial**, so the tutorial can appear in the user's language and reflect whether Mikvah mode is on. The tutorial is skippable and can be reopened from Settings. Setup covers language, Mikvah mode and tradition, birth control, location (optional) and previous periods (optional).
 
+First-run Mikva controls use the same shared toggle and Tradition controls as Preferences: the Tradition row appears immediately below the toggle only when Mikva mode is on. Do not build the Preferences screen as part of this change. [AGREED, 2026-12-23]
+
 ## 24. Date and keyboard behavior [AGREED, relaxed on 2026-12-23, revisit in the UI stage]
 
 Dates are chosen with a calendar picker. The keyboard may open if that is the simplest implementation; revisit the interaction in the UI stage.

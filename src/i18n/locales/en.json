@@ -68,17 +68,7 @@
   "setup": {
     "title": "Welcome to Time-li",
     "intro": "First, choose whether to track Mikva dates.",
-    "mikvaQuestion": "Turn on Mikva tracking?",
-    "mikvaOn": "On",
-    "mikvaOff": "Off",
-    "traditionQuestion": "Choose your tradition",
-    "ashkenazi": "Ashkenazi (5 days)",
-    "sephardi": "Sephardi (4 days)",
-    "custom": "Custom",
-    "minimumDays": "Minimum waiting days",
     "traditionNote": "This sets the minimum waiting days and the period length Time-li assumes until you enter your own. It does not affect Veset calculations.",
-    "decreaseDays": "Decrease minimum days",
-    "increaseDays": "Increase minimum days",
     "continue": "Continue",
     "customValidation": "Choose a whole number from 1 to 7.",
     "saveError": "Your setup could not be saved.",
@@ -138,9 +128,15 @@
     },
     "privacyAndDisclaimer": "Privacy and disclaimer",
     "showHebrewDates": "Enable Hebrew Dates",
+    "enableMikvaUse": "Enable Mikva Use",
     "tradition": {
-      "custom": "Custom",
-      "minimumDays": "Minimum days"
+      "label": "Tradition",
+      "ashkenazi": "Ashkenazi (5 days)",
+      "sephardi": "Sephardi (4 days)",
+      "custom": "Custom (1 to 7 days)",
+      "minimumDays": "Minimum days",
+      "decreaseDays": "Decrease minimum days",
+      "increaseDays": "Increase minimum days"
     }
   },
   "notifications": {

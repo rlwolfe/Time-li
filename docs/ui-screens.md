@@ -48,6 +48,8 @@ There is **no "today's status" card.**
 
 **A sub-option appears only when its main toggle is on.** Names are taken from the screenshots.
 
+**Standing rule [AGREED, 2026-12-23]:** First-run setup and Preferences use the same shared Mikva toggle and Tradition controls, so their appearance and behavior cannot drift. The Tradition row appears immediately below the toggle only when Mikva mode is on. The Preferences screen is not part of the current implementation.
+
 **General**
 - Pregnancy Mode (toggle; pauses predictions and all reminders, spec 18)
 - Enable Hebrew Dates (toggle; no sub-option)
@@ -85,7 +87,7 @@ There is **no "today's status" card.**
 | **Health reminders** | Breast self-exam and Pap smear: enable, last completed date, record completion (under Reminders). |
 | **History and statistics** | The last 25 periods; statistics as a list of start date, period length (days) and cycle length (days), with averages, shortest and longest, regularity, and ovulation statistics when ovulation tracking is on. No chart. |
 | **Location** | Saved location, search by city or zip code, current location; always asks first. |
-| **First-run setup, then tutorial** | See `onboarding.md`. |
+| **First-run setup, then tutorial** | See `onboarding.md`. Mikva setup uses the same shared toggle and Tradition controls as Preferences; Tradition appears only when Mikva is on. [AGREED, 2026-12-23] |
 
 ## Markers not in the screenshots (proposed, same style)
 

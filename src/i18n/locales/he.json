@@ -68,17 +68,7 @@
   "setup": {
     "title": "ברוכה הבאה ל-Time-li",
     "intro": "תחילה בחרי אם לעקוב אחר תאריכי המקווה.",
-    "mikvaQuestion": "להפעיל מעקב אחר מקווה?",
-    "mikvaOn": "כן",
-    "mikvaOff": "לא",
-    "traditionQuestion": "בחרי את המנהג שלך",
-    "ashkenazi": "אשכנזי (5 ימים)",
-    "sephardi": "ספרדי (4 ימים)",
-    "custom": "מותאם אישית",
-    "minimumDays": "מספר ימי ההמתנה המינימלי",
     "traditionNote": "הבחירה קובעת את מספר ימי ההמתנה המינימלי ואת משך הווסת ש-Time-li מניח עד שתזיני את שלך. היא אינה משפיעה על חישובי הווסתות.",
-    "decreaseDays": "הפחתת מספר הימים",
-    "increaseDays": "הגדלת מספר הימים",
     "continue": "המשך",
     "customValidation": "בחרי מספר שלם בין 1 ל-7.",
     "saveError": "לא ניתן לשמור את ההגדרה.",
@@ -138,9 +128,15 @@
     },
     "privacyAndDisclaimer": "פרטיות והבהרה",
     "showHebrewDates": "הפעלת תאריכים עבריים",
+    "enableMikvaUse": "הפעלת שימוש במקווה",
     "tradition": {
-      "custom": "מותאם אישית",
-      "minimumDays": "מספר הימים המינימלי"
+      "label": "מנהג",
+      "ashkenazi": "אשכנזי (5 ימים)",
+      "sephardi": "ספרדי (4 ימים)",
+      "custom": "מותאם אישית (1–7 ימים)",
+      "minimumDays": "מספר הימים המינימלי",
+      "decreaseDays": "הפחתת מספר הימים המינימלי",
+      "increaseDays": "הגדלת מספר הימים המינימלי"
     }
   },
   "notifications": {
