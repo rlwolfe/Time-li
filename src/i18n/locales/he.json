@@ -28,7 +28,11 @@
       "dark": "כהה"
     },
     "privacyAndDisclaimer": "פרטיות והבהרה",
-    "showHebrewDates": "הפעלת תאריכים עבריים"
+    "showHebrewDates": "הפעלת תאריכים עבריים",
+    "tradition": {
+      "custom": "מותאם אישית",
+      "minimumDays": "מספר הימים המינימלי"
+    }
   },
   "notifications": {
     "permissionDenied": "ההתראות כבויות כי לא ניתנה הרשאה במכשיר זה."

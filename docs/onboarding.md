@@ -6,7 +6,7 @@ Draft text in English. French, Russian and Hebrew versions are produced once the
 
 1. **Language:** English, Français, Русский, עברית. Hebrew switches the app to right-to-left and reloads.
 2. **Mikvah mode:** "Turn on Mikvah tracking?" On or off.
-3. **If on, tradition:** Ashkenazi (minimum of five days) or Sephardi (minimum of four days). Note: "This sets the minimum waiting days, and the period length the app assumes and predicts until you enter your own."
+3. **If on, tradition:** Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Choosing Custom shows a whole-number picker starting at 1 [AGREED]. Note: "This sets the minimum waiting days, and the period length the app assumes and predicts until you enter your own." The choice does not affect Veset calculations.
 4. **Birth control:** None, or choose a method.
 5. **Location:** optional; search by city or zip code, or use the current location. Note: "Used only to show sunset times. Only the text you type is sent, and the search service can also see your IP address. We will always ask before using your location."
 6. **Previous periods (optional):** "Add your last few period start dates so predictions can start sooner." Can be skipped.

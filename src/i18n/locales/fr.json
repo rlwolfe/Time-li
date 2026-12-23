@@ -28,7 +28,11 @@
       "dark": "Sombre"
     },
     "privacyAndDisclaimer": "Confidentialité et avertissement",
-    "showHebrewDates": "Activer les dates hébraïques"
+    "showHebrewDates": "Activer les dates hébraïques",
+    "tradition": {
+      "custom": "Personnalisé",
+      "minimumDays": "Nombre minimum de jours"
+    }
   },
   "notifications": {
     "permissionDenied": "Les notifications sont désactivées car l'autorisation n'est pas accordée sur cet appareil."

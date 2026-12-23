@@ -28,7 +28,11 @@
       "dark": "Тёмная"
     },
     "privacyAndDisclaimer": "Конфиденциальность и оговорка",
-    "showHebrewDates": "Включить еврейские даты"
+    "showHebrewDates": "Включить еврейские даты",
+    "tradition": {
+      "custom": "Настраиваемый",
+      "minimumDays": "Минимальное число дней"
+    }
   },
   "notifications": {
     "permissionDenied": "Уведомления отключены, так как на этом устройстве нет разрешения."

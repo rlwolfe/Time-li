@@ -2,14 +2,29 @@
 // status. Restarting the clean days records a new Hefsek day on the period (spec 10.2).
 
 import { addDays, compareDates, type CalendarDate } from "./calendarDate.ts";
-import type { PeriodRecord, Tradition } from "./types.ts";
+import type { PeriodRecord } from "./types.ts";
 
 /** Number of clean days after Hefsek (spec 10.2). */
 export const CLEAN_DAYS = 7;
 
-/** Minimum days before Hefsek: Ashkenazi custom 5, Sephardi 4 (spec 10.1). */
-export function minimumDays(tradition: Tradition): number {
-  return tradition === "ashkenazi" ? 5 : 4;
+export type MinimumDaysSetting =
+  | { tradition: "ashkenazi" }
+  | { tradition: "sephardi" }
+  | { tradition: "custom"; minimumDays: number };
+
+/** Whether a custom minimum-day count is an allowed whole number (spec 10.1). */
+export function isValidMinimumDays(value: number): boolean {
+  return Number.isInteger(value) && value >= 1 && value <= 7;
+}
+
+/** Map the selected tradition to its minimum days; Custom is limited to 1–7 (spec 10.1). */
+export function minimumDaysForSetting(setting: MinimumDaysSetting): number {
+  if (setting.tradition === "ashkenazi") return 5;
+  if (setting.tradition === "sephardi") return 4;
+  if (!isValidMinimumDays(setting.minimumDays)) {
+    throw new RangeError("Custom minimum days must be a whole number from 1 to 7.");
+  }
+  return setting.minimumDays;
 }
 
 /** A period that began at night counts from the following day (spec 9.1). */
@@ -24,17 +39,17 @@ export function halachicStart(start: CalendarDate, startedAtNight: boolean): Cal
 export function minimumDayDate(
   start: CalendarDate,
   startedAtNight: boolean,
-  tradition: Tradition,
+  minimumDays: number,
 ): CalendarDate {
-  return addDays(halachicStart(start, startedAtNight), minimumDays(tradition) - 1);
+  return addDays(halachicStart(start, startedAtNight), minimumDays - 1);
 }
 
 /**
  * End date assumed for a period whose end the user has not confirmed (spec 9.2, Mikvah mode):
  * the minimum day. For a night start this makes the period 6 days long, as the owner described.
  */
-export function assumedEnd(start: CalendarDate, startedAtNight: boolean, tradition: Tradition): CalendarDate {
-  return minimumDayDate(start, startedAtNight, tradition);
+export function assumedEnd(start: CalendarDate, startedAtNight: boolean, minimumDays: number): CalendarDate {
+  return minimumDayDate(start, startedAtNight, minimumDays);
 }
 
 type PeriodDates = Pick<PeriodRecord, "start" | "end" | "startedAtNight"> & Pick<Partial<PeriodRecord>, "hefsekRestart">;
@@ -44,15 +59,15 @@ type PeriodDates = Pick<PeriodRecord, "start" | "end" | "startedAtNight"> & Pick
  * the minimum day. A short period still waits for the minimum day; a longer one ends on its last
  * day. The minimum day is not an assertion that bleeding continued until then.
  */
-export function hefsekDate(period: PeriodDates, tradition: Tradition): CalendarDate {
-  const base = baseHefsekDate(period, tradition);
+export function hefsekDate(period: PeriodDates, minimumDays: number): CalendarDate {
+  const base = baseHefsekDate(period, minimumDays);
   const restart = period.hefsekRestart;
   return restart !== undefined && compareDates(restart, base) > 0 ? restart : base;
 }
 
 /** Hefsek from the period's own dates, ignoring any restart. */
-function baseHefsekDate(period: PeriodDates, tradition: Tradition): CalendarDate {
-  const minimum = minimumDayDate(period.start, period.startedAtNight, tradition);
+function baseHefsekDate(period: PeriodDates, minimumDays: number): CalendarDate {
+  const minimum = minimumDayDate(period.start, period.startedAtNight, minimumDays);
   return compareDates(period.end, minimum) >= 0 ? period.end : minimum;
 }
 
@@ -73,8 +88,8 @@ export interface MikvahPlan {
 }
 
 /** Everything derived from one period's recorded dates. */
-export function planMikvah(period: PeriodDates, tradition: Tradition): MikvahPlan {
-  const hefsek = hefsekDate(period, tradition);
+export function planMikvah(period: PeriodDates, minimumDays: number): MikvahPlan {
+  const hefsek = hefsekDate(period, minimumDays);
   return { hefsek, cleanDays: cleanDays(hefsek), mikvah: mikvahDate(hefsek) };
 }
 
@@ -92,10 +107,10 @@ export type RestartError =
 export function restartCleanDays<P extends PeriodDates>(
   period: P,
   day: CalendarDate,
-  tradition: Tradition,
+  minimumDays: number,
   today: CalendarDate,
 ): { ok: true; period: P } | { ok: false; error: RestartError } {
-  if (!cleanDays(hefsekDate(period, tradition)).includes(day)) return { ok: false, error: "notACleanDay" };
+  if (!cleanDays(hefsekDate(period, minimumDays)).includes(day)) return { ok: false, error: "notACleanDay" };
   if (compareDates(day, today) > 0) return { ok: false, error: "inFuture" };
   return { ok: true, period: { ...period, hefsekRestart: day } };
 }

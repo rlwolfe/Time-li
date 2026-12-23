@@ -65,7 +65,7 @@ Concise, accurate documentation of important logic. Calculation rules live in ce
 
 ### 9.2 Assumed duration [AGREED]
 - Mikvah mode off: assume 5 days; after at least three recorded periods, use the average of the last three.
-- Mikvah mode on: the assumed (and predicted) period length is the tradition's minimum days: **Ashkenazi 5, Sephardi 4**. It is set in the first-run setup when the user turns Mikvah mode on there and chooses a tradition (and follows the tradition setting if she changes it later). The average is not used. Assumed and confirmed ends are distinguishable. Period duration and the minimum waiting days are separate concepts. The period's last day for calculation is the confirmed end if present, otherwise the assumed one.
+- Mikvah mode on: the assumed (and predicted) period length is the selected minimum days: **Ashkenazi 5, Sephardi 4, or Custom 1 to 7**. The choice is set in first-run setup and follows the selected setting if changed later. For Custom, the whole-number picker starts at 1 [AGREED]. The average is not used. Assumed and confirmed ends are distinguishable. Period duration and the minimum waiting days are separate concepts. The period's last day for calculation is the confirmed end if present, otherwise the assumed one.
 
 ### 9.3 Editing and deleting [AGREED]
 Editing a historical period recalculates dependent predictions; manual overrides are kept where possible. Deleting needs confirmation and recalculates. Periods never entered are never created automatically as missed.
@@ -80,7 +80,7 @@ No start after today, no overlapping periods, maximum 14 days (start and end day
 Optional. When it is off, everything Mikvah-related is hidden and disabled: Mikvah screen and card, night-start option, Veset, and all Mikvah notifications.
 
 ### 10.1 Minimum waiting days [AGREED]
-- Sephardi: 4 days. Ashkenazi custom: 5 days. This is the minimum number of days, counted from the period start, before Hefsek can be performed. It is not an assertion that bleeding continued that long. The preference affects nothing else, and the app does not assume or calculate other halachic rulings.
+- The tradition choice is **Ashkenazi (5 days), Sephardi (4 days), or Custom (a whole number from 1 to 7)**. The Custom picker starts at 1 [AGREED]. This is the minimum number of days, counted from the period start, before Hefsek can be performed. It is not an assertion that bleeding continued that long. The choice affects only this minimum, including the assumed period length in 9.2; it does not change any other calculation or rule. Veset calculations are unaffected (11). The app does not assume or calculate other halachic rulings.
 - If the period is shorter, Hefsek can be done on the minimum day. If the period is longer, Hefsek is done on the last day of the period.
 - Earliest Hefsek date = the later of (period's last day) and (start date + minimum days − 1), counting the start day as day 1. Example: Ashkenazi, start 1 June, 3-day period: earliest Hefsek 5 June. For a night start the counting begins the following day (9.1): a start on the night of 7 November, Ashkenazi, gives an earliest Hefsek on 12 November, and the assumed end of an unconfirmed period is that same day.
 - [AGREED] This formula and the night-start rule were confirmed by the owner on 2026-12-22.
@@ -105,7 +105,7 @@ Started, ended (Hefsek assumed), counting clean days, Mikvah done are derived fr
 
 ## 11. Veset
 
-The Veset options are exactly **Beinonit, Chodesh, Haflaga and Track all Vesetot**. There is no "none" option, and Veset applies only in Mikvah mode. Display priority: Beinonit, Chodesh, Haflaga. Each count uses the period's normalized start: a period that began at night uses the following calendar day as its start (spec 9.1). Each predicted Veset also carries the onah of the latest period's start (`day` or `night`). This applies equally to Ashkenazi and Sephardi.
+The Veset options are exactly **Beinonit, Chodesh, Haflaga and Track all Vesetot**. There is no "none" option, and Veset applies only in Mikvah mode. Display priority: Beinonit, Chodesh, Haflaga. Each count uses the period's normalized start: a period that began at night uses the following calendar day as its start (spec 9.1). Each predicted Veset also carries the onah of the latest period's start (`day` or `night`). Veset calculations are unaffected by the Ashkenazi, Sephardi or Custom minimum-days choice.
 
 - [ASSUMED] Default when Mikvah mode is turned on: Track all Vesetot.
 - [AGREED] Once selected or established, a Veset type remains selected when history changes; evaluation never changes it silently.
@@ -150,7 +150,7 @@ An interval longer than 60 days and any interval that crosses a pregnancy episod
 ### 12.1 Period predictions
 - [AGREED] Counting is from the start day. A predicted period shows its start and predicted length, except the Track-all case in 11.1. The same applies when Mikvah mode is off.
 - [AGREED] Predictions are based on the selected Veset (Mikvah mode) or the cycle calculation (Mikvah off). When a predicted period is entered as an actual one, later predictions use the actual data.
-- [ASSUMED] Mikvah off: next start from the average of the last three start-to-start intervals (28 days if fewer); predicted length per 9.2. Mikvah on with a selected Veset: predicted length is the tradition's minimum days (Ashkenazi 5, Sephardi 4), per 9.2.
+- [ASSUMED] Mikvah off: next start from the average of the last three start-to-start intervals (28 days if fewer); predicted length per 9.2. Mikvah on with a selected Veset: predicted length is the selected minimum days (Ashkenazi 5, Sephardi 4, or Custom 1 to 7), per 9.2.
 
 ### 12.2 Number displayed [AGREED]
 One or six future predictions; no other number. Preferences: the toggle "Show Multiple Future Periods" off shows one, on shows six.

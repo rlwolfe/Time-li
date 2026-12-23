@@ -28,7 +28,11 @@
       "dark": "Dark"
     },
     "privacyAndDisclaimer": "Privacy and disclaimer",
-    "showHebrewDates": "Enable Hebrew Dates"
+    "showHebrewDates": "Enable Hebrew Dates",
+    "tradition": {
+      "custom": "Custom",
+      "minimumDays": "Minimum days"
+    }
   },
   "notifications": {
     "permissionDenied": "Notifications are off because permission is not granted on this device."
