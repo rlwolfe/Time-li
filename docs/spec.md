@@ -273,7 +273,8 @@ Changes to periods, Hefsek, Mikvah dates, birth-control dates and other relevant
 The layout follows the owner's reference screenshots (`docs/reference/`, described in `ui-screens.md`), which are the source of truth for the interface:
 - Pink marks periods, blue Mikvah, purple ovulation. Filled circles are recorded, outlined circles are predicted. The selected day has a rounded black square outline.
 - Display-only cards on top: **Next Period** and, when Mikvah mode is on, **Predicted Mikva**; when ovulation tracking is on, a **Fertile Window** card below them (the ovulation day in large type, the window range smaller below it). There is **no "today's status" card**. A sunset icon is on the left of the header and a menu to Preferences on the right.
-- The cards change with the day: when the period is current, the Next Period card shows the day number (for example "Day 3") instead of the date; when the Mikva date is today, the Mikva card shows "Tonight" instead of the date; on each of the 7 clean days the Mikva card shows which day it is (for example 3 of 7), switches to a white background, and its header changes to match.
+- [AGREED, 2026-12-23] The Mikva display is one blue card with an unchanged “Predicted Mikva” header. Before clean days begin, it shows the predicted Mikva date large, with nothing beneath it. During clean days it keeps the predicted Mikva date large and adds a smaller grey localized “Clean day N of 7” line. On the confirmed Mikva day it shows “Tonight” large and “7 of 7” smaller and grey. The card does not change to a white background or change its header. A Hefsek restart updates the displayed dates/count from the period dates.
+- When the Mikva date is today for an unconfirmed period, preserve the current “Tonight” display without a count. After the Mikva day, preserve the current calculated-date display. These states were not otherwise changed by the owner’s decision.
 - Clean days are soft grey filled circles and are never predicted; the fertile window is a soft purple band. Period and Mikva markers are filled when recorded and outlined when predicted.
 - Every Veset prediction is a half-circle marker: day onah uses the top half of its cell; night onah uses the bottom half. The marker appears on the calendar day returned by the shared onah-to-calendar-day function (spec 21.6).
 - Buttons below the calendar are dynamic: Add Period (always; the dialog defaults to the selected day), Ovulation (edit the day or window; ovulation tracking on), and, only when birth-control calculations are on, the stop/removal-date button (Pill Stopped, Patch Removed or Ring Removed, by method) and Skip Period.
@@ -288,9 +289,9 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 
 First-run Mikva controls use the same shared toggle and Tradition controls as Preferences: the Tradition row appears immediately below the toggle only when Mikva mode is on. Do not build the Preferences screen as part of this change. [AGREED, 2026-12-23]
 
-## 24. Date and keyboard behavior [AGREED, relaxed on 2026-12-23, revisit in the UI stage]
+## 24. Date and keyboard behavior [AGREED, 2026-12-23]
 
-Dates are chosen with a calendar picker. The keyboard may open if that is the simplest implementation; revisit the interaction in the UI stage.
+All date fields use one shared wheel picker with a day, localized month-name, and year wheel. The year range is the current calendar year minus five through the current calendar year plus one, inclusive; pass the current date into the picker. Changing month or year clamps the selected day to the last day of the target month. Cancel discards the wheel draft. Done applies it to the form, and nothing is committed to stored data until the form is saved. An unset period end remains “Not set” until the picker is Done; opening it starts on that period's assumed end date. No keyboard date entry is used.
 
 ## 25. Feedback [AGREED]
 

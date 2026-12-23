@@ -79,6 +79,7 @@
     "addNote": "הוספת הערה",
     "save": "שמירה",
     "cancel": "ביטול",
+    "done": "סיום",
     "delete": "מחיקה",
     "ok": "אישור",
     "logSpottingBleeding": "רישום כתם/דימום",
@@ -97,6 +98,11 @@
     "clearEndDate": "ניקוי תאריך הסיום",
     "beganAtNight": "המחזור התחיל בלילה",
     "datePickerTitle": "בחירת תאריך",
+    "wheel": {
+      "day": "יום",
+      "month": "חודש",
+      "year": "שנה"
+    },
     "confirmDeleteTitle": "למחוק את המחזור הזה?",
     "confirmDeleteBody": "המחזור יימחק והתאריכים התלויים בו יחושבו מחדש.",
     "notFound": "לא ניתן למצוא את המחזור הזה.",
@@ -107,7 +113,7 @@
   },
   "mikva": {
     "cardTitle": "תאריך מקווה משוער",
-    "cleanDayTitle": "יום נקי",
+    "cleanDayProgress": "יום נקי {{count}} מתוך 7",
     "cleanDayCount": "{{count}} מתוך 7",
     "tonight": "הלילה",
     "confirmRestartTitle": "להתחיל את הימים הנקיים מחדש?",

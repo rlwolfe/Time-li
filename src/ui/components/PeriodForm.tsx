@@ -18,11 +18,8 @@ import { assumedPeriodEnd } from "../../engine/periodDuration.ts";
 import type { PeriodRecord } from "../../engine/types.ts";
 import type { ValidationError } from "../../engine/validation.ts";
 import { appStore, useAppStore } from "../../state/appStore.ts";
-import type { DayMarks } from "../../ui-logic/dayMarks.ts";
-import { MonthCalendar } from "./MonthCalendar.tsx";
+import { WheelDatePicker } from "./WheelDatePicker.tsx";
 import { useAppColors } from "../theme.ts";
-
-const EMPTY_MARKS: ReadonlyMap<CalendarDate, DayMarks> = new Map();
 
 function createPeriodId(): string {
   return `period-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -63,7 +60,6 @@ export function PeriodForm({
   const [clearEndRequested, setClearEndRequested] = useState(false);
   const [startedAtNight, setStartedAtNight] = useState(existing?.startedAtNight ?? false);
   const [datePicker, setDatePicker] = useState<"start" | "end" | null>(null);
-  const [pickerMonth, setPickerMonth] = useState(defaultStart);
   const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
   const [operationError, setOperationError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -204,20 +200,14 @@ export function PeriodForm({
           label={t("period.startDate")}
           date={startDate}
           locale={i18n.language}
-          onPress={() => {
-            setPickerMonth(startDate);
-            setDatePicker("start");
-          }}
+          onPress={() => setDatePicker("start")}
         />
         <DateField
           label={t("period.endDate")}
           date={endDate}
           notSetLabel={t("period.notSet")}
           locale={i18n.language}
-          onPress={() => {
-            setPickerMonth(endDate ?? assumedEndDate);
-            setDatePicker("end");
-          }}
+          onPress={() => setDatePicker("end")}
         />
 
         {existing !== undefined && endDate !== null && (
@@ -247,22 +237,19 @@ export function PeriodForm({
         )}
 
         {datePicker !== null && (
-          <View style={[styles.picker, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.pickerTitle, { color: colors.text }]}>
-              {t("period.datePickerTitle")}
-            </Text>
-            <MonthCalendar
-              month={pickerMonth}
-              selectedDate={
-                datePicker === "start" ? startDate : endDate ?? assumedEndDate
-              }
-              today={localDateFrom(new Date())}
-              marks={EMPTY_MARKS}
-              onMonthChange={setPickerMonth}
-              onSelectDate={chooseDate}
-              showToday={false}
-            />
-          </View>
+          <WheelDatePicker
+            value={datePicker === "start" ? startDate : endDate ?? assumedEndDate}
+            today={localDateFrom(new Date())}
+            locale={i18n.language}
+            title={t("period.datePickerTitle")}
+            cancelLabel={t("actions.cancel")}
+            doneLabel={t("actions.done")}
+            dayLabel={t("period.wheel.day")}
+            monthLabel={t("period.wheel.month")}
+            yearLabel={t("period.wheel.year")}
+            onCancel={() => setDatePicker(null)}
+            onDone={chooseDate}
+          />
         )}
 
         {validationErrors.length > 0 && (
@@ -389,8 +376,6 @@ const styles = StyleSheet.create({
   dateText: { fontSize: 16, textAlign: "start" },
   switchRow: { alignItems: "center", borderBottomWidth: 1, flexDirection: "row", justifyContent: "space-between", minHeight: 54 },
   body: { flex: 1, fontSize: 15, textAlign: "start" },
-  picker: { borderRadius: 14, borderWidth: 1, gap: 10, padding: 10 },
-  pickerTitle: { fontSize: 16, fontWeight: "600", textAlign: "start" },
   errorArea: { gap: 8 },
   missingError: { flex: 1, gap: 12, justifyContent: "center", padding: 20 },
   errorText: { fontSize: 14, textAlign: "start" },

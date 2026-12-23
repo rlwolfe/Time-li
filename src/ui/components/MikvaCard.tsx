@@ -18,29 +18,36 @@ function formatDate(date: CalendarDate, locale: string): string {
 export function MikvaCard({ state }: { state: MikvaCardState }) {
   const { t, i18n } = useTranslation();
   const colors = useAppColors();
-  const cleanDay =
-    state.kind === "cleanDay" ||
-    (state.kind === "tonight" && state.onCleanDay);
-  const title = cleanDay ? t("mikva.cleanDayTitle") : t("mikva.cardTitle");
   const value =
+    state.kind === "tonight"
+      ? t("mikva.tonight")
+      : formatDate(state.date, i18n.language);
+  const progress =
     state.kind === "cleanDay"
-      ? t("mikva.cleanDayCount", { count: state.day })
-      : state.kind === "tonight"
-        ? t("mikva.tonight")
-        : formatDate(state.date, i18n.language);
+      ? t("mikva.cleanDayProgress", { count: state.day })
+      : state.kind === "tonight" && state.onCleanDay
+        ? t("mikva.cleanDayCount", { count: 7 })
+        : null;
 
   return (
     <View
       style={[
         styles.card,
         {
-          backgroundColor: cleanDay ? colors.mikvahCleanCard : colors.mikvahCard,
+          backgroundColor: colors.mikvahCard,
           borderColor: colors.mikvah,
         },
       ]}
     >
-      <Text style={[styles.title, { color: colors.mikvah }]}>{title}</Text>
+      <Text style={[styles.title, { color: colors.mikvah }]}>
+        {t("mikva.cardTitle")}
+      </Text>
       <Text style={[styles.value, { color: colors.text }]}>{value}</Text>
+      {progress !== null && (
+        <Text style={[styles.progress, { color: colors.mutedText }]}>
+          {progress}
+        </Text>
+      )}
     </View>
   );
 }
@@ -49,4 +56,5 @@ const styles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, gap: 8, padding: 16 },
   title: { fontSize: 15, fontWeight: "600", textAlign: "start" },
   value: { fontSize: 22, fontWeight: "600", textAlign: "start" },
+  progress: { fontSize: 14, textAlign: "start" },
 });

@@ -18,7 +18,12 @@ The screen reached from the top-right menu is called **Preferences**. Where the 
 
 **Cards (display only, no tap action):**
 1. **Next Period** (pink): date of the next predicted start (Hebrew and Gregorian when Hebrew dates are on). When the period is current it shows the **day number** instead of the date (for example "Day 3"). During pregnancy mode it becomes **Last Period** and keeps the pre-pregnancy start date.
-2. **Predicted Mikva** (blue, Mikva mode only): the predicted Mikva date. When the Mikva date is today, it shows "Tonight" instead of the date. On each of the 7 clean days it shows which day it is (for example "3 of 7"), **switches to a white background, and its header changes to match.**
+2. **Predicted Mikva** (one blue card, Mikva mode only; header stays “Predicted Mikva”) [AGREED, 2026-12-23]:
+   - Before clean days begin, show the predicted Mikva date large with nothing beneath it.
+   - During clean days, keep the predicted Mikva date large and show a smaller grey localized “Clean day N of 7” line beneath it.
+   - On the confirmed Mikva day, show “Tonight” large and “7 of 7” smaller and grey.
+   - Keep the card blue in every state; it never switches to white and its header does not change. Period dates and Hefsek restarts drive these values.
+   - Preserve unconfirmed “Tonight” without a count when its predicted Mikva date is today, and preserve the current calculated-date display on the day after Mikva.
 3. **Fertile Window**, **below the two cards**, only when ovulation tracking is on: the ovulation day in large type and the window range smaller below it.
 
 There is **no "today's status" card.**
@@ -79,7 +84,7 @@ There is **no "today's status" card.**
 
 | Screen | Contents |
 |---|---|
-| **Add period** | Start date, optional end date (“Not set” until tapped), and “began at night” (Mikva mode and Day/Night Selection on). The end-date input uses the shared date picker; entering a date confirms the period. |
+| **Add period** | Start date, optional end date (“Not set” until tapped), and “began at night” (Mikva mode and Day/Night Selection on). Every date field uses the shared day/month-name/year wheel. The year range is five years back through one year ahead. Cancel discards changes; Done applies the selection to the form, and saving the form commits it. An unset end-date wheel starts on the assumed end date. [AGREED, 2026-12-23] |
 | **Ovulation dialog** | Edit the predicted ovulation day (which changes the offset for future cycles) and the fertile window (default 5 days before and 2 after). |
 | **Day without a period** | A small dialog with Add Period, Add Note and Log Spotting/Bleeding. |
 | **Veset** (Mikva mode) | Reached from Veset Calculation: Beinonit, Chodesh, Haflaga or Track all (no "none"); under Track all with nothing established, three suggested start days. |

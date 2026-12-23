@@ -79,6 +79,7 @@
     "addNote": "Добавить заметку",
     "save": "Сохранить",
     "cancel": "Отмена",
+    "done": "Готово",
     "delete": "Удалить",
     "ok": "ОК",
     "logSpottingBleeding": "Записать выделения/кровотечение",
@@ -97,6 +98,11 @@
     "clearEndDate": "Очистить дату окончания",
     "beganAtNight": "Менструация началась ночью",
     "datePickerTitle": "Выберите дату",
+    "wheel": {
+      "day": "День",
+      "month": "Месяц",
+      "year": "Год"
+    },
     "confirmDeleteTitle": "Удалить эту менструацию?",
     "confirmDeleteBody": "Эта менструация будет удалена, а связанные даты пересчитаны.",
     "notFound": "Не удалось найти эту менструацию.",
@@ -107,7 +113,7 @@
   },
   "mikva": {
     "cardTitle": "Предполагаемая миква",
-    "cleanDayTitle": "Чистый день",
+    "cleanDayProgress": "Чистый день {{count}} из 7",
     "cleanDayCount": "{{count}} из 7",
     "tonight": "Сегодня вечером",
     "confirmRestartTitle": "Начать чистые дни заново?",

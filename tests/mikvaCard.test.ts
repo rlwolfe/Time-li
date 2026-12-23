@@ -32,11 +32,38 @@ test("confirmed clean days show their count, and the seventh day reads tonight",
 
   assert.deepEqual(getMikvaCardState(data, d("2026-11-14")), {
     kind: "cleanDay",
+    date: d("2026-11-18"),
     day: 3,
   });
   assert.deepEqual(getMikvaCardState(data, d("2026-11-18")), {
     kind: "tonight",
     onCleanDay: true,
+  });
+});
+
+test("the day after Mikva keeps showing the calculated date", () => {
+  const data = emptyAppData();
+  data.settings.mikvahMode = true;
+  data.periods.push(period(true));
+
+  assert.deepEqual(getMikvaCardState(data, d("2026-11-19")), {
+    kind: "date",
+    date: d("2026-11-18"),
+  });
+});
+
+test("a Hefsek restart updates the date and progress derived for the card", () => {
+  const data = emptyAppData();
+  data.settings.mikvahMode = true;
+  data.periods.push({
+    ...period(true),
+    hefsekRestart: d("2026-11-14"),
+  });
+
+  assert.deepEqual(getMikvaCardState(data, d("2026-11-15")), {
+    kind: "cleanDay",
+    date: d("2026-11-21"),
+    day: 1,
   });
 });
 

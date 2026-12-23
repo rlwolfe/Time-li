@@ -5,7 +5,7 @@ import type { AppData } from "../engine/types.ts";
 
 export type MikvaCardState =
   | { kind: "date"; date: CalendarDate }
-  | { kind: "cleanDay"; day: number }
+  | { kind: "cleanDay"; date: CalendarDate; day: number }
   | { kind: "tonight"; onCleanDay: boolean };
 
 export function getMikvaCardState(
@@ -23,7 +23,9 @@ export function getMikvaCardState(
   if (cleanDay === plan.cleanDays.length - 1) {
     return { kind: "tonight", onCleanDay: true };
   }
-  if (cleanDay >= 0) return { kind: "cleanDay", day: cleanDay + 1 };
+  if (cleanDay >= 0) {
+    return { kind: "cleanDay", date: plan.mikvah, day: cleanDay + 1 };
+  }
   if (today === plan.mikvah) return { kind: "tonight", onCleanDay: false };
   return { kind: "date", date: plan.mikvah };
 }

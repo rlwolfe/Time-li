@@ -79,6 +79,7 @@
     "addNote": "Ajouter une note",
     "save": "Enregistrer",
     "cancel": "Annuler",
+    "done": "Terminé",
     "delete": "Supprimer",
     "ok": "OK",
     "logSpottingBleeding": "Noter des pertes ou un saignement",
@@ -97,6 +98,11 @@
     "clearEndDate": "Effacer la date de fin",
     "beganAtNight": "Les règles ont commencé la nuit",
     "datePickerTitle": "Choisir une date",
+    "wheel": {
+      "day": "Jour",
+      "month": "Mois",
+      "year": "Année"
+    },
     "confirmDeleteTitle": "Supprimer ces règles ?",
     "confirmDeleteBody": "Cette période sera supprimée et les dates qui en dépendent seront recalculées.",
     "notFound": "Cette période est introuvable.",
@@ -107,7 +113,7 @@
   },
   "mikva": {
     "cardTitle": "Mikva prévu",
-    "cleanDayTitle": "Jour propre",
+    "cleanDayProgress": "Jour propre {{count}} sur 7",
     "cleanDayCount": "{{count}} sur 7",
     "tonight": "Ce soir",
     "confirmRestartTitle": "Relancer les jours propres ?",

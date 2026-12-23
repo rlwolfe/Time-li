@@ -79,6 +79,7 @@
     "addNote": "Add note",
     "save": "Save",
     "cancel": "Cancel",
+    "done": "Done",
     "delete": "Delete",
     "ok": "OK",
     "logSpottingBleeding": "Log spotting/bleeding",
@@ -97,6 +98,11 @@
     "clearEndDate": "Clear end date",
     "beganAtNight": "Period began at night",
     "datePickerTitle": "Choose a date",
+    "wheel": {
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
+    },
     "confirmDeleteTitle": "Delete this period?",
     "confirmDeleteBody": "This period will be removed and dependent dates will be recalculated.",
     "notFound": "This period could not be found.",
@@ -107,7 +113,7 @@
   },
   "mikva": {
     "cardTitle": "Predicted Mikva",
-    "cleanDayTitle": "Clean day",
+    "cleanDayProgress": "Clean day {{count}} of 7",
     "cleanDayCount": "{{count}} of 7",
     "tonight": "Tonight",
     "confirmRestartTitle": "Restart clean days?",
