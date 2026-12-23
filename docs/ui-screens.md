@@ -58,7 +58,7 @@ There is **no "today's status" card.**
 
 **Enable Mikva Use**
 - Enable Mikva Use (toggle). When on, these appear:
-  - The tradition choice: Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Custom shows a whole-number minimum-days picker that starts at 1 [AGREED]. The selected minimum days are also the assumed period length. Chosen in first-run setup.
+  - **Tradition** row (shown only when Mikva mode is on): Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Custom's whole-number picker starts at 1 [AGREED]. Changing the choice changes the assumed period length (spec 9.2, 10.1). Chosen in first-run setup.
   - The choice affects only minimum days and the assumed period length; it does not change Veset calculations.
   - **Enable Day/Night Selection** (toggle): when off, the "began at night" option is hidden.
   - **Veset Calculation**, showing the current type (for example "Haflaga / interval"). Locked with a note and a feedback link when birth-control calculations are on.
