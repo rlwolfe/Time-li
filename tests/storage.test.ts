@@ -64,6 +64,223 @@ test("corrupt main copy falls back to the backup", async () => {
   assert.equal(loaded.data.settings.language, "fr");
 });
 
+test("unreadable main remains out of backup while a valid main is backed up", async () => {
+  const store = new MemoryKeyValueStore();
+  const repo = new JsonRepository(store);
+  const good = emptyAppData();
+  good.settings.language = "fr";
+  await repo.save(good);
+  await repo.save(good);
+  const goodBackup = store.items.get(BACKUP_KEY);
+  store.items.set(DATA_KEY, "{ this is not json");
+
+  const loaded = await repo.load();
+  assert.equal(loaded.source, "backup");
+  const updated = emptyAppData();
+  updated.settings.language = "he";
+  await repo.save(updated);
+  assert.equal(store.items.get(BACKUP_KEY), goodBackup);
+
+  const next = emptyAppData();
+  next.settings.language = "ru";
+  await repo.save(next);
+  assert.deepEqual(JSON.parse(store.items.get(BACKUP_KEY) ?? "null"), updated);
+});
+
+test("parsed but structurally invalid main is not copied to the backup", async () => {
+  const store = new MemoryKeyValueStore();
+  const repo = new JsonRepository(store);
+  const good = emptyAppData();
+  await repo.save(good);
+  await repo.save(good);
+  const goodBackup = store.items.get(BACKUP_KEY);
+  store.items.set(DATA_KEY, JSON.stringify({ ...good, notes: [null] }));
+
+  await repo.save(good);
+  assert.equal(store.items.get(BACKUP_KEY), goodBackup);
+});
+
+test("missing and non-array record lists fall back to the backup", async () => {
+  for (const list of ["periods", "notes", "bleeding"] as const) {
+    for (const damage of ["missing", "not-array"] as const) {
+      const store = new MemoryKeyValueStore();
+      const good = emptyAppData();
+      good.settings.language = "fr";
+      store.items.set(BACKUP_KEY, JSON.stringify(good));
+      const damaged = { ...good } as Record<string, unknown>;
+      if (damage === "missing") {
+        delete damaged[list];
+      } else {
+        damaged[list] = {};
+      }
+      store.items.set(DATA_KEY, JSON.stringify(damaged));
+
+      const loaded = await new JsonRepository(store).load();
+      assert.equal(loaded.source, "backup", `${list} ${damage}`);
+      assert.equal(loaded.data.settings.language, "fr", `${list} ${damage}`);
+    }
+  }
+});
+
+test("malformed tracking entries and optional fields make a copy unreadable", async () => {
+  const good = emptyAppData();
+  const period = {
+    id: "p1",
+    start: "2026-01-01",
+    end: "2026-01-05",
+    endConfirmed: true,
+    startedAtNight: false,
+  };
+  const validDoc = (): Record<string, unknown> =>
+    JSON.parse(JSON.stringify(good)) as Record<string, unknown>;
+  const cases: Array<{ label: string; doc: Record<string, unknown> }> = [];
+  const addCase = (label: string, list: "periods" | "notes" | "bleeding", entry: unknown) => {
+    const doc = validDoc();
+    doc[list] = [entry];
+    cases.push({ label, doc });
+  };
+
+  addCase("period not object", "periods", null);
+  addCase("period id missing", "periods", { ...period, id: undefined });
+  addCase("period start invalid", "periods", { ...period, start: "2026-02-30" });
+  addCase("period end invalid", "periods", { ...period, end: 20260105 });
+  addCase("period endConfirmed missing", "periods", { ...period, endConfirmed: undefined });
+  addCase("period startedAtNight missing", "periods", { ...period, startedAtNight: undefined });
+  addCase("note not object", "notes", []);
+  addCase("note date invalid", "notes", { date: "bad", text: "note" });
+  addCase("note text missing", "notes", { date: "2026-01-01" });
+  addCase("bleeding not object", "bleeding", null);
+  addCase("bleeding id missing", "bleeding", { date: "2026-01-01", text: "entry" });
+  addCase("bleeding date invalid", "bleeding", { id: "b1", date: "bad", text: "entry" });
+  addCase("bleeding text missing", "bleeding", { id: "b1", date: "2026-01-01" });
+  addCase("invalid flow when present", "periods", { ...period, flow: {} });
+  addCase("invalid timezoneId when present", "periods", { ...period, timezoneId: 3 });
+  addCase("invalid hefsekRestart when present", "periods", {
+    ...period,
+    hefsekRestart: "bad",
+  });
+  addCase("invalid includeGapBefore when present", "periods", {
+    ...period,
+    includeGapBefore: "yes",
+  });
+
+  for (const { label, doc } of cases) {
+    const store = new MemoryKeyValueStore();
+    store.items.set(DATA_KEY, JSON.stringify(doc));
+    store.items.set(BACKUP_KEY, JSON.stringify(good));
+    const loaded = await new JsonRepository(store).load();
+    assert.equal(loaded.source, "backup", label);
+  }
+});
+
+test("unreadable record lists in both copies fall back to empty data", async () => {
+  const good = emptyAppData();
+  const damaged = { ...good, bleeding: null };
+  const store = new MemoryKeyValueStore();
+  store.items.set(DATA_KEY, JSON.stringify(damaged));
+  store.items.set(BACKUP_KEY, JSON.stringify(damaged));
+
+  const loaded = await new JsonRepository(store).load();
+  assert.equal(loaded.source, "empty");
+  assert.deepEqual(loaded.data, emptyAppData());
+});
+
+test("realistic populated documents with period metadata load without repairs", async () => {
+  const data = emptyAppData();
+  data.periods.push(
+    {
+      id: "p1",
+      start: d("2026-01-01"),
+      end: d("2026-01-05"),
+      endConfirmed: true,
+      startedAtNight: false,
+      timezoneId: "Asia/Jerusalem",
+      flow: [{ date: d("2026-01-02"), scale: 3, pads: 2 }],
+    },
+    {
+      id: "p2",
+      start: d("2026-02-01"),
+      end: d("2026-02-05"),
+      endConfirmed: false,
+      startedAtNight: true,
+      timezoneId: "Asia/Jerusalem",
+      flow: [{ date: d("2026-02-02"), tampons: 1 }],
+      hefsekRestart: d("2026-02-07"),
+      includeGapBefore: true,
+    },
+    {
+      id: "p3",
+      start: d("2026-03-01"),
+      end: d("2026-03-05"),
+      endConfirmed: true,
+      startedAtNight: false,
+      timezoneId: "Asia/Jerusalem",
+      flow: [],
+    },
+  );
+  data.notes.push(
+    { date: d("2026-01-03"), text: "note one" },
+    { date: d("2026-02-04"), text: "note two" },
+  );
+
+  const store = new MemoryKeyValueStore();
+  store.items.set(DATA_KEY, JSON.stringify(data));
+  const loaded = await new JsonRepository(store).load();
+  assert.equal(loaded.source, "main");
+  assert.deepEqual(loaded.data.periods, data.periods);
+  assert.deepEqual(loaded.data.notes, data.notes);
+  assert.deepEqual(loaded.repairs, []);
+});
+
+test("v1 documents migrate and pass structural validation on load", async () => {
+  const v1 = {
+    schemaVersion: 1,
+    settings: {
+      language: "en",
+      themeMode: "system",
+      showHebrewDates: false,
+      predictionsShown: 1,
+      mikvahMode: false,
+      tradition: null,
+    },
+    periods: [{
+      id: "p1",
+      start: "2026-01-01",
+      end: "2026-01-05",
+      endConfirmed: true,
+      startedAtNight: false,
+    }],
+    notes: [{ date: "2026-01-06", text: "kept" }],
+    bleeding: [{ id: "b1", date: "2026-01-07", text: "kept" }],
+  };
+  const store = new MemoryKeyValueStore();
+  store.items.set(DATA_KEY, JSON.stringify(v1));
+
+  const loaded = await new JsonRepository(store).load();
+  assert.equal(loaded.source, "main");
+  assert.equal(loaded.data.schemaVersion, 2);
+  assert.equal(loaded.data.settings.tradition, "ashkenazi");
+  assert.deepEqual(loaded.repairs, []);
+});
+
+test("optional period fields may be absent", async () => {
+  const data = JSON.parse(JSON.stringify(emptyAppData())) as Record<string, unknown>;
+  data.periods = [{
+    id: "p1",
+    start: "2026-01-01",
+    end: "2026-01-05",
+    endConfirmed: true,
+    startedAtNight: false,
+  }];
+  const store = new MemoryKeyValueStore();
+  store.items.set(DATA_KEY, JSON.stringify(data));
+
+  const loaded = await new JsonRepository(store).load();
+  assert.equal(loaded.source, "main");
+  assert.deepEqual(loaded.repairs, []);
+  assert.equal(loaded.data.periods[0]?.id, "p1");
+});
+
 test("corrupt main and backup fall back to empty data instead of crashing", async () => {
   const store = new MemoryKeyValueStore();
   store.items.set(DATA_KEY, "garbage");

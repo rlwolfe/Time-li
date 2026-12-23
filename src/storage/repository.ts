@@ -2,6 +2,7 @@
 // one write. The previous good copy is kept as a backup and used if the main copy is unreadable.
 
 import { isValidMinimumDays } from "../engine/mikvah.ts";
+import { tryParseCalendarDate } from "../engine/calendarDate.ts";
 import type { AppData, Settings, Tradition } from "../engine/types.ts";
 import { normalizePregnancies, type VesetSelection } from "../engine/veset.ts";
 import { CURRENT_SCHEMA_VERSION, defaultSettings, emptyAppData } from "./defaults.ts";
@@ -62,6 +63,62 @@ function hasNewerSchema(raw: string | null): boolean {
       Number.isInteger(doc.schemaVersion) &&
       doc.schemaVersion > CURRENT_SCHEMA_VERSION
     );
+  } catch {
+    return false;
+  }
+}
+
+function hasValidTrackingRecords(doc: Record<string, unknown>): boolean {
+  const validDate = (value: unknown): boolean => tryParseCalendarDate(value) !== null;
+  const validFlow = (value: unknown): boolean =>
+    Array.isArray(value) &&
+    value.every(
+      (entry: unknown) =>
+        isRecord(entry) &&
+        validDate(entry.date) &&
+        ["scale", "pads", "tampons"].every(
+          (field) => !(field in entry) || typeof entry[field] === "number",
+        ),
+    );
+  const validOptionalPeriodFields = (period: Record<string, unknown>): boolean =>
+    (!("flow" in period) || validFlow(period.flow)) &&
+    (!("timezoneId" in period) || typeof period.timezoneId === "string") &&
+    (!("hefsekRestart" in period) || validDate(period.hefsekRestart)) &&
+    (!("includeGapBefore" in period) || typeof period.includeGapBefore === "boolean");
+
+  return (
+    Array.isArray(doc.periods) &&
+    doc.periods.every(
+      (period: unknown) =>
+        isRecord(period) &&
+        typeof period.id === "string" &&
+        validDate(period.start) &&
+        validDate(period.end) &&
+        typeof period.endConfirmed === "boolean" &&
+        typeof period.startedAtNight === "boolean" &&
+        validOptionalPeriodFields(period),
+    ) &&
+    Array.isArray(doc.notes) &&
+    doc.notes.every(
+      (note: unknown) =>
+        isRecord(note) && validDate(note.date) && typeof note.text === "string",
+    ) &&
+    Array.isArray(doc.bleeding) &&
+    doc.bleeding.every(
+      (entry: unknown) =>
+        isRecord(entry) &&
+        typeof entry.id === "string" &&
+        validDate(entry.date) &&
+        typeof entry.text === "string",
+    )
+  );
+}
+
+function isReadableDocument(raw: string | null): boolean {
+  if (raw === null) return false;
+  try {
+    const doc = migrate(JSON.parse(raw));
+    return hasValidTrackingRecords(doc);
   } catch {
     return false;
   }
@@ -135,6 +192,7 @@ export class JsonRepository {
     if (hasNewerSchema(raw)) this.newerDataFound = true;
     try {
       const doc = migrate(JSON.parse(raw));
+      if (!hasValidTrackingRecords(doc)) return null;
       const settings = normalizeSettings(doc.settings);
       const pregnancyData = normalizePregnancies(doc.pregnancies);
       const repairs = new Set<LoadRepair>(settings.repairs);
@@ -191,7 +249,9 @@ export class JsonRepository {
     if (this.newerDataFound) throw new NewerSchemaDataError();
 
     const previous = await this.store.getItem(DATA_KEY);
-    if (previous !== null) await this.store.setItem(BACKUP_KEY, previous);
+    if (previous !== null && isReadableDocument(previous)) {
+      await this.store.setItem(BACKUP_KEY, previous);
+    }
     await this.store.setItem(DATA_KEY, JSON.stringify(data));
   }
 

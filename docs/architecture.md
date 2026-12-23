@@ -36,7 +36,7 @@ src/engine/         pure TypeScript, no UI, no I/O      all calculation rules
 - **Hebrew calendar.** `src/engine/hebrewCalendar.ts` owns every `@hebcal/core` call and implements the `HebrewCalendar` port. Gregorian `CalendarDate` values convert through UTC day numbers and Rata Die, never local `Date` values, so timezone and DST cannot shift a Hebrew date. Veset logic receives the calendar port as an input.
 - **Night start.** The engine normalizes a night-start period to the following calendar day for Veset interval measurement and Hebrew-date conversion (spec 9.1, 11).
 - **Minimum waiting days.** `Settings.tradition` is Ashkenazi, Sephardi, or Custom (default Ashkenazi). A pure engine mapper converts Ashkenazi (5), Sephardi (4), or a Custom whole number from 1 to 7 into the minimum-day count. `customMinimumDays` is stored only for Custom and validated with the engine's existing validator. Date calculations receive the mapper output; the setting affects only minimum waiting days and assumed period length, never Veset calculations (spec 9.2, 10.1, 11). The Custom picker starts at 1 [AGREED].
-- **Veset.** `src/engine/veset.ts` classifies consecutive normalized start intervals, excludes pregnancies and long gaps, evaluates Track all over 3–6 eligible intervals, and returns a pure decision plus onah-aware candidates. It does not persist the selection or pregnancies. The AppData wrapper is a no-op while Mikva mode is off. Evaluation must also not run while the birth-control Haflaga lock is on; that gate is handled with the birth-control feature. A shared marker-date helper maps night onah to the prior calendar day for calendar/reminder/text consumers.
+- **Veset.** `src/engine/veset.ts` classifies consecutive normalized start intervals, excludes pregnancies and long gaps, evaluates Track all over 3–6 eligible intervals, and returns a pure decision plus onah-aware candidates. It does not persist the selection or pregnancies. `evaluateAppVeset` returns `null` when Mikva mode is off; `applyEstablishedVesetDecision` accepts that `null` and changes nothing. Neither function is called by `savePeriod`, edits, or deletes; the app layer calls them only when a new period is added. Evaluation must also not run while the birth-control Haflaga lock is on; that gate is handled with the birth-control feature. A shared marker-date helper maps night onah to the prior calendar day for calendar/reminder/text consumers.
 - **Derived state.** Mikvah status is computed from recorded dates (spec 10.5). Nothing stores a status flag that can disagree with the dates.
 - **Settings vs records.** Records (periods, notes, bleeding, flow) are subject to retention. Settings and reminder anchors (selected Veset, last completed dates, scheduled dates, saved location) are not.
 - **Confirmed vs assumed.** Each period end carries `endConfirmed`. Averages and statistics use confirmed values only.
@@ -85,3 +85,11 @@ The data set is small (the 25 most recent periods and their day records, well un
 ## Release path
 
 Android: development builds, then EAS Build (free tier) and a shared APK for testers, then Google Play. iOS: EAS cloud builds, TestFlight, App Store; the Mac is needed only for account setup and occasional troubleshooting.
+
+## Follow-ups
+
+- The real AsyncStorage adapter must implement `removeItem`.
+- The UI must show the repair notice before the first save after a load that reported repairs.
+- The pregnancy feature must keep the pregnancy rules (no overlaps, at most one ongoing), because the engine throws on invalid pregnancies.
+- Veset evaluation must not run while the birth-control Haflaga lock is on.
+- The notice after editing or purging history is still [OPEN] (spec 11).
