@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addDays, parseCalendarDate as d } from "../src/engine/calendarDate.ts";
-import { addBleeding, deletePeriod, saveNote, savePeriod } from "../src/engine/entries.ts";
+import { addBleeding, clearPeriodEnd, deletePeriod, saveNote, savePeriod } from "../src/engine/entries.ts";
 import { MAX_PERIODS } from "../src/engine/retention.ts";
 import { validateNote, validatePeriod } from "../src/engine/validation.ts";
 import type { AppData, PeriodRecord } from "../src/engine/types.ts";
@@ -163,6 +163,40 @@ test("deletePeriod removes only the requested period and reports a missing id", 
     assert.deepEqual(deleted.data.notes, data.notes);
   }
   assert.deepEqual(deletePeriod(data, "missing"), { ok: false, error: "notFound" });
+});
+
+test("clearing a Mikva period end restores the assumed end and removes its restart", () => {
+  const entered: PeriodRecord = {
+    ...period("a", "2026-11-07", "2026-11-15"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-11-16"),
+  };
+  const data = withPeriods([entered]);
+  data.settings.mikvahMode = true;
+
+  const cleared = clearPeriodEnd(data, entered);
+
+  assert.equal(cleared.end, d("2026-11-11"));
+  assert.equal(cleared.endConfirmed, false);
+  assert.equal("hefsekRestart" in cleared, false);
+  assert.deepEqual(entered, {
+    ...period("a", "2026-11-07", "2026-11-15"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-11-16"),
+  });
+});
+
+test("clearing a non-Mikva end calculates the assumed length without that period", () => {
+  const confirmed = period("a", "2026-11-01", "2026-11-10");
+  confirmed.endConfirmed = true;
+  const history = period("b", "2026-10-01", "2026-10-04");
+  history.endConfirmed = true;
+  const data = withPeriods([history, confirmed]);
+
+  const cleared = clearPeriodEnd(data, confirmed);
+
+  assert.equal(cleared.end, d("2026-11-04"));
+  assert.equal(cleared.endConfirmed, false);
 });
 
 test("a 26th period removes the oldest one and the notes and bleeding before the new oldest start", () => {

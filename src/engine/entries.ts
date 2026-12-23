@@ -2,6 +2,7 @@
 // new data, never mutate.
 
 import { compareDates, type CalendarDate } from "./calendarDate.ts";
+import { assumedPeriodEnd } from "./periodDuration.ts";
 import { purgeExpired } from "./retention.ts";
 import type { AppData, BleedingEntry, DayNote, PeriodRecord } from "./types.ts";
 import { validateNote, validatePeriod, type ValidationError } from "./validation.ts";
@@ -13,6 +14,22 @@ export type AddResult =
 export type DeletePeriodResult =
   | { ok: true; data: AppData }
   | { ok: false; error: "notFound" };
+
+/** Clears a period's entered end, restoring its current assumed end (spec 9.2, 9.3). */
+export function clearPeriodEnd(
+  data: Pick<AppData, "periods" | "settings">,
+  period: PeriodRecord,
+): PeriodRecord {
+  const otherPeriods = data.periods.filter((entry) => entry.id !== period.id);
+  const end = assumedPeriodEnd(
+    { periods: otherPeriods, settings: data.settings },
+    period.start,
+    period.startedAtNight,
+  );
+  const cleared: PeriodRecord = { ...period, end, endConfirmed: false };
+  delete cleared.hefsekRestart;
+  return cleared;
+}
 
 function byStart(a: PeriodRecord, b: PeriodRecord): number {
   return compareDates(a.start, b.start);

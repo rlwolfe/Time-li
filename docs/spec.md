@@ -60,7 +60,8 @@ Concise, accurate documentation of important logic. Calculation rules live in ce
 ## 9. Period tracking
 
 ### 9.1 Adding a period [AGREED]
-- Adding a period requires only a start date; the app assumes an end date. The user can edit start and end dates and individual daily flow records.
+- Adding a period requires only a start date; the app assumes an end date. The end date is optional: while it is blank, the assumed remaining period days stay predicted/outlined. Entering an end date confirms the period, including when that end date is in the future; days through the confirmed end are filled. The form derives `endConfirmed` from whether an end date is entered. No stored data shape or migration changes are needed. [AGREED, 2026-12-23]
+- In Edit Period, **Clear end date** returns the period to its assumed end and makes it unconfirmed again. Clearing also removes any `hefsekRestart` on that period. [AGREED, 2026-12-23]
 - "Period began at night" is visible only when Mikvah mode is on **and the Preferences toggle "Enable Day/Night Selection" is on**. The user selects the civil date the night began. **A night start counts as starting the following day**: the minimum days are counted from that next day and the Hebrew date is the next day's. Example (Ashkenazi): a period that starts the night of 7 November counts from 8 November, so its assumed end is 12 November and it is recorded as a 6-day period.
 
 ### 9.2 Assumed duration [AGREED]
@@ -87,9 +88,9 @@ Optional. When it is off, everything Mikvah-related is hidden and disabled: Mikv
 - [AGREED] This formula and the night-start rule were confirmed by the owner on 2026-12-22.
 
 ### 10.2 Hefsek and clean days
-- [AGREED] **There is no separate Hefsek entry.** Hefsek is assumed when the user marks the period as ended: the assumed Hefsek date is the later of the end date she marks and the minimum day (start + minimum days − 1). To move it, she edits the period's end date. After Hefsek the app calculates seven clean days.
+- [AGREED, 2026-12-23] **There is no separate Hefsek entry.** Hefsek is assumed when the user enters an end date: the assumed Hefsek date is the later of the entered end date and the minimum day (start + minimum days − 1). To move it, she edits the period's end date. After Hefsek the app calculates seven clean days.
 - [AGREED] Clean days are the 7 days after the Hefsek date; the 7th clean day is the Mikvah day (the Mikvah is that evening). Your screenshot fits this: Ashkenazi, period 7 to 11 November, Hefsek on 11 November, grey clean days 12 to 17 November, and the 7th day, 18 November, is the Mikva day (blue).
-- [AGREED] **There are no predicted clean days.** When she marks the period as ended, the 7 clean days appear at once, on their expected days, as **soft grey filled circles**. They count as recorded and need no confirmation.
+- [AGREED, 2026-12-23] **There are no predicted clean days.** When she enters an end date, the 7 clean days appear at once on their expected days, including future days, as **soft grey filled circles**. They count as recorded and need no confirmation. If the end date is blank, clean days are not shown.
 - [AGREED] **Restarting:** tapping a clean day offers **"Hefsek on this day (restart clean days)"**. The tapped day becomes the new Hefsek day, so the new clean days are the 7 days after it and the tapped day itself is no longer marked. Marks on every earlier day since the end of the period are removed. Example: clean days 12 to 18 November, restart on 14 November: Hefsek 14 November, clean days 15 to 21 November, Mikva on 21 November. [ASSUMED] The tapped day must be a current clean day and not after today, because Hefsek is something already done. A later restart works the same way on the then-current clean days and replaces the earlier one. If the period's end date is edited so that its own Hefsek is on or after the restart day, the restart no longer applies.
 - [AGREED] Logging a bleeding and marking it as a period also interrupts the clean days (see 15).
 

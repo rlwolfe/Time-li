@@ -85,6 +85,33 @@ test("confirmed periods show seven recorded clean days and a blue Mikva day", ()
   assert.equal(marks.get(d("2026-11-19"))?.cleanDayNumber, null);
 });
 
+test("a confirmed future end immediately shows filled period and clean-day marks", () => {
+  const data = emptyAppData();
+  data.settings.mikvahMode = true;
+  data.periods.push(period("p1", "2026-11-07", "2026-11-15", true));
+  const dates = [
+    d("2026-11-14"),
+    d("2026-11-15"),
+    d("2026-11-16"),
+    d("2026-11-21"),
+    d("2026-11-22"),
+  ];
+
+  const marks = mapDayMarks(data, dates, d("2026-11-14"));
+
+  assert.deepEqual(marks.get(d("2026-11-14"))?.period, {
+    state: "recorded",
+    periodId: "p1",
+  });
+  assert.deepEqual(marks.get(d("2026-11-15"))?.period, {
+    state: "recorded",
+    periodId: "p1",
+  });
+  assert.equal(marks.get(d("2026-11-16"))?.cleanDayNumber, 1);
+  assert.equal(marks.get(d("2026-11-21"))?.cleanDayNumber, 6);
+  assert.equal(marks.get(d("2026-11-22"))?.cleanDayNumber, 7);
+});
+
 test("unconfirmed periods show only an outlined predicted Mikva marker", () => {
   const data = emptyAppData();
   data.settings.mikvahMode = true;

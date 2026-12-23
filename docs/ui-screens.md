@@ -29,7 +29,8 @@ There is **no "today's status" card.**
 - Mikva date: filled blue when recorded, outlined blue when predicted.
 - Ovulation: purple, outlined when predicted. The fertile window is a soft purple band. [ASSUMED]
 - The selected day: rounded black square.
-- **Selecting a day marked as a period opens the Edit Period dialog** (start and end dates and, for each day, flow, spotting/bleeding and notes). Marking the period as ended there is what assumes the Hefsek; there is no separate Hefsek button.
+- **Selecting a day marked as a period opens the Edit Period dialog** (start and end dates and, for each day, flow, spotting/bleeding and notes). The end date is optional: its row says “Not set” until tapped. Entering an end date confirms the period, even when the end is in the future; leaving it blank keeps the remaining assumed period days predicted/outlined and shows no clean days. The form derives `endConfirmed` from whether an end date is entered. Edit Period offers **Clear end date**, which makes the period unconfirmed again and removes any `hefsekRestart` on that period. [AGREED, 2026-12-23]
+- Entering an end date assumes Hefsek and shows the seven clean days on their expected dates, including future days, as soft grey filled circles; the seventh is the Mikva day. There is no separate Hefsek button. [AGREED, 2026-12-23]
 - **Tapping a day that is not a period** opens a small dialog: Add Period, Add Note, Log Spotting/Bleeding. **Tapping a clean day** offers "Hefsek on this day (restart clean days)". The tapped day is the new Hefsek day.
 
 **Buttons below the calendar (dynamic, depend on what is enabled):**
@@ -76,7 +77,7 @@ There is **no "today's status" card.**
 
 | Screen | Contents |
 |---|---|
-| **Add period** | Start date (calendar picker, no keyboard), end date, "began at night" (Mikva mode and Day/Night Selection on). |
+| **Add period** | Start date, optional end date (“Not set” until tapped), and “began at night” (Mikva mode and Day/Night Selection on). The end-date input uses the shared date picker; entering a date confirms the period. |
 | **Ovulation dialog** | Edit the predicted ovulation day (which changes the offset for future cycles) and the fertile window (default 5 days before and 2 after). |
 | **Day without a period** | A small dialog with Add Period, Add Note and Log Spotting/Bleeding. |
 | **Veset** (Mikva mode) | Reached from Veset Calculation: Beinonit, Chodesh, Haflaga or Track all (no "none"); under Track all with nothing established, three suggested start days. |

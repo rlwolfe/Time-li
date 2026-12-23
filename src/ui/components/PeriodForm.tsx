@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { localDateFrom, type CalendarDate } from "../../engine/calendarDate.ts";
+import { clearPeriodEnd } from "../../engine/entries.ts";
 import { assumedPeriodEnd } from "../../engine/periodDuration.ts";
 import type { PeriodRecord } from "../../engine/types.ts";
 import type { ValidationError } from "../../engine/validation.ts";
@@ -56,13 +57,10 @@ export function PeriodForm({
   const defaultStart =
     initialStartDate ?? existing?.start ?? localDateFrom(new Date());
   const [startDate, setStartDate] = useState<CalendarDate>(defaultStart);
-  const [endDate, setEndDate] = useState<CalendarDate>(() =>
-    existing?.end ??
-    (data === null
-      ? defaultStart
-      : assumedPeriodEnd(data, defaultStart, false)),
+  const [endDate, setEndDate] = useState<CalendarDate | null>(() =>
+    existing?.endConfirmed ? existing.end : null,
   );
-  const [endConfirmed, setEndConfirmed] = useState(existing?.endConfirmed ?? false);
+  const [clearEndRequested, setClearEndRequested] = useState(false);
   const [startedAtNight, setStartedAtNight] = useState(existing?.startedAtNight ?? false);
   const [datePicker, setDatePicker] = useState<"start" | "end" | null>(null);
   const [pickerMonth, setPickerMonth] = useState(defaultStart);
@@ -75,15 +73,17 @@ export function PeriodForm({
     data !== null && periodId !== undefined
       ? { ...data, periods: data.periods.filter((period) => period.id !== periodId) }
       : data;
+  const assumedEndDate =
+    durationData === null
+      ? defaultStart
+      : assumedPeriodEnd(durationData, startDate, startedAtNight);
 
   const chooseDate = (date: CalendarDate) => {
     if (datePicker === "start") {
       setStartDate(date);
-      if (!endConfirmed && durationData !== null) {
-        setEndDate(assumedPeriodEnd(durationData, date, startedAtNight));
-      }
     } else if (datePicker === "end") {
       setEndDate(date);
+      setClearEndRequested(false);
     }
     setDatePicker(null);
     setValidationErrors([]);
@@ -94,21 +94,22 @@ export function PeriodForm({
     setSubmitting(true);
     setValidationErrors([]);
     setOperationError(null);
-    const period: PeriodRecord = {
+    const candidate: PeriodRecord = {
       ...(existing ?? {
         id: createPeriodId(),
         start: startDate,
-        end: endDate,
-        endConfirmed,
+        end: assumedEndDate,
+        endConfirmed: false,
         startedAtNight,
         timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         flow: [],
       }),
       start: startDate,
-      end: endDate,
-      endConfirmed,
+      end: endDate ?? assumedEndDate,
+      endConfirmed: endDate !== null,
       startedAtNight: mikvahMode ? startedAtNight : existing?.startedAtNight ?? false,
     };
+    const period = clearEndRequested ? clearPeriodEnd(data, candidate) : candidate;
     const result = await appStore.getState().savePeriod(period, localDateFrom(new Date()));
     setSubmitting(false);
     if (result.ok) {
@@ -149,18 +150,8 @@ export function PeriodForm({
     ]);
   };
 
-  const toggleEndConfirmed = (value: boolean) => {
-    setEndConfirmed(value);
-    if (!value && durationData !== null) {
-      setEndDate(assumedPeriodEnd(durationData, startDate, startedAtNight));
-    }
-  };
-
   const toggleNightStart = (value: boolean) => {
     setStartedAtNight(value);
-    if (!endConfirmed && durationData !== null) {
-      setEndDate(assumedPeriodEnd(durationData, startDate, value));
-    }
   };
 
   if (periodId !== undefined && existing === undefined) {
@@ -221,23 +212,26 @@ export function PeriodForm({
         <DateField
           label={t("period.endDate")}
           date={endDate}
+          notSetLabel={t("period.notSet")}
           locale={i18n.language}
           onPress={() => {
-            setPickerMonth(endDate);
+            setPickerMonth(endDate ?? assumedEndDate);
             setDatePicker("end");
           }}
         />
 
-        <View style={[styles.switchRow, { borderColor: colors.border }]}>
-          <Text style={[styles.body, { color: colors.text }]}>{t("period.markEnded")}</Text>
-          <Switch
-            accessibilityLabel={t("period.markEnded")}
-            value={endConfirmed}
-            onValueChange={toggleEndConfirmed}
-            trackColor={{ true: colors.accent }}
+        {existing !== undefined && endDate !== null && (
+          <ActionButton
+            label={t("period.clearEndDate")}
+            onPress={() => {
+              setEndDate(null);
+              setClearEndRequested(true);
+              setValidationErrors([]);
+              setOperationError(null);
+            }}
             disabled={busy || status !== "ready"}
           />
-        </View>
+        )}
 
         {mikvahMode && (
           <View style={[styles.switchRow, { borderColor: colors.border }]}>
@@ -259,7 +253,9 @@ export function PeriodForm({
             </Text>
             <MonthCalendar
               month={pickerMonth}
-              selectedDate={datePicker === "start" ? startDate : endDate}
+              selectedDate={
+                datePicker === "start" ? startDate : endDate ?? assumedEndDate
+              }
               today={localDateFrom(new Date())}
               marks={EMPTY_MARKS}
               onMonthChange={setPickerMonth}
@@ -316,11 +312,13 @@ export function PeriodForm({
 function DateField({
   label,
   date,
+  notSetLabel,
   locale,
   onPress,
 }: {
   label: string;
-  date: CalendarDate;
+  date: CalendarDate | null;
+  notSetLabel?: string;
   locale: string;
   onPress: () => void;
 }) {
@@ -330,10 +328,13 @@ function DateField({
       <Text style={[styles.fieldLabel, { color: colors.mutedText }]}>{label}</Text>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={date === null ? notSetLabel : undefined}
         onPress={onPress}
         style={[styles.dateButton, { backgroundColor: colors.card, borderColor: colors.border }]}
       >
-        <Text style={[styles.dateText, { color: colors.text }]}>{formatDate(date, locale)}</Text>
+        <Text style={[styles.dateText, { color: colors.text }]}>
+          {date === null ? notSetLabel : formatDate(date, locale)}
+        </Text>
       </Pressable>
     </View>
   );
