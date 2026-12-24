@@ -289,4 +289,10 @@ export class JsonRepository {
     }
     this.newerDataFound = false;
   }
+
+  async deleteAllData(): Promise<void> {
+    await this.store.removeItem(BACKUP_KEY);
+    await this.store.removeItem(DATA_KEY);
+    this.newerDataFound = false;
+  }
 }

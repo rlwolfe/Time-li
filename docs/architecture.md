@@ -49,6 +49,7 @@ The data set is small (the 25 most recent periods and their day records, well un
 - `AppData` is one JSON document at schema version 2. It is loaded fully at startup into the store; settings include the Veset selection and custom minimum, and `pregnancies` stores `{ start: CalendarDate; end: CalendarDate | null }` records.
 - `JsonRepository` talks to a small `KeyValueStore` port for get, set, and remove operations. `MemoryKeyValueStore` is used in tests; no AsyncStorage adapter is part of schema v2.
 - Saves write the whole document in one call. A backup copy of the previous document is written first and used if the main copy cannot be parsed. If either stored value has a newer schema, saves are refused until `discardNewerData()` is explicitly called; refusal leaves both values unchanged.
+- [AGREED, 2026-12-24] Delete all data removes the backup key before the main key. On partial failure, retain in-memory data and allow retry; reset the Zustand store only after both removals succeed. The reset returns to first-run setup with System default language, and write actions stay blocked until setup completes.
 - Migrations are pure functions `vN -> vN+1`, applied in order on load. The v1-to-v2 migration adds Track all and an empty pregnancies list, and changes only a stored null tradition to Ashkenazi.
 - Load repairs invalid tradition and selection settings and invalid pregnancy entries, reports repaired fields/lists in `LoadResult.repairs`, and preserves every other tracking record.
 - The purge (spec 6) runs inside the "add entry" path only. It keeps the 25 most recent periods, notes and bleeding entries dated on or after the oldest kept period's start, and pregnancies unless an ended pregnancy is before that cutoff; ongoing pregnancies are retained. Nothing is deleted below 25 periods.
@@ -90,7 +91,6 @@ Android: development builds, then EAS Build (free tier) and a shared APK for tes
 
 ## Follow-ups
 
-- The real AsyncStorage adapter must implement `removeItem`.
 - The UI must show the repair notice before the first save after a load that reported repairs.
 - The pregnancy feature must keep the pregnancy rules (no overlaps, at most one ongoing), because the engine throws on invalid pregnancies.
 - Veset evaluation must not run while the birth-control Haflaga lock is on.

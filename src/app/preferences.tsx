@@ -40,6 +40,7 @@ export default function PreferencesScreen() {
   const status = useAppStore((state) => state.status);
   const data = useAppStore((state) => state.data);
   const lastError = useAppStore((state) => state.lastError);
+  const deleteAllError = useAppStore((state) => state.deleteAllError);
   const pendingSaveStatus = useAppStore((state) => state.pendingSaveStatus);
   const canShowPreferences =
     status === "ready" ||
@@ -91,6 +92,41 @@ export default function PreferencesScreen() {
         i18n.t("settings.languageRestartBody"),
       );
     }
+  };
+
+  const deleteAllData = async () => {
+    await appStore.getState().deleteAllData();
+  };
+
+  const confirmPermanentDeletion = () => {
+    Alert.alert(
+      t("settings.deleteAllSecondTitle"),
+      t("settings.deleteAllSecondBody"),
+      [
+        { text: t("actions.cancel"), style: "cancel" },
+        {
+          text: t("settings.deleteAllConfirm"),
+          style: "destructive",
+          onPress: () => void deleteAllData(),
+        },
+      ],
+      { cancelable: true },
+    );
+  };
+
+  const confirmDeleteAll = () => {
+    Alert.alert(
+      t("settings.deleteAllFirstTitle"),
+      t("settings.deleteAllFirstBody"),
+      [
+        { text: t("actions.cancel"), style: "cancel" },
+        {
+          text: t("settings.deleteAllContinue"),
+          onPress: confirmPermanentDeletion,
+        },
+      ],
+      { cancelable: true },
+    );
   };
 
   return (
@@ -189,23 +225,63 @@ export default function PreferencesScreen() {
           </View>
         </View>
 
-        {status === "error" && pendingSaveStatus === "ready" && (
-          <View style={[styles.errorCard, { backgroundColor: colors.card, borderColor: colors.danger }]}>
-            <Text style={[styles.errorTitle, { color: colors.danger }]}>
-              {t("settings.saveError")}
-            </Text>
-            <Text style={[styles.body, { color: colors.mutedText }]}>
-              {t("startup.error.body", { message: lastError ?? "" })}
-            </Text>
+        {status === "error" &&
+          pendingSaveStatus === "ready" &&
+          deleteAllError === null && (
+            <View style={[styles.errorCard, { backgroundColor: colors.card, borderColor: colors.danger }]}>
+              <Text style={[styles.errorTitle, { color: colors.danger }]}>
+                {t("settings.saveError")}
+              </Text>
+              <Text style={[styles.body, { color: colors.mutedText }]}>
+                {t("startup.error.body", { message: lastError ?? "" })}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void appStore.getState().retrySave()}
+                style={[styles.retryButton, { backgroundColor: colors.accent }]}
+              >
+                <Text style={styles.retryText}>{t("startup.error.retry")}</Text>
+              </Pressable>
+            </View>
+          )}
+
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.danger }]}>
+          <Text style={[styles.sectionTitle, { color: colors.danger }]}>
+            {t("settings.deleteAllSection")}
+          </Text>
+          {deleteAllError !== null ? (
+            <View style={styles.deleteError}>
+              <Text style={[styles.body, { color: colors.danger }]}>
+                {t("settings.deleteAllFailure")}
+              </Text>
+              <Text style={[styles.body, { color: colors.mutedText }]}>
+                {t("startup.error.body", { message: lastError ?? deleteAllError })}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                disabled={status === "saving"}
+                onPress={() => void deleteAllData()}
+                style={[styles.retryButton, { backgroundColor: colors.danger }]}
+              >
+                <Text style={styles.retryText}>{t("settings.deleteAllRetry")}</Text>
+              </Pressable>
+            </View>
+          ) : (
             <Pressable
               accessibilityRole="button"
-              onPress={() => void appStore.getState().retrySave()}
-              style={[styles.retryButton, { backgroundColor: colors.accent }]}
+              accessibilityState={{ disabled }}
+              disabled={disabled}
+              onPress={confirmDeleteAll}
+              style={[
+                styles.retryButton,
+                { backgroundColor: colors.danger },
+                disabled && styles.disabled,
+              ]}
             >
-              <Text style={styles.retryText}>{t("startup.error.retry")}</Text>
+              <Text style={styles.retryText}>{t("settings.deleteAllButton")}</Text>
             </Pressable>
-          </View>
-        )}
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -223,6 +299,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 14, fontWeight: "600", textAlign: "start" },
   feedbackContact: { gap: 4, marginTop: 4 },
   contactLabel: { fontSize: 14, textAlign: "start" },
+  deleteError: { gap: 10 },
   languageChoices: { gap: 8, marginTop: 10 },
   languageChoice: {
     alignItems: "center",
@@ -249,4 +326,5 @@ const styles = StyleSheet.create({
   errorTitle: { fontSize: 16, fontWeight: "600", textAlign: "start" },
   retryButton: { alignItems: "center", borderRadius: 10, justifyContent: "center", minHeight: 44 },
   retryText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  disabled: { opacity: 0.55 },
 });

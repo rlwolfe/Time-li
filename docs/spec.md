@@ -41,6 +41,7 @@ Follows the device light/dark setting; the user can choose light or dark. The ca
 - [AGREED] **The app never uses any information from the user without asking and telling her each time** (location in particular, see 20.2). The current app makes no network requests; network behavior described elsewhere is not part of the current implementation.
 - [AGREED, 2026-12-24] About and privacy states that there is no account, backend, or analytics, that calculations run on the device, and that the current version makes no network requests. It displays the `FEEDBACK_EMAIL` value from `src/config.ts`, including the existing placeholder. Replace that placeholder before release.
 - Keep this wording synchronized with network behavior; see the corresponding [architecture follow-up](./architecture.md#follow-ups).
+- [AGREED, 2026-12-24] Delete all data uses two confirmations and names all periods, notes, settings, this device, and that deletion cannot be undone. Remove the backup key before the main key. Retain the in-memory data and offer retry on partial failure; reset the store, return to first-run setup, and restore System default language only after both removals succeed. Block storage writes until setup completes.
 - [AGREED] Settings has a short, simple explanation of all data used or collected, and a disclaimer section (see 27).
 
 ## 6. Data retention [AGREED]

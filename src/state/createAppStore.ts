@@ -24,6 +24,7 @@ import {
   type LoadRepair,
   type LoadSource,
 } from "../storage/repository.ts";
+import { emptyAppData } from "../storage/defaults.ts";
 
 export type StartupStatus =
   | "idle"
@@ -49,7 +50,8 @@ export type StoreActionResult =
         | "validation"
         | "restart"
         | "periodNotFound"
-        | "saveFailed";
+        | "saveFailed"
+        | "deleteFailed";
       errors?: ValidationError[];
       restartError?: RestartError;
     };
@@ -62,12 +64,14 @@ export interface AppStoreState {
   repairs: LoadRepair[];
   notices: StartupNotice[];
   lastError: string | null;
+  deleteAllError: string | null;
   pendingSaveStatus: "setupRequired" | "ready" | null;
   load: () => Promise<void>;
   retry: () => Promise<void>;
   retrySave: () => Promise<StoreActionResult>;
   acknowledgeNotice: () => Promise<void>;
   discardNewerData: () => Promise<void>;
+  deleteAllData: () => Promise<StoreActionResult>;
   completeSetup: (
     mikvahMode: boolean,
     tradition: Tradition,
@@ -129,12 +133,14 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
       repairs: [],
       notices: [],
       lastError: null,
+      deleteAllError: null,
       pendingSaveStatus: null,
 
       load: async () => {
         set({
           status: "loading",
           lastError: null,
+          deleteAllError: null,
           notices: [],
           pendingSaveStatus: null,
         });
@@ -176,8 +182,13 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
       },
 
       retrySave: async () => {
-        const { data, pendingSaveStatus, status } = get();
-        if (status !== "error" || data === null || pendingSaveStatus === null) {
+        const { data, deleteAllError, pendingSaveStatus, status } = get();
+        if (
+          status !== "error" ||
+          data === null ||
+          pendingSaveStatus === null ||
+          deleteAllError !== null
+        ) {
           return { ok: false, reason: "notReady" };
         }
         return commit(data, pendingSaveStatus);
@@ -214,6 +225,50 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
           await get().load();
         } catch (error) {
           set({ status: "error", lastError: messageOf(error) });
+        }
+      },
+
+      deleteAllData: async () => {
+        const state = get();
+        const retryingDelete = state.deleteAllError !== null;
+        if (
+          state.data === null ||
+          (retryingDelete
+            ? state.status !== "error" || state.pendingSaveStatus !== "ready"
+            : state.status !== "ready")
+        ) {
+          return { ok: false, reason: "notReady" };
+        }
+
+        set({
+          status: "saving",
+          pendingSaveStatus: "ready",
+          lastError: null,
+          deleteAllError: null,
+        });
+        try {
+          await repository.deleteAllData();
+          set({
+            status: "setupRequired",
+            data: emptyAppData(),
+            source: "empty",
+            hadStoredData: false,
+            repairs: [],
+            notices: [],
+            lastError: null,
+            deleteAllError: null,
+            pendingSaveStatus: null,
+          });
+          return { ok: true };
+        } catch (error) {
+          const message = messageOf(error);
+          set({
+            status: "error",
+            lastError: message,
+            deleteAllError: message,
+            pendingSaveStatus: "ready",
+          });
+          return { ok: false, reason: "deleteFailed" };
         }
       },
 

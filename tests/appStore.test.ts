@@ -12,6 +12,52 @@ import {
   MemoryKeyValueStore,
 } from "../src/storage/repository.ts";
 
+class FailureInjectingKeyValueStore extends MemoryKeyValueStore {
+  failRemoveKey: string | null = null;
+  failSetKey: string | null = null;
+  readonly removeAttempts: string[] = [];
+  readonly setAttempts: string[] = [];
+
+  override async setItem(key: string, value: string): Promise<void> {
+    this.setAttempts.push(key);
+    if (key === this.failSetKey) throw new Error(`set failed: ${key}`);
+    await super.setItem(key, value);
+  }
+
+  override async removeItem(key: string): Promise<void> {
+    this.removeAttempts.push(key);
+    if (key === this.failRemoveKey) throw new Error(`remove failed: ${key}`);
+    await super.removeItem(key);
+  }
+}
+
+class PausedWriteKeyValueStore extends MemoryKeyValueStore {
+  readonly removeAttempts: string[] = [];
+  private notifyWriteStarted!: () => void;
+  private resumeWrites!: () => void;
+  readonly writeStarted = new Promise<void>((resolve) => {
+    this.notifyWriteStarted = resolve;
+  });
+  private readonly writesAllowed = new Promise<void>((resolve) => {
+    this.resumeWrites = resolve;
+  });
+
+  override async setItem(key: string, value: string): Promise<void> {
+    this.notifyWriteStarted();
+    await this.writesAllowed;
+    await super.setItem(key, value);
+  }
+
+  override async removeItem(key: string): Promise<void> {
+    this.removeAttempts.push(key);
+    await super.removeItem(key);
+  }
+
+  releaseWrites(): void {
+    this.resumeWrites();
+  }
+}
+
 test("a pristine install reaches setup without a failed-read notice", async () => {
   const store = createAppStore(new JsonRepository(new MemoryKeyValueStore()));
 
@@ -196,6 +242,127 @@ test("language preference changes persist immediately and preserve other data", 
   const saved = JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null");
   assert.equal(saved.settings.language, "fr");
   assert.deepEqual(saved.periods, data.periods);
+});
+
+test("delete all data removes backup first, retries partial failures, and gates writes until setup", async () => {
+  for (const failedKey of [BACKUP_KEY, DATA_KEY]) {
+    const keyValueStore = new FailureInjectingKeyValueStore();
+    const data = emptyAppData();
+    data.settings.language = "he";
+    data.periods.push({
+      id: "p1",
+      start: d("2026-11-07"),
+      end: d("2026-11-11"),
+      endConfirmed: true,
+      startedAtNight: false,
+      timezoneId: "UTC",
+      flow: [],
+    });
+    data.notes.push({ date: d("2026-11-12"), text: "private note" });
+    const raw = JSON.stringify(data);
+    keyValueStore.items.set(DATA_KEY, raw);
+    keyValueStore.items.set(BACKUP_KEY, raw);
+    const store = createAppStore(new JsonRepository(keyValueStore));
+    await store.getState().load();
+    const originalData = store.getState().data;
+    keyValueStore.failRemoveKey = failedKey;
+
+    const failed = await store.getState().deleteAllData();
+
+    assert.deepEqual(failed, { ok: false, reason: "deleteFailed" });
+    assert.equal(store.getState().status, "error");
+    assert.equal(store.getState().deleteAllError, `remove failed: ${failedKey}`);
+    assert.deepEqual(store.getState().data, originalData);
+    assert.deepEqual(
+      keyValueStore.removeAttempts,
+      failedKey === BACKUP_KEY ? [BACKUP_KEY] : [BACKUP_KEY, DATA_KEY],
+    );
+    assert.equal(keyValueStore.items.has(DATA_KEY), true);
+    assert.equal(keyValueStore.items.has(BACKUP_KEY), failedKey === BACKUP_KEY);
+    assert.deepEqual(await store.getState().retrySave(), {
+      ok: false,
+      reason: "notReady",
+    });
+    assert.deepEqual(keyValueStore.setAttempts, []);
+
+    keyValueStore.failRemoveKey = null;
+    const retried = await store.getState().deleteAllData();
+
+    assert.deepEqual(retried, { ok: true });
+    assert.deepEqual(keyValueStore.removeAttempts.slice(-2), [BACKUP_KEY, DATA_KEY]);
+    assert.equal(keyValueStore.items.has(DATA_KEY), false);
+    assert.equal(keyValueStore.items.has(BACKUP_KEY), false);
+    assert.equal(store.getState().status, "setupRequired");
+    assert.deepEqual(store.getState().data, emptyAppData());
+    assert.equal(store.getState().data?.settings.language, "system");
+
+    const period: PeriodRecord = {
+      id: "p2",
+      start: d("2026-12-01"),
+      end: d("2026-12-05"),
+      endConfirmed: true,
+      startedAtNight: false,
+      timezoneId: "UTC",
+      flow: [],
+    };
+    assert.deepEqual(await store.getState().updateLanguagePreference("he"), {
+      ok: false,
+      reason: "notReady",
+    });
+    assert.deepEqual(await store.getState().updateMikvaSettings(false, "ashkenazi", 1), {
+      ok: false,
+      reason: "notReady",
+    });
+    assert.deepEqual(await store.getState().savePeriod(period, d("2026-12-24")), {
+      ok: false,
+      reason: "notReady",
+    });
+    assert.deepEqual(keyValueStore.setAttempts, []);
+
+    const setup = await store.getState().completeSetup(false, "ashkenazi");
+    assert.deepEqual(setup, { ok: true });
+    assert.equal(store.getState().status, "ready");
+    assert.equal(store.getState().data?.settings.language, "system");
+    assert.equal(keyValueStore.items.has(DATA_KEY), true);
+  }
+});
+
+test("delete all data is blocked during a save and after an unresolved save error", async () => {
+  const keyValueStore = new FailureInjectingKeyValueStore();
+  const data = emptyAppData();
+  const raw = JSON.stringify(data);
+  keyValueStore.items.set(DATA_KEY, raw);
+  keyValueStore.items.set(BACKUP_KEY, raw);
+  const store = createAppStore(new JsonRepository(keyValueStore));
+  await store.getState().load();
+
+  keyValueStore.failSetKey = BACKUP_KEY;
+  assert.deepEqual(await store.getState().updateLanguagePreference("fr"), {
+    ok: false,
+    reason: "saveFailed",
+  });
+  assert.equal(store.getState().status, "error");
+  assert.deepEqual(await store.getState().deleteAllData(), {
+    ok: false,
+    reason: "notReady",
+  });
+  assert.deepEqual(keyValueStore.removeAttempts, []);
+
+  const pausedStore = new PausedWriteKeyValueStore();
+  pausedStore.items.set(DATA_KEY, raw);
+  pausedStore.items.set(BACKUP_KEY, raw);
+  const savingStore = createAppStore(new JsonRepository(pausedStore));
+  await savingStore.getState().load();
+  const pendingSave = savingStore.getState().updateLanguagePreference("fr");
+  await pausedStore.writeStarted;
+  assert.equal(savingStore.getState().status, "saving");
+  assert.deepEqual(await savingStore.getState().deleteAllData(), {
+    ok: false,
+    reason: "notReady",
+  });
+  assert.deepEqual(pausedStore.removeAttempts, []);
+  pausedStore.releaseWrites();
+  assert.deepEqual(await pendingSave, { ok: true });
 });
 
 test("restarting clean days validates through the engine and persists the new Hefsek", async () => {

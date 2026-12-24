@@ -12,6 +12,15 @@ import {
   NewerSchemaDataError,
 } from "../src/storage/repository.ts";
 
+class RemovalTrackingKeyValueStore extends MemoryKeyValueStore {
+  readonly removalOrder: string[] = [];
+
+  override async removeItem(key: string): Promise<void> {
+    this.removalOrder.push(key);
+    await super.removeItem(key);
+  }
+}
+
 test("first launch loads empty default data", async () => {
   const repo = new JsonRepository(new MemoryKeyValueStore());
   const loaded = await repo.load();
@@ -28,6 +37,19 @@ test("first launch loads empty default data", async () => {
   assert.deepEqual(data.pregnancies, []);
   assert.deepEqual(loaded.repairs, []);
   assert.equal(loaded.newerDataFound, false);
+});
+
+test("delete all data removes the backup before the main key", async () => {
+  const store = new RemovalTrackingKeyValueStore();
+  store.items.set(DATA_KEY, "main");
+  store.items.set(BACKUP_KEY, "backup");
+  const repository = new JsonRepository(store);
+
+  await repository.deleteAllData();
+
+  assert.deepEqual(store.removalOrder, [BACKUP_KEY, DATA_KEY]);
+  assert.equal(store.items.has(BACKUP_KEY), false);
+  assert.equal(store.items.has(DATA_KEY), false);
 });
 
 test("invalid saved language falls back to system without a repair notice", async () => {
