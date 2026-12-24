@@ -13,6 +13,7 @@ import {
 import type {
   AppData,
   PeriodRecord,
+  LanguagePreference,
   Settings,
   Tradition,
 } from "../engine/types.ts";
@@ -76,6 +77,9 @@ export interface AppStoreState {
     mikvahMode: boolean,
     tradition: Tradition,
     customMinimumDays: number,
+  ) => Promise<StoreActionResult>;
+  updateLanguagePreference: (
+    language: LanguagePreference,
   ) => Promise<StoreActionResult>;
   savePeriod: (
     period: PeriodRecord,
@@ -265,6 +269,17 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
           settings = { ...commonSettings, tradition };
         }
         return commit({ ...data, settings });
+      },
+
+      updateLanguagePreference: async (language) => {
+        const { data, status } = get();
+        if (status !== "ready" || data === null) {
+          return { ok: false, reason: "notReady" };
+        }
+        return commit({
+          ...data,
+          settings: { ...data.settings, language },
+        });
       },
 
       savePeriod: async (period, today) => {

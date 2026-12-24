@@ -1,5 +1,12 @@
-import { useEffect } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  I18nManager,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -8,20 +15,36 @@ import { appStore, useAppStore } from "../state/appStore.ts";
 import { useAppColors } from "../ui/theme.ts";
 import { NewerDataScreen } from "../ui/components/NewerDataScreen.tsx";
 import { StartupNotice } from "../ui/components/StartupNotice.tsx";
+import i18n, { getSystemLanguage } from "../i18n/index.ts";
+import { isRtl } from "../i18n/direction.ts";
+import { resolveLanguagePreference } from "../i18n/locale.ts";
 
 export default function StartupScreen() {
+  const [languageApplied, setLanguageApplied] = useState(false);
   const { t } = useTranslation();
   const router = useRouter();
   const colors = useAppColors();
   const status = useAppStore((state) => state.status);
+  const data = useAppStore((state) => state.data);
   const notice = useAppStore((state) => state.notices[0] ?? null);
   const lastError = useAppStore((state) => state.lastError);
 
   useEffect(() => {
+    if (data === null) return;
+    const language = resolveLanguagePreference(
+      data.settings.language,
+      getSystemLanguage(),
+    );
+    I18nManager.allowRTL(true);
+    I18nManager.forceRTL(isRtl(language));
+    void i18n.changeLanguage(language).then(() => setLanguageApplied(true));
+  }, [data]);
+
+  useEffect(() => {
     if (status === "idle") void appStore.getState().load();
-    else if (status === "setupRequired") router.replace("./setup");
-    else if (status === "ready") router.replace("./calendar");
-  }, [router, status]);
+    else if (languageApplied && status === "setupRequired") router.replace("./setup");
+    else if (languageApplied && status === "ready") router.replace("./calendar");
+  }, [languageApplied, router, status]);
 
   let content;
   if (status === "idle" || status === "loading" || status === "saving") {

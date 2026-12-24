@@ -28,6 +28,8 @@ All calculations and personal tracking data are handled locally on the device. N
 
 English, French, Russian, Hebrew. Gregorian is the default in every language; users can turn on "Enable Hebrew Dates" to show the Hebrew date under each Gregorian date. **There is no fully Hebrew calendar view** in the first release (too complex for the initial stages). Week starts on Sunday. Hebrew is fully right-to-left, including navigation, calendars, dialogs and relevant icons.
 
+- [AGREED, 2026-12-24] Language preference is stored in the existing `Settings.language` field as `system`, `en`, `fr`, `ru`, or `he`. `system` follows the device locale, with unsupported locales falling back to English. Invalid stored values resolve to `system` without a repair notice. Hebrew uses `I18nManager`; a direction change prompts the user to close and reopen the app. Existing stored `en` values remain explicit and display English once saved preferences are applied, even when the device uses another language.
+
 ## 4. Appearance [AGREED]
 
 Follows the device light/dark setting; the user can choose light or dark. The calendar is the primary screen.
@@ -290,7 +292,7 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 **First-run setup comes first, then the tutorial**, so the tutorial can appear in the user's language and reflect whether Mikvah mode is on. The tutorial is skippable and can be reopened from Settings. Setup covers language, Mikvah mode and tradition, birth control, location (optional) and previous periods (optional).
 
 First-run Mikva controls use the same shared toggle and Tradition controls as Preferences: the Tradition row appears immediately below the toggle only when Mikva mode is on. [AGREED, 2026-12-23]
-[AGREED, 2026-12-24] Preferences implementation is staged: the first step adds the calendar entry and shared Mikva controls; language, About/privacy, and Delete all data follow as separately verified steps.
+[AGREED, 2026-12-24] Preferences implementation is staged: Step 1 adds the calendar entry and shared Mikva controls; Step 2 adds saved language selection and RTL handling. About/privacy and Delete all data remain separate steps.
 
 ## 24. Date and keyboard behavior [AGREED, 2026-12-23]
 

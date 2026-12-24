@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import {
+  Alert,
   ActivityIndicator,
+  I18nManager,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,9 +13,24 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
+import type { LanguagePreference } from "../engine/types.ts";
+import { getSystemLanguage } from "../i18n/index.ts";
+import { isRtl } from "../i18n/direction.ts";
+import { resolveLanguagePreference } from "../i18n/locale.ts";
 import { appStore, useAppStore } from "../state/appStore.ts";
 import { MikvaSettingsControls } from "../ui/components/MikvaSettingsControls.tsx";
 import { useAppColors } from "../ui/theme.ts";
+
+const languageOptions: ReadonlyArray<{
+  value: LanguagePreference;
+  label: string;
+}> = [
+  { value: "system", label: "settings.languageOptions.system" },
+  { value: "en", label: "settings.languageOptions.en" },
+  { value: "fr", label: "settings.languageOptions.fr" },
+  { value: "ru", label: "settings.languageOptions.ru" },
+  { value: "he", label: "settings.languageOptions.he" },
+];
 
 export default function PreferencesScreen() {
   const { t, i18n } = useTranslation();
@@ -57,6 +74,24 @@ export default function PreferencesScreen() {
       .updateMikvaSettings(mikvahMode, nextTradition, nextCustomMinimumDays);
   };
 
+  const updateLanguage = async (preference: LanguagePreference) => {
+    if (preference === data.settings.language) return;
+    const nextLanguage = resolveLanguagePreference(preference, getSystemLanguage());
+    const directionChanged = (i18n.dir() === "rtl") !== isRtl(nextLanguage);
+    const result = await appStore.getState().updateLanguagePreference(preference);
+    if (!result.ok) return;
+
+    I18nManager.allowRTL(true);
+    I18nManager.forceRTL(isRtl(nextLanguage));
+    await i18n.changeLanguage(nextLanguage);
+    if (directionChanged) {
+      Alert.alert(
+        i18n.t("settings.languageRestartTitle"),
+        i18n.t("settings.languageRestartBody"),
+      );
+    }
+  };
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -94,6 +129,45 @@ export default function PreferencesScreen() {
           />
         </View>
 
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.sectionTitle, { color: colors.accent }]}>
+            {t("settings.language")}
+          </Text>
+          <View style={styles.languageChoices}>
+            {languageOptions.map((option) => (
+              <Pressable
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityState={{
+                  selected: data.settings.language === option.value,
+                  disabled,
+                }}
+                disabled={disabled}
+                onPress={() => void updateLanguage(option.value)}
+                style={[
+                  styles.languageChoice,
+                  { borderColor: data.settings.language === option.value ? colors.accent : colors.border },
+                  data.settings.language === option.value && { backgroundColor: colors.surface },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.radio,
+                    { borderColor: data.settings.language === option.value ? colors.accent : colors.mutedText },
+                  ]}
+                >
+                  {data.settings.language === option.value && (
+                    <View style={[styles.radioSelected, { backgroundColor: colors.accent }]} />
+                  )}
+                </View>
+                <Text style={[styles.languageLabel, { color: colors.text }]}>
+                  {t(option.label)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
         {status === "error" && pendingSaveStatus === "ready" && (
           <View style={[styles.errorCard, { backgroundColor: colors.card, borderColor: colors.danger }]}>
             <Text style={[styles.errorTitle, { color: colors.danger }]}>
@@ -125,6 +199,28 @@ const styles = StyleSheet.create({
   backText: { fontSize: 28, lineHeight: 32 },
   title: { flex: 1, fontSize: 22, fontWeight: "600", textAlign: "center" },
   section: { borderRadius: 16, borderWidth: 1, padding: 16 },
+  sectionTitle: { fontSize: 14, fontWeight: "600", textAlign: "start" },
+  languageChoices: { gap: 8, marginTop: 10 },
+  languageChoice: {
+    alignItems: "center",
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 12,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  radio: {
+    alignItems: "center",
+    borderRadius: 10,
+    borderWidth: 2,
+    height: 20,
+    justifyContent: "center",
+    width: 20,
+  },
+  radioSelected: { borderRadius: 5, height: 10, width: 10 },
+  languageLabel: { flex: 1, fontSize: 16, textAlign: "start" },
   body: { fontSize: 15, lineHeight: 22, textAlign: "start" },
   errorCard: { borderRadius: 16, borderWidth: 1, gap: 10, padding: 14 },
   errorTitle: { fontSize: 16, fontWeight: "600", textAlign: "start" },

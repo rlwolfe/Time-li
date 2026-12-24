@@ -8,6 +8,7 @@ import type { VesetSelection } from "./veset.ts";
 
 export const SUPPORTED_LANGUAGES = ["en", "fr", "ru", "he"] as const;
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number];
+export type LanguagePreference = LanguageCode | "system";
 
 /** One day of flow data (spec 16). Each value is optional because tracking is optional. */
 export interface DayFlow {
@@ -60,7 +61,7 @@ export type Tradition = MinimumDaysSetting["tradition"];
 
 /** Settings are not tracking records and are never purged (spec 6). */
 interface SettingsFields {
-  language: LanguageCode;
+  language: LanguagePreference;
   themeMode: ThemeMode;
   /** Show the Hebrew date under each Gregorian date. There is no fully Hebrew view (spec 3). */
   showHebrewDates: boolean;

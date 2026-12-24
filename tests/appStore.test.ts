@@ -88,6 +88,11 @@ test("setup saves settings and period actions use the engine validator", async (
   assert.deepEqual(setup, { ok: true });
   assert.equal(store.getState().data?.settings.mikvahMode, true);
   assert.equal(store.getState().data?.settings.tradition, "custom");
+  assert.equal(store.getState().data?.settings.language, "system");
+  assert.equal(
+    JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null").settings.language,
+    "system",
+  );
 
   const period: PeriodRecord = {
     id: "p1",
@@ -160,6 +165,37 @@ test("Mikva preference changes persist without changing periods or Veset selecti
   assert.equal(store.getState().data?.settings.mikvahMode, false);
   assert.equal(store.getState().data?.settings.vesetSelection, "haflaga");
   assert.deepEqual(store.getState().data?.periods, originalPeriods);
+});
+
+test("language preference changes persist immediately and preserve other data", async () => {
+  const keyValueStore = new MemoryKeyValueStore();
+  const data = emptyAppData();
+  data.settings.language = "en";
+  data.settings.themeMode = "dark";
+  data.settings.vesetSelection = "haflaga";
+  data.periods.push({
+    id: "p1",
+    start: d("2026-11-07"),
+    end: d("2026-11-11"),
+    endConfirmed: true,
+    startedAtNight: false,
+    timezoneId: "UTC",
+    flow: [],
+  });
+  keyValueStore.items.set(DATA_KEY, JSON.stringify(data));
+  const store = createAppStore(new JsonRepository(keyValueStore));
+  await store.getState().load();
+
+  const result = await store.getState().updateLanguagePreference("fr");
+
+  assert.deepEqual(result, { ok: true });
+  assert.equal(store.getState().data?.settings.language, "fr");
+  assert.equal(store.getState().data?.settings.themeMode, "dark");
+  assert.equal(store.getState().data?.settings.vesetSelection, "haflaga");
+  assert.deepEqual(store.getState().data?.periods, data.periods);
+  const saved = JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null");
+  assert.equal(saved.settings.language, "fr");
+  assert.deepEqual(saved.periods, data.periods);
 });
 
 test("restarting clean days validates through the engine and persists the new Hefsek", async () => {

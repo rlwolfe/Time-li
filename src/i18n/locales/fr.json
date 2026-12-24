@@ -130,6 +130,15 @@
     "title": "Préférences",
     "saveError": "Impossible d’enregistrer vos préférences.",
     "language": "Langue",
+    "languageOptions": {
+      "system": "Par défaut du système",
+      "en": "English",
+      "fr": "Français",
+      "ru": "Русский",
+      "he": "עברית"
+    },
+    "languageRestartTitle": "Redémarrer pour appliquer le sens de lecture ?",
+    "languageRestartBody": "Fermez puis rouvrez Time-li pour appliquer le sens de lecture de cette langue.",
     "theme": {
       "system": "Système",
       "light": "Clair",

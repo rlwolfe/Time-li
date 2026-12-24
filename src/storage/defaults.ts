@@ -4,7 +4,7 @@ export const CURRENT_SCHEMA_VERSION = 2;
 
 export function defaultSettings(): Settings {
   return {
-    language: "en",
+    language: "system",
     themeMode: "system", // follow the device by default (spec 4)
     showHebrewDates: false, // Gregorian is the default in every language (spec 3)
     predictionsShown: 1,

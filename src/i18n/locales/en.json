@@ -130,6 +130,15 @@
     "title": "Preferences",
     "saveError": "Your preferences could not be saved.",
     "language": "Language",
+    "languageOptions": {
+      "system": "System default",
+      "en": "English",
+      "fr": "Français",
+      "ru": "Русский",
+      "he": "עברית"
+    },
+    "languageRestartTitle": "Restart to apply layout direction?",
+    "languageRestartBody": "Close and reopen Time-li to apply this language's layout direction.",
     "theme": {
       "system": "System",
       "light": "Light",

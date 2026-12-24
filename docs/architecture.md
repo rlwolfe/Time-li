@@ -68,6 +68,7 @@ The data set is small (the 25 most recent periods and their day records, well un
 
 - All user-facing text goes through `i18next` keys; no literal strings in components.
 - Hebrew forces right-to-left layout through `I18nManager`, which needs an app reload after a language switch. Use logical style props (`start`/`end`, `marginStart`) everywhere, and mirror directional icons.
+- [AGREED, 2026-12-24] `Settings.language` stores `LanguagePreference` (`system` or one of the four `LanguageCode` values); invalid stored values resolve to `system` without a repair notice. Apply the saved choice before startup navigation, and prompt for a normal app restart when the selected language changes layout direction. `expo-localization` explicitly enables `supportsRTL`.
 - Plural rules differ (Russian has several forms); use i18next plurals.
 - Gregorian calendar and a Sunday week start in every language.
 
@@ -93,4 +94,5 @@ Android: development builds, then EAS Build (free tier) and a shared APK for tes
 - The UI must show the repair notice before the first save after a load that reported repairs.
 - The pregnancy feature must keep the pregnancy rules (no overlaps, at most one ongoing), because the engine throws on invalid pregnancies.
 - Veset evaluation must not run while the birth-control Haflaga lock is on.
+- Notifications must use the same period-end helper as the calendar and Mikva card (`src/ui-logic/periodDisplay.ts`) so reminders cannot fire on a different date from the one displayed.
 - The notice after editing or purging history is still [OPEN] (spec 11).

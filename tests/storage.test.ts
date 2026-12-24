@@ -19,6 +19,7 @@ test("first launch loads empty default data", async () => {
   assert.equal(source, "empty");
   assert.equal(loaded.hadStoredData, false);
   assert.equal(data.schemaVersion, CURRENT_SCHEMA_VERSION);
+  assert.equal(data.settings.language, "system");
   assert.equal(data.settings.themeMode, "system");
   assert.equal(data.settings.showHebrewDates, false);
   assert.equal(data.settings.mikvahMode, false);
@@ -27,6 +28,28 @@ test("first launch loads empty default data", async () => {
   assert.deepEqual(data.pregnancies, []);
   assert.deepEqual(loaded.repairs, []);
   assert.equal(loaded.newerDataFound, false);
+});
+
+test("invalid saved language falls back to system without a repair notice", async () => {
+  for (const [savedLanguage, expectedLanguage] of [
+    ["system", "system"],
+    ["en", "en"],
+    ["fr", "fr"],
+    ["ru", "ru"],
+    ["he", "he"],
+    ["invalid", "system"],
+  ] as const) {
+    const stored = JSON.parse(JSON.stringify(emptyAppData())) as {
+      settings: Record<string, unknown>;
+    };
+    stored.settings.language = savedLanguage;
+    const store = new MemoryKeyValueStore();
+    store.items.set(DATA_KEY, JSON.stringify(stored));
+
+    const loaded = await new JsonRepository(store).load();
+    assert.equal(loaded.data.settings.language, expectedLanguage, savedLanguage);
+    assert.deepEqual(loaded.repairs, [], savedLanguage);
+  }
 });
 
 test("save then load round-trips the document", async () => {

@@ -130,6 +130,15 @@
     "title": "העדפות",
     "saveError": "לא ניתן לשמור את ההעדפות.",
     "language": "שפה",
+    "languageOptions": {
+      "system": "שפת המכשיר",
+      "en": "English",
+      "fr": "Français",
+      "ru": "Русский",
+      "he": "עברית"
+    },
+    "languageRestartTitle": "להפעיל מחדש כדי להחיל את כיוון הממשק?",
+    "languageRestartBody": "סגרו ופתחו מחדש את Time-li כדי להחיל את כיוון הממשק של שפה זו.",
     "theme": {
       "system": "לפי המערכת",
       "light": "בהיר",

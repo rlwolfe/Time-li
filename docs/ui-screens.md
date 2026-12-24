@@ -55,7 +55,7 @@ There is **no "today's status" card.**
 
 **Standing rule [AGREED, 2026-12-23]:** First-run setup and Preferences use the same shared Mikva toggle and Tradition controls, so their appearance and behavior cannot drift. The Tradition row appears immediately below the toggle only when Mikva mode is on.
 
-**Preferences implementation status [AGREED, 2026-12-24]:** Preferences is opened from the calendar header. Step 1 implements the screen shell and the shared Mikva controls; Language, About and privacy, and Delete all data are subsequent approved steps. Hebrew uses logical start/end layout and mirrored directional controls.
+**Preferences implementation status [AGREED, 2026-12-24]:** Preferences is opened from the calendar header. Steps 1 and 2 implement the screen shell, shared Mikva controls, and saved language selection (System default, English, Français, Русский, עברית). Language applies before startup navigation; a Hebrew/non-Hebrew direction change prompts for a normal app restart. About and privacy, and Delete all data remain subsequent approved steps. Hebrew uses logical start/end layout and mirrored directional controls.
 
 **General**
 - Pregnancy Mode (toggle; pauses predictions and all reminders, spec 18)

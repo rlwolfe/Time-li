@@ -3,7 +3,14 @@
 
 import { isValidMinimumDays } from "../engine/mikvah.ts";
 import { tryParseCalendarDate } from "../engine/calendarDate.ts";
-import type { AppData, Settings, Tradition } from "../engine/types.ts";
+import {
+  SUPPORTED_LANGUAGES,
+  type AppData,
+  type LanguageCode,
+  type LanguagePreference,
+  type Settings,
+  type Tradition,
+} from "../engine/types.ts";
 import { normalizePregnancies, type VesetSelection } from "../engine/veset.ts";
 import { CURRENT_SCHEMA_VERSION, defaultSettings, emptyAppData } from "./defaults.ts";
 import { migrate } from "./migrations.ts";
@@ -135,9 +142,18 @@ function isVesetSelection(value: unknown): value is VesetSelection {
   );
 }
 
+function isLanguageCode(value: unknown): value is LanguageCode {
+  return SUPPORTED_LANGUAGES.some((language) => language === value);
+}
+
+function isLanguagePreference(value: unknown): value is LanguagePreference {
+  return value === "system" || isLanguageCode(value);
+}
+
 function normalizeSettings(value: unknown): { settings: Settings; repairs: LoadRepair[] } {
   const stored = isRecord(value) ? value : {};
   const repairs = new Set<LoadRepair>();
+  const language = isLanguagePreference(stored.language) ? stored.language : "system";
   const storedTradition = stored.tradition;
   const storedCustomDays = stored.customMinimumDays;
   let tradition: Tradition;
@@ -166,6 +182,7 @@ function normalizeSettings(value: unknown): { settings: Settings; repairs: LoadR
   const normalized: Record<string, unknown> = {
     ...defaultSettings(),
     ...stored,
+    language,
     tradition,
     vesetSelection,
   };
