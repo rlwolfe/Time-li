@@ -109,6 +109,7 @@ export function MonthCalendar({
                 predictedPeriod={marks.get(cell.date)?.predictedPeriod ?? false}
                 cleanDayNumber={marks.get(cell.date)?.cleanDayNumber ?? null}
                 mikvaMark={marks.get(cell.date)?.mikva ?? null}
+                vesetOnah={marks.get(cell.date)?.vesetOnah ?? null}
                 onPress={() => onSelectDate(cell.date)}
               />
             ))}

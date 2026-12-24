@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import type { CalendarDate } from "../../engine/calendarDate.ts";
 import type { MikvaDayMark, PeriodDayMark } from "../../ui-logic/dayMarks.ts";
+import type { Onah } from "../../engine/veset.ts";
+import { shouldDrawPredictedPeriodCircle } from "../../ui-logic/vesetMarkers.ts";
 import { useAppColors } from "../theme.ts";
 
 export function CalendarDay({
@@ -13,6 +15,7 @@ export function CalendarDay({
   predictedPeriod,
   cleanDayNumber,
   mikvaMark,
+  vesetOnah,
   onPress,
 }: {
   date: CalendarDate;
@@ -22,6 +25,7 @@ export function CalendarDay({
   predictedPeriod: boolean;
   cleanDayNumber: number | null;
   mikvaMark: MikvaDayMark | null;
+  vesetOnah: Onah | null;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
@@ -45,13 +49,24 @@ export function CalendarDay({
           : cleanDayNumber !== null
             ? t("calendar.cleanDayAccessibility", { count: cleanDayNumber })
             : "";
+  const accessibilityLabel = vesetOnah === null
+    ? markLabel
+    : `${markLabel}${markLabel.length > 0 ? ". " : ""}${t(
+        vesetOnah === "day"
+          ? "calendar.vesetDayOnah"
+          : "calendar.vesetNightOnah",
+      )}`;
   const hasFilledMark =
     periodMark?.state === "recorded" || mikvaMark?.state === "recorded";
+  const showPredictedPeriodCircle = shouldDrawPredictedPeriodCircle(
+    predictedPeriod,
+    vesetOnah,
+  );
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t("calendar.dayAccessibility", { day, mark: markLabel })}
+      accessibilityLabel={t("calendar.dayAccessibility", { day, mark: accessibilityLabel })}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[
@@ -76,7 +91,7 @@ export function CalendarDay({
             borderColor: colors.mikvah,
             borderWidth: 2,
           },
-          predictedPeriod && {
+          showPredictedPeriodCircle && {
             borderColor: colors.period,
             borderWidth: 2,
           },
@@ -91,6 +106,25 @@ export function CalendarDay({
         >
           {day}
         </Text>
+        {vesetOnah !== null && (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.vesetClip,
+              vesetOnah === "day" ? styles.vesetTop : styles.vesetBottom,
+            ]}
+          >
+            <View
+              style={[
+                styles.vesetOutline,
+                vesetOnah === "day"
+                  ? styles.vesetOutlineTop
+                  : styles.vesetOutlineBottom,
+                { borderColor: colors.period },
+              ]}
+            />
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -113,7 +147,25 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     height: 35,
     justifyContent: "center",
+    position: "relative",
     width: 35,
   },
+  vesetClip: {
+    height: 17.5,
+    overflow: "hidden",
+    position: "absolute",
+    width: 35,
+  },
+  vesetTop: { left: 0, top: 0 },
+  vesetBottom: { bottom: 0, left: 0 },
+  vesetOutline: {
+    borderRadius: 20,
+    borderWidth: 2,
+    height: 35,
+    position: "absolute",
+    width: 35,
+  },
+  vesetOutlineTop: { left: 0, top: 0 },
+  vesetOutlineBottom: { left: 0, top: -17.5 },
   dayText: { fontSize: 15, fontWeight: "500", textAlign: "center" },
 });

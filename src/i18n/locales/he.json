@@ -31,6 +31,8 @@
     "cleanDayAccessibility": "יום נקי {{count}} מתוך 7",
     "mikvaDay": "יום המקווה",
     "predictedMikvaDay": "יום המקווה המשוער",
+    "vesetDayOnah": "עונת יום של וסת",
+    "vesetNightOnah": "עונת לילה של וסת",
     "dayAccessibility": "יום {{day}}. {{mark}}",
     "editPeriodAccessibility": "עריכת מחזור שהתחיל בתאריך {{date}}"
   },
@@ -171,6 +173,14 @@
     "privacyAndDisclaimer": "פרטיות והבהרה",
     "showHebrewDates": "הפעלת תאריכים עבריים",
     "enableMikvaUse": "הפעלת שימוש במקווה",
+    "vesetSelection": "בחירת וסת",
+    "vesetOptions": {
+      "trackAll": "מעקב אחר כל הווסתות",
+      "beinonit": "בינונית",
+      "chodesh": "חודש",
+      "haflaga": "הפלגה"
+    },
+    "vesetHelper": "בבחירה במעקב אחר כל הווסתות, האפליקציה קובעת את הסוג באופן אוטומטי עם הוספת מחזורים. סוג שנבחר יישאר עד לשינוי הבחירה.",
     "tradition": {
       "label": "מנהג",
       "ashkenazi": "אשכנזי (5 ימים)",

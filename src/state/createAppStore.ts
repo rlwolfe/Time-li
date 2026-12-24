@@ -18,6 +18,7 @@ import type {
   Settings,
   Tradition,
 } from "../engine/types.ts";
+import type { VesetSelection } from "../engine/veset.ts";
 import {
   applyEstablishedVesetDecision,
   evaluateAppVeset,
@@ -86,6 +87,9 @@ export interface AppStoreState {
     mikvahMode: boolean,
     tradition: Tradition,
     customMinimumDays: number,
+  ) => Promise<StoreActionResult>;
+  updateVesetSelection: (
+    selection: VesetSelection,
   ) => Promise<StoreActionResult>;
   updateLanguagePreference: (
     language: LanguagePreference,
@@ -331,6 +335,24 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
         return commit({ ...data, settings });
       },
 
+      updateVesetSelection: async (selection) => {
+        const { data, status } = get();
+        if (status !== "ready" || data === null || !data.settings.mikvahMode) {
+          return { ok: false, reason: "notReady" };
+        }
+
+        const selectedData: AppData = {
+          ...data,
+          settings: { ...data.settings, vesetSelection: selection },
+        };
+        const decision =
+          selection === "trackAll"
+            ? evaluateAppVeset(selectedData, createHebrewCalendar())
+            : null;
+        const nextData = applyEstablishedVesetDecision(selectedData, decision);
+        return commit(nextData);
+      },
+
       updateLanguagePreference: async (language) => {
         const { data, status } = get();
         if (status !== "ready" || data === null) {
@@ -352,15 +374,16 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
         if (!result.ok) {
           return { ok: false, reason: "validation", errors: result.errors };
         }
-        const nextData =
+        const shouldEvaluate =
           isNewPeriod &&
           result.data.settings.mikvahMode &&
-          result.data.settings.vesetSelection === "trackAll"
-            ? applyEstablishedVesetDecision(
-                result.data,
-                evaluateAppVeset(result.data, createHebrewCalendar()),
-              )
-            : result.data;
+          result.data.settings.vesetSelection === "trackAll";
+        const decision = shouldEvaluate
+          ? evaluateAppVeset(result.data, createHebrewCalendar())
+          : null;
+        const nextData = shouldEvaluate
+          ? applyEstablishedVesetDecision(result.data, decision)
+          : result.data;
         return commit(nextData);
       },
 

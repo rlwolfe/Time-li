@@ -31,6 +31,8 @@
     "cleanDayAccessibility": "Jour propre {{count}} sur 7",
     "mikvaDay": "Jour du Mikva",
     "predictedMikvaDay": "Jour prévu du Mikva",
+    "vesetDayOnah": "Véset de jour",
+    "vesetNightOnah": "Véset de nuit",
     "dayAccessibility": "Jour {{day}}. {{mark}}",
     "editPeriodAccessibility": "Modifier les règles ayant commencé le {{date}}"
   },
@@ -171,6 +173,14 @@
     "privacyAndDisclaimer": "Confidentialité et avertissement",
     "showHebrewDates": "Activer les dates hébraïques",
     "enableMikvaUse": "Activer l’utilisation du Mikva",
+    "vesetSelection": "Choix du véset",
+    "vesetOptions": {
+      "trackAll": "Suivre tous les vésetot",
+      "beinonit": "Beinonit",
+      "chodesh": "Chodesh",
+      "haflaga": "Haflaga"
+    },
+    "vesetHelper": "Avec « Suivre tous », l’application détermine automatiquement le type au fil des périodes ajoutées. Un type choisi reste sélectionné jusqu’à ce que vous le changiez.",
     "tradition": {
       "label": "Tradition",
       "ashkenazi": "Ashkénaze (5 jours)",

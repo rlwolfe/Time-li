@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import type { LanguagePreference } from "../engine/types.ts";
+import type { VesetSelection } from "../engine/veset.ts";
 import { FEEDBACK_EMAIL } from "../config.ts";
 import { getSystemLanguage } from "../i18n/index.ts";
 import { isRtl } from "../i18n/direction.ts";
@@ -31,6 +32,16 @@ const languageOptions: ReadonlyArray<{
   { value: "fr", label: "settings.languageOptions.fr" },
   { value: "ru", label: "settings.languageOptions.ru" },
   { value: "he", label: "settings.languageOptions.he" },
+];
+
+const vesetOptions: ReadonlyArray<{
+  value: VesetSelection;
+  label: string;
+}> = [
+  { value: "trackAll", label: "settings.vesetOptions.trackAll" },
+  { value: "beinonit", label: "settings.vesetOptions.beinonit" },
+  { value: "chodesh", label: "settings.vesetOptions.chodesh" },
+  { value: "haflaga", label: "settings.vesetOptions.haflaga" },
 ];
 
 export default function PreferencesScreen() {
@@ -165,6 +176,62 @@ export default function PreferencesScreen() {
             disabled={disabled}
           />
         </View>
+
+        {data.settings.mikvahMode && (
+          <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.accent }]}>
+              {t("settings.vesetSelection")}
+            </Text>
+            <View style={styles.languageChoices}>
+              {vesetOptions.map((option) => (
+                <Pressable
+                  key={option.value}
+                  accessibilityRole="radio"
+                  accessibilityState={{
+                    selected: data.settings.vesetSelection === option.value,
+                    disabled,
+                  }}
+                  disabled={disabled}
+                  onPress={() => void appStore.getState().updateVesetSelection(option.value)}
+                  style={[
+                    styles.languageChoice,
+                    {
+                      borderColor:
+                        data.settings.vesetSelection === option.value
+                          ? colors.accent
+                          : colors.border,
+                    },
+                    data.settings.vesetSelection === option.value && {
+                      backgroundColor: colors.surface,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.radio,
+                      {
+                        borderColor:
+                          data.settings.vesetSelection === option.value
+                            ? colors.accent
+                            : colors.mutedText,
+                      },
+                    ]}
+                  >
+                    {data.settings.vesetSelection === option.value && (
+                      <View style={[styles.radioSelected, { backgroundColor: colors.accent }]} />
+                    )}
+                  </View>
+                  <Text style={[styles.languageLabel, { color: colors.text }]}>
+                    {t(option.label)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={[styles.body, styles.vesetHelper, { color: colors.mutedText }]}>
+              {t("settings.vesetHelper")}
+            </Text>
+          </View>
+        )}
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.sectionTitle, { color: colors.accent }]}>
@@ -322,6 +389,7 @@ const styles = StyleSheet.create({
   radioSelected: { borderRadius: 5, height: 10, width: 10 },
   languageLabel: { flex: 1, fontSize: 16, textAlign: "start" },
   body: { fontSize: 15, lineHeight: 22, textAlign: "start" },
+  vesetHelper: { marginTop: 10 },
   errorCard: { borderRadius: 16, borderWidth: 1, gap: 10, padding: 14 },
   errorTitle: { fontSize: 16, fontWeight: "600", textAlign: "start" },
   retryButton: { alignItems: "center", borderRadius: 10, justifyContent: "center", minHeight: 44 },

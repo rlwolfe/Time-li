@@ -31,6 +31,8 @@
     "cleanDayAccessibility": "Чистый день {{count}} из 7",
     "mikvaDay": "День миквы",
     "predictedMikvaDay": "Предполагаемый день миквы",
+    "vesetDayOnah": "Дневной она",
+    "vesetNightOnah": "Ночной она",
     "dayAccessibility": "День {{day}}. {{mark}}",
     "editPeriodAccessibility": "Изменить менструацию, начавшуюся {{date}}"
   },
@@ -171,6 +173,14 @@
     "privacyAndDisclaimer": "Конфиденциальность и оговорка",
     "showHebrewDates": "Включить еврейские даты",
     "enableMikvaUse": "Включить использование миквы",
+    "vesetSelection": "Выбор весты",
+    "vesetOptions": {
+      "trackAll": "Отслеживать все весты",
+      "beinonit": "Бейнонит",
+      "chodesh": "Ходеш",
+      "haflaga": "Хафлага"
+    },
+    "vesetHelper": "При выборе «Отслеживать все» приложение автоматически определяет тип по мере добавления менструаций. Выбранный тип останется, пока вы его не измените.",
     "tradition": {
       "label": "Традиция",
       "ashkenazi": "Ашкеназская (5 дней)",

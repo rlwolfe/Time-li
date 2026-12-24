@@ -75,7 +75,7 @@ There is **no "today's status" card.**
   - **Tradition** row (shown only when Mikva mode is on): Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Custom's whole-number picker starts at 1 [AGREED]. Changing the choice changes the assumed period length (spec 9.2, 10.1). Chosen in first-run setup.
   - The choice affects only minimum days and the assumed period length; it does not change Veset calculations.
   - **Enable Day/Night Selection** (toggle): when off, the "began at night" option is hidden.
-  - **Veset Calculation**, showing the current type (for example "Haflaga / interval"). Locked with a note and a feedback link when birth-control calculations are on.
+  - **Veset selection**: Track all Vesetot, Beinonit, Chodesh or Haflaga. The current choice is selected. Choosing a type saves it as a manual selection; choosing Track all evaluates available history and keeps Track all if no type is established. A helper explains that Track all determines the type as periods are added, while a chosen type stays until changed.
 - When Mikva mode is off, all of this and every Mikva notification is hidden.
 - [AGREED, 2026-12-24] Turning Mikva mode off hides the Mikva card and all clean-day/Mikva marks while preserving period marks and period entry. Toggling Mikva or changing Tradition never evaluates Veset or changes `vesetSelection` or stored period records. The effective assumed end and outlined display days can change for the latest unconfirmed period only; older unconfirmed periods keep their stored end. Display consumers use one shared derived-period helper.
 
@@ -99,7 +99,7 @@ There is **no "today's status" card.**
 | **Add period** | Start date, optional end date (“Not set” until tapped), and “began at night” (Mikva mode and Day/Night Selection on). Every date field uses the shared day/month-name/year wheel. The year range is five years back through one year ahead. Cancel discards changes; Done applies the selection to the form, and saving the form commits it. An unset end-date wheel starts on the assumed end date. [AGREED, 2026-12-23] |
 | **Ovulation dialog** | Edit the predicted ovulation day (which changes the offset for future cycles) and the fertile window (default 5 days before and 2 after). |
 | **Day without a period** | A small dialog with Add Period, Add Note and Log Spotting/Bleeding. |
-| **Veset** (Mikva mode) | Reached from Veset Calculation: Beinonit, Chodesh, Haflaga or Track all (no "none"); under Track all with nothing established, three suggested start days. |
+| **Veset** (Mikva mode) | Selected in Preferences: Track all Vesetot, Beinonit, Chodesh or Haflaga (no "none"); under Track all with nothing established, available candidate dates are marked on the calendar. |
 | **Birth control details** | Pack type, scheduled dates for IUD, implant and injection, reminder settings. |
 | **Health reminders** | Breast self-exam and Pap smear: enable, last completed date, record completion (under Reminders). |
 | **History and statistics** | The last 25 periods; statistics as a list of start date, period length (days) and cycle length (days), with averages, shortest and longest, regularity, and ovulation statistics when ovulation tracking is on. No chart. |
@@ -112,6 +112,6 @@ There is **no "today's status" card.**
 |---|---|
 | Small dot | Day with a note |
 | Droplet | Logged bleeding that is not a period |
-| Veset mark | Every Veset prediction is a half-circle marker by type. Day onah uses the **top half** of the cell; night onah uses the **bottom half**. Under Track all, each available candidate's first day is marked "suggested"; coinciding candidates remain separate. |
+| Veset mark | An outlined half circle in predicted-period pink, without fill. Day onah uses the **top half** of the cell; night onah uses the **bottom half**. A day-onah marker replaces the predicted period's first-day full outline; later predicted days keep their full outlines. A night-onah marker is on the day before the predicted start, which keeps its full outline. Under Track all, derive every available candidate from current history on each render, even if past; candidates on the same displayed day with the same onah appear once. Markers hide under entered period, clean-day and recorded Mikva marks, but remain visible with a predicted Mikva outline. No markers while Mikva is off, predictions are paused, or no periods exist. [ASSUMED] Use the full day-circle diameter for the half circle; over a predicted Mikva circle, the pink arc covers the matching arc of the blue ring while the remaining blue outline stays visible. |
 | Veset marker date | Use the engine's shared onah-to-calendar-day function: the normalized date for a day onah and the preceding calendar day for a night onah. Reminder dates and scheduled-date text use this same function. |
 | Pregnancy banner | Pregnancy mode is on |

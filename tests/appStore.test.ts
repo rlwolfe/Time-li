@@ -316,6 +316,99 @@ test("automatic Veset evaluation is skipped for edits, deletes, manual selection
   }
 });
 
+test("choosing a Veset type saves once without changing period history", async () => {
+  const keyValueStore = new MemoryKeyValueStore();
+  const data = vesetHistory(4, true, "trackAll");
+  keyValueStore.items.set(DATA_KEY, JSON.stringify(data));
+  const repository = new CountingRepository(keyValueStore);
+  const store = createAppStore(repository);
+  await store.getState().load();
+  const periods = store.getState().data?.periods;
+
+  const result = await store.getState().updateVesetSelection("haflaga");
+
+  assert.deepEqual(result, { ok: true });
+  assert.equal(repository.saveCalls, 1);
+  assert.equal(store.getState().data?.settings.vesetSelection, "haflaga");
+  assert.deepEqual(store.getState().data?.periods, periods);
+  const saved = JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null");
+  assert.equal(saved.settings.vesetSelection, "haflaga");
+  assert.deepEqual(saved.periods, periods);
+});
+
+test("choosing Track all evaluates history and saves an established type in one save", async () => {
+  const keyValueStore = new MemoryKeyValueStore();
+  keyValueStore.items.set(
+    DATA_KEY,
+    JSON.stringify(vesetHistory(4, true, "beinonit")),
+  );
+  const repository = new CountingRepository(keyValueStore);
+  const store = createAppStore(repository);
+  await store.getState().load();
+
+  const result = await store.getState().updateVesetSelection("trackAll");
+
+  assert.deepEqual(result, { ok: true });
+  assert.equal(repository.saveCalls, 1);
+  assert.equal(store.getState().data?.settings.vesetSelection, "chodesh");
+  assert.equal(
+    JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null").settings.vesetSelection,
+    "chodesh",
+  );
+});
+
+test("choosing Track all stays selected when history establishes no type", async () => {
+  const keyValueStore = new MemoryKeyValueStore();
+  keyValueStore.items.set(
+    DATA_KEY,
+    JSON.stringify(vesetHistory(1, true, "haflaga")),
+  );
+  const repository = new CountingRepository(keyValueStore);
+  const store = createAppStore(repository);
+  await store.getState().load();
+
+  const result = await store.getState().updateVesetSelection("trackAll");
+
+  assert.deepEqual(result, { ok: true });
+  assert.equal(repository.saveCalls, 1);
+  assert.equal(store.getState().data?.settings.vesetSelection, "trackAll");
+  assert.equal(
+    JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null").settings.vesetSelection,
+    "trackAll",
+  );
+});
+
+test("Veset selection changes are blocked while saving or after delete failure", async () => {
+  const pausedStorage = new PausedWriteKeyValueStore();
+  pausedStorage.items.set(DATA_KEY, JSON.stringify(vesetHistory(1)));
+  const pausedStore = createAppStore(new JsonRepository(pausedStorage));
+  await pausedStore.getState().load();
+  const pending = pausedStore.getState().updateVesetSelection("beinonit");
+  await pausedStorage.writeStarted;
+  assert.deepEqual(
+    await pausedStore.getState().updateVesetSelection("chodesh"),
+    { ok: false, reason: "notReady" },
+  );
+  pausedStorage.releaseWrites();
+  assert.deepEqual(await pending, { ok: true });
+
+  const failedDeleteStorage = new FailureInjectingKeyValueStore();
+  failedDeleteStorage.items.set(DATA_KEY, JSON.stringify(vesetHistory(1)));
+  failedDeleteStorage.failRemoveKey = BACKUP_KEY;
+  const failedDeleteStore = createAppStore(
+    new JsonRepository(failedDeleteStorage),
+  );
+  await failedDeleteStore.getState().load();
+  assert.deepEqual(await failedDeleteStore.getState().deleteAllData(), {
+    ok: false,
+    reason: "deleteFailed",
+  });
+  assert.deepEqual(
+    await failedDeleteStore.getState().updateVesetSelection("beinonit"),
+    { ok: false, reason: "notReady" },
+  );
+});
+
 test("language preference changes persist immediately and preserve other data", async () => {
   const keyValueStore = new MemoryKeyValueStore();
   const data = emptyAppData();

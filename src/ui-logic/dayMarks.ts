@@ -8,6 +8,11 @@ import { minimumDaysForSettings } from "../engine/periodDuration.ts";
 import type { AppData, PeriodRecord } from "../engine/types.ts";
 import type { NextPeriodCardState } from "./nextPeriodCard.ts";
 import { periodForDisplay } from "./periodDisplay.ts";
+import {
+  getVesetMarkers,
+  shouldShowVesetMarker,
+} from "./vesetMarkers.ts";
+import type { Onah } from "../engine/veset.ts";
 
 export interface PeriodDayMark {
   state: "recorded" | "assumed";
@@ -25,6 +30,7 @@ export interface DayMarks {
   cleanDayNumber: number | null;
   cleanDayPeriodId: string | null;
   mikva: MikvaDayMark | null;
+  vesetOnah: Onah | null;
 }
 
 function emptyMarks(): DayMarks {
@@ -34,6 +40,7 @@ function emptyMarks(): DayMarks {
     cleanDayNumber: null,
     cleanDayPeriodId: null,
     mikva: null,
+    vesetOnah: null,
   };
 }
 
@@ -104,6 +111,13 @@ export function mapDayMarks(
       ) {
         dayMarks.predictedPeriod = true;
       }
+    }
+  }
+
+  for (const marker of getVesetMarkers(data, nextPeriod)) {
+    const dayMarks = marks.get(marker.date);
+    if (dayMarks !== undefined && shouldShowVesetMarker(dayMarks)) {
+      dayMarks.vesetOnah = marker.onah;
     }
   }
 

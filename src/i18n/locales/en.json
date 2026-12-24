@@ -31,6 +31,8 @@
     "cleanDayAccessibility": "Clean day {{count}} of 7",
     "mikvaDay": "Mikva day",
     "predictedMikvaDay": "Predicted Mikva day",
+    "vesetDayOnah": "Veset day onah",
+    "vesetNightOnah": "Veset night onah",
     "dayAccessibility": "Day {{day}}. {{mark}}",
     "editPeriodAccessibility": "Edit period starting {{date}}"
   },
@@ -171,6 +173,14 @@
     "privacyAndDisclaimer": "Privacy and disclaimer",
     "showHebrewDates": "Enable Hebrew Dates",
     "enableMikvaUse": "Enable Mikva Use",
+    "vesetSelection": "Veset selection",
+    "vesetOptions": {
+      "trackAll": "Track all Vesetot",
+      "beinonit": "Beinonit",
+      "chodesh": "Chodesh",
+      "haflaga": "Haflaga"
+    },
+    "vesetHelper": "With Track all, the app works out the type automatically as periods are added. Choose a type to keep it until you change it.",
     "tradition": {
       "label": "Tradition",
       "ashkenazi": "Ashkenazi (5 days)",
