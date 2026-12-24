@@ -81,7 +81,7 @@ The data set is small (the 25 most recent periods and their day records, well un
 
 ## Testing strategy
 
-- Engine and storage: `node --test`, one file per module in `tests/`, edge cases first. Veset calendar tables are generated using `@hebcal/core` and were approved by the owner on 2026-12-23.
+- Engine and storage: `node --test`, one file per module in `tests/`, edge cases first. Veset calendar tables are generated using `@hebcal/core` and were reviewed on 2026-12-23.
 - UI: component tests with `jest-expo` once screens exist; manual checks on a real Android device, then iOS at milestones.
 - Never report a test as passing unless it ran and passed.
 

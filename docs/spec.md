@@ -1,6 +1,6 @@
-# Time-li: Requirements Specification
+# Requirements specification, revision 4, 2026-12-22
 
-**App name:** Time-li (header, feedback subject and strings). English labels spell it "Mikva" (per the screenshots); this document writes "Mikvah". This is the consolidated spec from Parts 1 to 5 plus all answers, revision 4 (2026-12-22). Section numbers follow the original parts so items can be traced back.
+**App name:** Time-li (header, feedback subject and strings). English labels spell it "Mikva" (per the screenshots); this document writes "Mikvah".
 
 **Status tags**
 - **[AGREED]** requirement or accepted decision.
@@ -8,7 +8,7 @@
 - **[RAV]** needs a rabbi-approved worked example before the rule is implemented.
 
 **Terminology:** "scheduled date", never "due date" or "overdue" (use "past the scheduled date").
-**Change control:** calculation rules change only with the owner's approval, and tests change with them.
+**Change control:** calculation rules change only with approval, and tests change with them.
 
 ---
 
@@ -91,7 +91,7 @@ Optional. When it is off, everything Mikvah-related is hidden and disabled: Mikv
 - Stored `Settings.tradition` is always Ashkenazi, Sephardi, or Custom; new data defaults to Ashkenazi. `customMinimumDays` is stored only for Custom and must be a whole number from 1 to 7.
 - If the period is shorter, Hefsek can be done on the minimum day. If the period is longer, Hefsek is done on the last day of the period.
 - Earliest Hefsek date = the later of (period's last day) and (start date + minimum days − 1), counting the start day as day 1. Example: Ashkenazi, start 1 June, 3-day period: earliest Hefsek 5 June. For a night start the counting begins the following day (9.1): a start on the night of 7 November, Ashkenazi, gives an earliest Hefsek on 12 November, and the assumed end of an unconfirmed period is that same day.
-- [AGREED] This formula and the night-start rule were confirmed by the owner on 2026-12-22.
+- [AGREED] This formula and the night-start rule were confirmed on 2026-12-22.
 
 ### 10.2 Hefsek and clean days
 - [AGREED, 2026-12-23] **There is no separate Hefsek entry.** Hefsek is assumed when the user enters an end date: the assumed Hefsek date is the later of the entered end date and the minimum day (start + minimum days − 1). To move it, she edits the period's end date. After Hefsek the app calculates seven clean days.
@@ -117,7 +117,7 @@ The Preferences selector appears only in Mikvah mode and offers exactly **Track 
 
 - [ASSUMED] Default when Mikvah mode is turned on: Track all Vesetot.
 - [AGREED] Once selected or established, a Veset type remains selected when history changes; evaluation never changes it silently.
-- [OPEN] The trigger and wording for any notice after editing or purging history will be decided in the UI step.
+- [OPEN] The trigger and wording for any notice after editing or purging history are not yet decided; they will be decided when this screen is built.
 
 ### 11.1 Track all Vesetot [AGREED]
 - Evaluation does not run when Mikvah mode is off or while the birth-control Haflaga lock is on. Automatic evaluation runs only while the current selection is Track all. A manually selected type bypasses evaluation until the user explicitly selects Track all again. The only other automatic reset to Track all is leaving pregnancy mode (spec 18).
@@ -135,7 +135,7 @@ The evaluation window starts with the latest three complete start-to-start inter
 - Overlap occurs when two supported types predict the same date on any interval in the window (each type's prediction is calculated from that interval's preceding start). The Hebrew-start-date coincidence condition from 11.4 is part of this overlap check, not an additional support condition.
 - The window is the most recent N consecutive eligible or user-included intervals, with no excluded interval among them. An excluded gap breaks the window.
 - [AGREED] A history beginning with 1 Tishrei in a year where both Cheshvan and Kislev have 30 days is a worst-case example: Beinonit and Chodesh may remain overlapping through the fourth period and resolve in favor of Chodesh after the fifth. Other starting months may establish a type earlier.
-- Test dates are generated with `@hebcal/core` and are listed in `docs/veset-test-tables.md`; the owner approved the expected values on 2026-12-23.
+- Test dates are generated with `@hebcal/core` and are listed in `docs/veset-test-tables.md`; the expected values were reviewed on 2026-12-23.
 
 ### 11.3 Chodesh [AGREED]
 The scheduled date is the same Hebrew day in the following Hebrew month. The following month is the next month in the calendar sequence for that Hebrew year: in a leap year Shevat → Adar I → Adar II → Nisan; in a non-leap year Shevat → Adar → Nisan. This mapping is the same for Ashkenazi and Sephardi. If the source date is the 30th and the following month has only 29 days, use the 29th. Do not subtract an extra day when the target date exists. This rule applies in the forward direction from the source month to its next month. Hebrew conversion and next-month mapping use the engine's `@hebcal/core` adapter.
@@ -146,12 +146,12 @@ Beinonit is supported when every interval in the evaluated window is exactly 30 
 ### 11.5 Gaps [AGREED]
 An interval longer than 60 days and any interval that crosses a pregnancy are excluded from averages, Haflaga and Veset evaluation. An interval of exactly 60 days is not a long gap. Pregnancy overlap is inclusive at both pregnancy boundaries; pregnancy exclusion cannot be overridden.
 
-- The engine receives pregnancies as `{ start: CalendarDate; end: CalendarDate | null }[]`; `null` means ongoing. They are used only to classify intervals in this calculation step.
+- The engine receives pregnancies as `{ start: CalendarDate; end: CalendarDate | null }[]`; `null` means ongoing. They are used only to classify intervals.
 - Each stored pregnancy has valid CalendarDate values and `start <= end`. Pregnancies do not overlap; at most one is ongoing. On load, entries with invalid dates or `start > end` are dropped, overlapping pregnancies keep the earlier-starting one, and when several are ongoing only the latest-starting one is kept. The load result lists repaired settings and lists for the UI to report.
 - Each consecutive period pair is classified from normalized starts as `eligible`, `tooLong`, `includedByUser`, or `crossesPregnancy`. A pregnancy-crossing interval takes precedence over any long-gap inclusion flag. Excluded intervals break the evaluation window.
 - A long gap may be included manually only when it does not cross a pregnancy; an included interval can then contribute to averages, Haflaga, and Veset evaluation.
 - [ASSUMED] The inclusion flag is `includeGapBefore?: boolean` on the later `PeriodRecord`, absent meaning false. It has an effect only when the interval is over 60 days and does not cross a pregnancy.
-- Pregnancy recording and persistence use `AppData.pregnancies`; `Settings.vesetSelection` defaults to Track all. The approved v1-to-v2 migration adds both fields and changes a stored null tradition to Ashkenazi while preserving all other values.
+- Pregnancy recording and persistence use `AppData.pregnancies`; `Settings.vesetSelection` defaults to Track all. The v1-to-v2 migration adds both fields and changes a stored null tradition to Ashkenazi while preserving all other values.
 
 ---
 
@@ -202,7 +202,7 @@ Pills, patch and ring support cycle calculations; IUD, implant and injection are
 - Worked example [ASSUMED, to confirm]: stop recorded 22 January, so the period is expected 24 January and the next stop is expected 19 February with the next period on 21 February.
 - **Main-screen buttons, only when birth-control calculations are on:** one records the actual stop/removal date (this brings the current prediction forward or delays it), the other is **Skip Period**. Labels: **Pill Stopped**, **Patch Removed** or **Ring Removed** (by method) and **Skip Period**.
 - An early or delayed date affects only the current prediction; later ones follow the 28-day cycle.
-- **The last-day notification must say clearly that today is the last day** (for pills: still take today's pill; for ring and patch: remove it today). Wording stays discreet and is approved in the strings file.
+- **The last-day notification must say clearly that today is the last day** (for pills: still take today's pill; for ring and patch: remove it today). Wording stays discreet and is defined in the strings file.
 - **When birth-control calculations and Mikvah mode are both on:** the Veset is set automatically to Haflaga with an assumed 28-day cycle. The Veset selector is locked with a note that the Veset type cannot be changed while birth control is on, and a link to the feedback dialog in case the user thinks this is wrong. [ASSUMED] When birth-control calculations are turned off, the selector unlocks and resets to Track all.
 
 ### 14.5 Current method [AGREED]
@@ -281,7 +281,7 @@ Changes to periods, Hefsek, Mikvah dates, birth-control dates and other relevant
 
 ## 22. Calendar and main interface [AGREED]
 
-The layout follows the owner's reference screenshots (`docs/reference/`, described in `ui-screens.md`), which are the source of truth for the interface:
+The layout follows the reference screenshots from an earlier version of the app (`docs/reference/`, described in `ui-screens.md`), which are the source of truth for the interface:
 - Pink marks periods, blue Mikvah, purple ovulation. Filled circles are recorded, outlined circles are predicted. The selected day has a rounded black square outline.
 - Display-only cards on top: **Next Period** beside **Predicted Mikva** when Mikvah mode is on; without Mikvah mode, Next Period fills the row. When ovulation tracking is on, a **Fertile Window** card appears below the row (the ovulation day in large type, the window range smaller below it). There is **no "today's status" card**. A sunset icon is on the left of the header and a menu to Preferences on the right.
 - [AGREED, 2026-12-24] Next Period uses one engine prediction and shows its start date and length; today is labeled “Today” and a past date says “past the scheduled date”. With no recorded periods it shows “Add a period to see predictions”. When Track all is undetermined, map each candidate to its shared onah-to-calendar day and show the earliest candidate on or after today, labeling its onah Eve or Day; if candidates share that day, prefer the Day onah. If all candidates have passed, show the latest candidate and the past-scheduled-date wording. When predictions pause for an ongoing pregnancy, the card is replaced by **Last period**, using the latest period start before pregnancy began, or the latest period start if none began before it. It is not shown when paused awaiting a new period.
@@ -289,7 +289,7 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 - [AGREED, 2026-12-24] Predicted-period marks are outlined pink from the predicted start for its predicted length, including past dates. A recorded or assumed period mark takes priority. Do not draw predicted-period marks for no-period, Last period, Next possible Veset, or paused states.
 - [ASSUMED] The period card uses a light rose fill with a period-colored outline, adjusted to a darker rose fill in dark mode.
 - [AGREED, 2026-12-23] The Mikva display is one blue card with an unchanged “Predicted Mikva” header. Before clean days begin, it shows the predicted Mikva date large, with nothing beneath it. During clean days it keeps the predicted Mikva date large and adds a smaller grey localized “Clean day N of 7” line. On the confirmed Mikva day it shows “Tonight” large and “7 of 7” smaller and grey. The card does not change to a white background or change its header. A Hefsek restart updates the displayed dates/count from the period dates.
-- When the Mikva date is today for an unconfirmed period, preserve the current “Tonight” display without a count. After the Mikva day, preserve the current calculated-date display. These states were not otherwise changed by the owner’s decision.
+- When the Mikva date is today for an unconfirmed period, preserve the current “Tonight” display without a count. After the Mikva day, preserve the current calculated-date display. These states remain as specified.
 - Clean days are soft grey filled circles and are never predicted; the fertile window is a soft purple band. Period and Mikva markers are filled when recorded and outlined when predicted.
 - Every Veset prediction is a half-circle marker: day onah uses the top half of its cell; night onah uses the bottom half. The marker appears on the calendar day returned by the shared onah-to-calendar-day function (spec 21.6).
 - [AGREED, 2026-12-24] Veset markers are outlined with the predicted-period color and no fill. For an established or manually selected type, mark its next predicted date from the same Veset decision used for the Next Period card, including a Haflaga fallback to Beinonit; show it on the first day of the predicted period even when that date has passed. Under undetermined Track all, derive and draw every available candidate (up to three) from current history on each render, including past dates; candidates sharing a displayed day and onah are drawn once. A day-onah marker coincides with the predicted period's first day and replaces that day's full predicted outline with only the top-half outline; later predicted days keep full outlines. A night-onah marker appears on the day before the predicted start, and the predicted start retains its full outline. Keep the half-circle visible with a predicted Mikva mark, whose outline is blue. Hide the half-circle when that day has an entered period (recorded or assumed), clean-day or recorded Mikva mark. Draw no Veset markers when Mikvah mode is off, predictions are paused, or there are no periods.
@@ -305,7 +305,7 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 **First-run setup comes first, then the tutorial**, so the tutorial can appear in the user's language and reflect whether Mikvah mode is on. The tutorial is skippable and can be reopened from Settings. Setup covers language, Mikvah mode and tradition, birth control, location (optional) and previous periods (optional).
 
 First-run Mikva controls use the same shared toggle and Tradition controls as Preferences: the Tradition row appears immediately below the toggle only when Mikva mode is on. [AGREED, 2026-12-23]
-[AGREED, 2026-12-24] Preferences implementation is staged: Step 1 adds the calendar entry and shared Mikva controls; Step 2 adds saved language selection and RTL handling. About/privacy and Delete all data remain separate steps.
+[AGREED, 2026-12-24] Preferences contains Mikva controls, language, Veset, About and privacy, and Delete all data.
 
 ## 24. Date and keyboard behavior [AGREED, 2026-12-23]
 

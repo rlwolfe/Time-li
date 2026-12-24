@@ -1,6 +1,6 @@
 # Onboarding: first-run setup, then tutorial (Time-li)
 
-Draft text in English. French, Russian and Hebrew versions are produced once the English wording is approved, and each needs a native-speaker review (especially the Mikvah terms). Wording is neutral and discreet.
+The English text is shown below. French, Russian and Hebrew versions are drafts that need native-speaker review (especially the Mikvah terms). Wording is neutral and discreet.
 
 ## First-run setup (shown BEFORE the tutorial, so the tutorial appears in the chosen language and reflects Mikvah mode; every step can be changed later in Settings)
 

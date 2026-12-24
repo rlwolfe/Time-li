@@ -3,6 +3,9 @@
 A local-only period and Mikvah tracking app for Android and iOS, built with
 React Native (Expo) and TypeScript.
 
+<!-- Add 2-3 screenshots of the current app, e.g. docs/screenshots/calendar.png,
+     and reference them here. -->
+
 ## Implementation status
 
 **Implemented**
@@ -33,8 +36,9 @@ React Native (Expo) and TypeScript.
 **Verification**
 
 - The engine and UI-logic tests run with Node's built-in test runner.
-- Features built so far were checked on Android. iPhone checks cover the first
-  slice only; later features are pending on iOS.
+- The implemented features were checked on Android and on an iPhone through
+  Expo Go. A production native build has not been tested yet, including
+  right-to-left layout in a native build.
 - French, Russian and Hebrew text is drafted and awaits native review.
 
 ## Privacy by design
@@ -52,7 +56,7 @@ React Native (Expo) and TypeScript.
   period history or manual selection
 - Mikvah mode with Ashkenazi, Sephardi or custom minimum days
 - English, French, Russian and Hebrew, including right-to-left layout
-- Optional Hebrew-date support through `@hebcal/core` (offline)
+- Hebrew-date support through `@hebcal/core` (offline)
 
 ## Architecture
 
@@ -66,6 +70,10 @@ React Native (Expo) and TypeScript.
   Zustand store.
 - `docs/`: the requirements specification, architecture notes, worked
   examples and the test tables that the calculation tests are based on.
+
+## Development
+
+The specification and test tables are documented in `docs/`.
 
 ## Running it
 
@@ -84,9 +92,6 @@ The feedback address is optional. Set it locally by copying `.env.example` to
     npm run typecheck
     npm run test:engine
 
-The engine and UI-logic tests use Node's built-in test runner. 249 tests
-currently pass.
-
 ## Disclaimer
 
 Time-li is a tool, not medical or halachic advice. When a halachic question
@@ -94,4 +99,6 @@ arises, ask a yoetzet halacha or a rabbi.
 
 ## License
 
-[to be chosen]
+Copyright (c) 2026 rlwolfe. All rights reserved. The source is published for
+viewing only; see [LICENSE](./LICENSE). Starter-template portions are covered
+by [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

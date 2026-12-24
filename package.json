@@ -1,6 +1,9 @@
 {
   "name": "time-li",
   "version": "1.0.0",
+  "description": "Local-only period and Mikvah tracking app (React Native, Expo, TypeScript)",
+  "author": "rlwolfe",
+  "license": "UNLICENSED",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.2.0",
@@ -40,7 +43,6 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

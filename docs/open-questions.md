@@ -2,19 +2,19 @@
 
 Everything answered is merged into `spec.md`. What is really still open is short. Do not implement a rule tagged [OPEN] until it is answered.
 
-## 1. Veset items pending review or a later step
+## 1. Veset items not yet decided
 
 - [ASSUMED] Candidate omission: Beinonit/Chodesh can be suggested from the latest period; Haflaga needs a latest eligible or manually included non-30-day interval.
 - [ASSUMED] `includeGapBefore?: boolean` is placed on the later `PeriodRecord` and only affects non-pregnancy intervals over 60 days.
 - [OPEN] Chodesh predictions after the first chain from the previous predicted date, so a 30th-to-29th fallback carries into later months. Left unchanged pending consultation with a yoetzet halacha.
-- Pregnancy storage, settings defaults and load repairs are implemented in schema v2 as approved on 2026-12-23.
-- [OPEN] Decide the trigger and wording for a notice after a period is edited or purged in the UI step.
+- Pregnancy storage, settings defaults and load repairs are implemented in schema v2 as of 2026-12-23.
+- [OPEN] The trigger and wording for a notice after a period is edited or purged are not yet decided; they will be decided when this screen is built.
 
-The Veset selection rules, counting convention, Adar sequence, onah behavior, and interval evaluation were confirmed by the owner on 2026-12-22. No unresolved halachic rule is being implemented by inference.
+The Veset selection rules, counting convention, Adar sequence, onah behavior, and interval evaluation were confirmed on 2026-12-22. No unresolved halachic rule is being implemented by inference.
 
-## 2. Defaults I am using unless you object
+## 2. Current defaults
 
-These were my suggested answers and you did not object. They are tagged [ASSUMED] in the spec.
+These defaults are tagged [ASSUMED] in the spec.
 - Default Veset when Mikva mode is turned on: Track all.
 - Birth-control cycle: 28 days in total; a stop recorded earlier or later than day 22 shifts the cycle (stop on 22 January gives a period on 24 January, the next stop on 19 February).
 - After birth control is turned off, the locked Veset (Haflaga) unlocks and resets to Track all.
@@ -23,14 +23,14 @@ These were my suggested answers and you did not object. They are tagged [ASSUMED
 - The ovulation toggle is on by default.
 - When the tradition is changed later in Preferences, the assumed period length follows it.
 - Pregnancy mode: no start-date question; after pregnancy, reminders resume, and a reminder whose scheduled date passed is not sent late.
-- The generated Chodesh and Cheshvan/Kislev tables use `@hebcal/core`; expected values were approved on 2026-12-23.
+- The generated Chodesh and Cheshvan/Kislev tables use `@hebcal/core`; expected values were reviewed on 2026-12-23.
 
 ## 3. Other items
 
 - **Feedback email:** optional and configured through `EXPO_PUBLIC_FEEDBACK_EMAIL` in `.env.local`. The app uses `REPLACE_WITH_FEEDBACK_EMAIL@example.com` when it is unset or empty.
-- **Sunset reference:** send two or three Chabad.org Shkiah times (city, date, time) to use as test cases; otherwise I will check Chabad.org's published method when I build it.
-- **Zip codes:** I will verify that Open-Meteo handles postal codes for your countries before building the location search.
-- **Birth-control notification wording** (draft for approval): pills "Last day of this pack. Take today's pill."; ring or patch "Last day. Remove today."
+- **Sunset reference:** Chabad.org's published method is the reference; test cases need two or three Chabad.org Shkiah times (city, date, time).
+- **Zip codes:** Open-Meteo's handling of postal codes for the relevant countries is not yet verified.
+- **Birth-control notification wording** (not yet decided): pills "Last day of this pack. Take today's pill."; ring or patch "Last day. Remove today."
 
 ## Template for worked examples
 
@@ -39,5 +39,4 @@ These were my suggested answers and you did not object. They are tagged [ASSUMED
 Tradition: Ashkenazi | Sephardi, Mikva mode on
 Inputs: period start <date> (night: yes/no), end <date or "assumed">, restarts <dates>
 Expected: earliest Hefsek <date>; first clean day <date>; Mikva date <date>
-Approved by: <name>, <date>
 ```

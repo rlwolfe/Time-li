@@ -1,8 +1,8 @@
 # Veset worked examples
 
-The owner approved these calculation conventions on 2026-12-22. The generated
+These calculation conventions were confirmed on 2026-12-22. The generated
 Gregorian/Hebrew dates and expected-next-date values in
-[`veset-test-tables.md`](./veset-test-tables.md) were approved on 2026-12-23.
+[`veset-test-tables.md`](./veset-test-tables.md) were reviewed on 2026-12-23.
 
 ### Example 1: Counting a 30-day interval
 
@@ -106,4 +106,4 @@ and, when undetermined, one reason: `notEnoughIntervals`, `noneSupported`,
 Gregorian scheduled date, onah, marker date, and suggested status; they never
 carry a period length. The engine receives pregnancies as input and
 does not write records or settings. `Settings.vesetSelection` and pregnancy
-storage are included in schema v2, approved on 2026-12-23.
+storage are included in schema v2 as of 2026-12-23.

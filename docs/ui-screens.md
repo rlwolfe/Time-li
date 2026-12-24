@@ -1,6 +1,6 @@
 # Screens and layout (Time-li)
 
-**Source of truth: the owner's reference screenshots in `docs/reference/`** (five images). Where this document and a screenshot disagree, the screenshot wins. Items not visible in the screenshots are marked [ASSUMED].
+**Reference screenshots from an earlier version of the app:** five images in `docs/reference/`. Where this document and a screenshot disagree, the screenshot wins. Items not visible in the screenshots are marked [ASSUMED].
 
 The screen reached from the top-right menu is called **Preferences**. Where the spec says "Settings", it means this screen. Phone, portrait; every screen works left-to-right and fully right-to-left (Hebrew). English labels spell it "Mikva"; the header reads "Time-li".
 
