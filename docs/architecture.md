@@ -95,4 +95,5 @@ Android: development builds, then EAS Build (free tier) and a shared APK for tes
 - The pregnancy feature must keep the pregnancy rules (no overlaps, at most one ongoing), because the engine throws on invalid pregnancies.
 - Veset evaluation must not run while the birth-control Haflaga lock is on.
 - Notifications must use the same period-end helper as the calendar and Mikva card (`src/ui-logic/periodDisplay.ts`) so reminders cannot fire on a different date from the one displayed.
+- The About and privacy copy in Preferences (and the privacy wording in `docs/spec.md`) currently says this version makes no network requests. When the optional location search is built, update that copy in the same change. The copy must state that only the typed search text is sent, that the search provider also sees the device's IP address, and that nothing is sent without telling her each time. Update all four locale files and re-check the wording.
 - The notice after editing or purging history is still [OPEN] (spec 11).

@@ -38,7 +38,9 @@ Follows the device light/dark setting; the user can choose light or dark. The ca
 
 - [AGREED] Tracking data is stored locally. No account, login or server-side storage. No analytics or crash reporting that collects personal information. No app-level encryption; OS backups are acceptable if the user enabled them. No app lock in version 1.
 - [AGREED] No database or extra storage complexity without a clear reason and approval. [ASSUMED] One versioned JSON document, no database.
-- [AGREED] **The app never uses any information from the user without asking and telling her each time** (location in particular, see 20.2). The only network use is the location search (only the typed text is sent).
+- [AGREED] **The app never uses any information from the user without asking and telling her each time** (location in particular, see 20.2). The current app makes no network requests; network behavior described elsewhere is not part of the current implementation.
+- [AGREED, 2026-12-24] About and privacy states that there is no account, backend, or analytics, that calculations run on the device, and that the current version makes no network requests. It displays the `FEEDBACK_EMAIL` value from `src/config.ts`, including the existing placeholder. Replace that placeholder before release.
+- Keep this wording synchronized with network behavior; see the corresponding [architecture follow-up](./architecture.md#follow-ups).
 - [AGREED] Settings has a short, simple explanation of all data used or collected, and a disclaimer section (see 27).
 
 ## 6. Data retention [AGREED]

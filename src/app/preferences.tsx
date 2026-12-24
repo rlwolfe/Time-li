@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import type { LanguagePreference } from "../engine/types.ts";
+import { FEEDBACK_EMAIL } from "../config.ts";
 import { getSystemLanguage } from "../i18n/index.ts";
 import { isRtl } from "../i18n/direction.ts";
 import { resolveLanguagePreference } from "../i18n/locale.ts";
@@ -168,6 +169,26 @@ export default function PreferencesScreen() {
           </View>
         </View>
 
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.sectionTitle, { color: colors.accent }]}>
+            {t("settings.aboutPrivacy")}
+          </Text>
+          <Text style={[styles.body, { color: colors.text }]}>
+            {t("settings.privacyLocal")}
+          </Text>
+          <Text style={[styles.body, { color: colors.text }]}>
+            {t("settings.privacyNetwork")}
+          </Text>
+          <View style={styles.feedbackContact}>
+            <Text style={[styles.contactLabel, { color: colors.mutedText }]}>
+              {t("settings.feedbackContact")}
+            </Text>
+            <Text selectable style={[styles.body, { color: colors.text }]}>
+              {FEEDBACK_EMAIL}
+            </Text>
+          </View>
+        </View>
+
         {status === "error" && pendingSaveStatus === "ready" && (
           <View style={[styles.errorCard, { backgroundColor: colors.card, borderColor: colors.danger }]}>
             <Text style={[styles.errorTitle, { color: colors.danger }]}>
@@ -200,6 +221,8 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontSize: 22, fontWeight: "600", textAlign: "center" },
   section: { borderRadius: 16, borderWidth: 1, padding: 16 },
   sectionTitle: { fontSize: 14, fontWeight: "600", textAlign: "start" },
+  feedbackContact: { gap: 4, marginTop: 4 },
+  contactLabel: { fontSize: 14, textAlign: "start" },
   languageChoices: { gap: 8, marginTop: 10 },
   languageChoice: {
     alignItems: "center",

@@ -1,19 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import type { CalendarDate } from "../../engine/calendarDate.ts";
 import type { MikvaCardState } from "../../ui-logic/mikvaCard.ts";
+import { formatCalendarDate } from "../../ui-logic/dateFormatting.ts";
 import { useAppColors } from "../theme.ts";
-
-function formatDate(date: CalendarDate, locale: string): string {
-  const year = Number(date.slice(0, 4));
-  const month = Number(date.slice(5, 7));
-  const day = Number(date.slice(8, 10));
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
-}
 
 export function MikvaCard({ state }: { state: MikvaCardState }) {
   const { t, i18n } = useTranslation();
@@ -21,7 +11,7 @@ export function MikvaCard({ state }: { state: MikvaCardState }) {
   const value =
     state.kind === "tonight"
       ? t("mikva.tonight")
-      : formatDate(state.date, i18n.language);
+      : formatCalendarDate(state.date, i18n.language);
   const progress =
     state.kind === "cleanDay"
       ? t("mikva.cleanDayProgress", { count: state.day })

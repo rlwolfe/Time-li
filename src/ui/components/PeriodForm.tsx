@@ -18,22 +18,13 @@ import { assumedPeriodEnd } from "../../engine/periodDuration.ts";
 import type { PeriodRecord } from "../../engine/types.ts";
 import type { ValidationError } from "../../engine/validation.ts";
 import { appStore, useAppStore } from "../../state/appStore.ts";
+import { formatCalendarDate } from "../../ui-logic/dateFormatting.ts";
 import { periodForDisplay } from "../../ui-logic/periodDisplay.ts";
 import { WheelDatePicker } from "./WheelDatePicker.tsx";
 import { useAppColors } from "../theme.ts";
 
 function createPeriodId(): string {
   return `period-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}
-
-function formatDate(date: CalendarDate, locale: string): string {
-  const year = Number(date.slice(0, 4));
-  const month = Number(date.slice(5, 7));
-  const day = Number(date.slice(8, 10));
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 export function PeriodForm({
@@ -327,7 +318,7 @@ function DateField({
         style={[styles.dateButton, { backgroundColor: colors.card, borderColor: colors.border }]}
       >
         <Text style={[styles.dateText, { color: colors.text }]}>
-          {date === null ? notSetLabel : formatDate(date, locale)}
+          {date === null ? notSetLabel : formatCalendarDate(date, locale)}
         </Text>
       </Pressable>
     </View>

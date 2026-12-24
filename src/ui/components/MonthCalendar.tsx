@@ -9,18 +9,9 @@ import {
 } from "../../engine/calendarDate.ts";
 import { buildCalendarGrid } from "../../ui-logic/calendarGrid.ts";
 import type { DayMarks } from "../../ui-logic/dayMarks.ts";
+import { formatCalendarMonth } from "../../ui-logic/dateFormatting.ts";
 import { CalendarDay } from "./CalendarDay.tsx";
 import { useAppColors } from "../theme.ts";
-import i18n from "../../i18n/index.ts";
-
-function monthLabel(month: CalendarDate): string {
-  const { year, month: monthNumber } = toParts(month);
-  return new Intl.DateTimeFormat(i18n.language, {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
-}
 
 function changeMonth(month: CalendarDate, offset: number): CalendarDate {
   const { year, month: monthNumber } = toParts(month);
@@ -44,7 +35,7 @@ export function MonthCalendar({
   onSelectDate: (date: CalendarDate) => void;
   showToday?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const colors = useAppColors();
   const grid = buildCalendarGrid(month);
   const weeks = Array.from({ length: grid.length / 7 }, (_, index) =>
@@ -65,7 +56,9 @@ export function MonthCalendar({
         >
           <Text style={[styles.navSymbol, { color: colors.text }]}>‹</Text>
         </Pressable>
-        <Text style={[styles.monthTitle, { color: colors.text }]}>{monthLabel(month)}</Text>
+        <Text style={[styles.monthTitle, { color: colors.text }]}>
+          {formatCalendarMonth(month, i18n.language)}
+        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("calendar.nextMonth")}

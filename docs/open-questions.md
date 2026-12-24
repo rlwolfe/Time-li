@@ -30,7 +30,6 @@ These were my suggested answers and you did not object. They are tagged [ASSUMED
 - **Sunset reference:** send two or three Chabad.org Shkiah times (city, date, time) to use as test cases; otherwise I will check Chabad.org's published method when I build it.
 - **Zip codes:** I will verify that Open-Meteo handles postal codes for your countries before building the location search.
 - **Birth-control notification wording** (draft for approval): pills "Last day of this pack. Take today's pill."; ring or patch "Last day. Remove today."
-- **Translations:** the French, Russian and Hebrew texts are drafts and need a native review, especially the Mikva terms.
 
 ## Template for worked examples
 

@@ -3,19 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import { periodLengthDays } from "../../engine/periodDuration.ts";
 import type { AppData, PeriodRecord } from "../../engine/types.ts";
-import i18n from "../../i18n/index.ts";
+import { formatCalendarDate } from "../../ui-logic/dateFormatting.ts";
 import { periodForDisplay } from "../../ui-logic/periodDisplay.ts";
 import { useAppColors } from "../theme.ts";
-
-function formatDate(date: PeriodRecord["start"]): string {
-  const year = Number(date.slice(0, 4));
-  const month = Number(date.slice(5, 7));
-  const day = Number(date.slice(8, 10));
-  return new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
-}
 
 export function PeriodHistory({
   data,
@@ -26,7 +16,7 @@ export function PeriodHistory({
   periods: readonly PeriodRecord[];
   onEdit: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const colors = useAppColors();
 
   return (
@@ -42,7 +32,7 @@ export function PeriodHistory({
               key={period.id}
               accessibilityRole="button"
               accessibilityLabel={t("calendar.editPeriodAccessibility", {
-                date: formatDate(period.start),
+                date: formatCalendarDate(period.start, i18n.language),
               })}
               onPress={() => onEdit(period.id)}
               style={styles.row}
@@ -50,7 +40,7 @@ export function PeriodHistory({
               <View style={[styles.dot, { backgroundColor: colors.period }]} />
               <View style={styles.rowContent}>
                 <Text style={[styles.date, { color: colors.text }]}>
-                  {formatDate(period.start)}
+                  {formatCalendarDate(period.start, i18n.language)}
                 </Text>
                 <Text style={[styles.length, { color: colors.mutedText }]}>
                   {t("calendar.periodLength", {

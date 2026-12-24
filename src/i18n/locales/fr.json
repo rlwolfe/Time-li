@@ -139,6 +139,10 @@
     },
     "languageRestartTitle": "Redémarrer pour appliquer le sens de lecture ?",
     "languageRestartBody": "Fermez puis rouvrez Time-li pour appliquer le sens de lecture de cette langue.",
+    "aboutPrivacy": "À propos et confidentialité",
+    "privacyLocal": "Pas de compte, de serveur ni d’analytique. Tous les calculs sont effectués sur cet appareil.",
+    "privacyNetwork": "Cette version n’effectue aucune requête réseau.",
+    "feedbackContact": "Contact pour les commentaires",
     "theme": {
       "system": "Système",
       "light": "Clair",

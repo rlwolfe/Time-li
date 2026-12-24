@@ -19,6 +19,7 @@ import {
   updateWheelDate,
   wheelYears,
 } from "../../ui-logic/wheelDate.ts";
+import { formatCalendarMonthName } from "../../ui-logic/dateFormatting.ts";
 import { useAppColors } from "../theme.ts";
 
 const ROW_HEIGHT = 44;
@@ -58,13 +59,6 @@ export function WheelDatePicker({
     { length: daysInMonth(year, month) },
     (_, index) => index + 1,
   );
-  const formatMonth = (monthNumber: number) =>
-    new Intl.DateTimeFormat(locale, {
-      month: "long",
-      calendar: "gregory",
-      timeZone: "UTC",
-    }).format(new Date(Date.UTC(2020, monthNumber - 1, 15)));
-
   return (
     <View
       style={[
@@ -90,7 +84,7 @@ export function WheelDatePicker({
           onChange={(nextMonth) =>
             setDraft((current) => updateWheelDate(current, "month", nextMonth))
           }
-          formatValue={formatMonth}
+          formatValue={(monthNumber) => formatCalendarMonthName(monthNumber, locale)}
         />
         <WheelColumn
           label={yearLabel}

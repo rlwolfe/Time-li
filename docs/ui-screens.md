@@ -55,7 +55,7 @@ There is **no "today's status" card.**
 
 **Standing rule [AGREED, 2026-12-23]:** First-run setup and Preferences use the same shared Mikva toggle and Tradition controls, so their appearance and behavior cannot drift. The Tradition row appears immediately below the toggle only when Mikva mode is on.
 
-**Preferences implementation status [AGREED, 2026-12-24]:** Preferences is opened from the calendar header. Steps 1 and 2 implement the screen shell, shared Mikva controls, and saved language selection (System default, English, Français, Русский, עברית). Language applies before startup navigation; a Hebrew/non-Hebrew direction change prompts for a normal app restart. About and privacy, and Delete all data remain subsequent approved steps. Hebrew uses logical start/end layout and mirrored directional controls.
+**Preferences implementation status [AGREED, 2026-12-24]:** Preferences is opened from the calendar header. Steps 1–3 implement the screen shell, shared Mikva controls, saved language selection (System default, English, Français, Русский, עברית), and About/privacy. Language applies before startup navigation; a Hebrew/non-Hebrew direction change prompts for a normal app restart. Delete all data remains a subsequent approved step. Hebrew uses logical start/end layout and mirrored directional controls.
 
 **General**
 - Pregnancy Mode (toggle; pauses predictions and all reminders, spec 18)
@@ -79,9 +79,9 @@ There is **no "today's status" card.**
 - Type (none, pill, patch, ring, IUD, implant, injection).
 - Calculate Period Based on Birth Control (toggle; pill, patch and ring only). When on, **Days After Birth Control Stop** appears (default **2**, editable).
 
-**About**
-- Language, Send Feedback ("Report bugs or suggest features"), and **Buy the Developer a Coffee** ("Support future updates and development"), which opens buymeacoffee.com/rabr in the browser.
-- [ASSUMED] Still to place near these: theme, location, replay tutorial, the disclaimer, the halachic disclaimer (Mikva mode only, with the yoatzot.org link) and the "Your data" explanation, grouped around Feedback (spec 27).
+**About and privacy [AGREED, 2026-12-24]**
+- State that the app has no account, backend or analytics, that calculations run on the device, and that the current version makes no network requests.
+- Show the feedback contact from `src/config.ts` as selectable text, including its current placeholder. Do not add an external link or describe unimplemented network behavior.
 
 ## Other screens (not in the screenshots)
 

@@ -139,6 +139,10 @@
     },
     "languageRestartTitle": "Restart to apply layout direction?",
     "languageRestartBody": "Close and reopen Time-li to apply this language's layout direction.",
+    "aboutPrivacy": "About and privacy",
+    "privacyLocal": "No account, backend or analytics. All calculations run on this device.",
+    "privacyNetwork": "This version makes no network requests.",
+    "feedbackContact": "Feedback contact",
     "theme": {
       "system": "System",
       "light": "Light",
