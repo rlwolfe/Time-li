@@ -9,7 +9,7 @@ The screen reached from the top-right menu is called **Preferences**. Where the 
 - **Pink = period, blue = Mikva, purple = ovulation, soft grey = clean days.**
 - **Filled circle = recorded (actual). Outlined circle = predicted.**
 - The **selected day** has a rounded black square outline. It is the default date when the Add Period dialog opens.
-- With "Enable Hebrew Dates" on, each day shows its Hebrew date below the Gregorian number, the month header shows the Hebrew month or months, and the cards show the Hebrew date. With it off (screenshot 5) only Gregorian dates are shown. **There is no fully Hebrew calendar view.**
+- With "Enable Hebrew Dates" on, each day shows its Hebrew date below the Gregorian number and the month header shows the Hebrew month or months. Card dates remain localized Gregorian day and month only, with no year. With it off (screenshot 5) only Gregorian dates are shown. **There is no fully Hebrew calendar view.**
 - [ASSUMED] Dark mode uses the same hues adjusted for contrast. Filled versus outlined, not color alone, carries the meaning.
 
 ## Main screen (screenshots 1, 2 and 5)
@@ -17,19 +17,23 @@ The screen reached from the top-right menu is called **Preferences**. Where the 
 **Header:** a sunset icon on the left (opens the sunset flow, which asks which location to use), the title "Time-li" in the middle, and a menu icon on the right that opens Preferences.
 
 **Cards (display only, no tap action):**
-1. **Next Period** (pink): date of the next predicted start (Hebrew and Gregorian when Hebrew dates are on). When the period is current it shows the **day number** instead of the date (for example "Day 3"). During pregnancy mode it becomes **Last Period** and keeps the pre-pregnancy start date.
+1. **Next Period** (pink): predicted start date, with the predicted length below it. It says “Today” when the predicted start is today and “past the scheduled date” when it is in the past. With no periods it says “Add a period to see predictions”. When Track all has not established a Veset, it shows the earliest candidate whose displayed onah day is today or later; a same-day tie favors the Day onah. If all candidates have passed, it shows the latest candidate with “past the scheduled date”. During an ongoing pregnancy it becomes **Last period** and keeps the latest period start from before pregnancy began (or the latest period start if there is none before it). It is hidden while predictions are paused awaiting a new period. Dates on all cards in this row show day and month only, localized with the Gregorian calendar. [AGREED, 2026-12-24]
 2. **Predicted Mikva** (one blue card, Mikva mode only; header stays “Predicted Mikva”) [AGREED, 2026-12-23]:
    - Before clean days begin, show the predicted Mikva date large with nothing beneath it.
    - During clean days, keep the predicted Mikva date large and show a smaller grey localized “Clean day N of 7” line beneath it.
    - On the confirmed Mikva day, show “Tonight” large and “7 of 7” smaller and grey.
    - Keep the card blue in every state; it never switches to white and its header does not change. Period dates and Hefsek restarts drive these values.
    - Preserve unconfirmed “Tonight” without a count when its predicted Mikva date is today, and preserve the current calculated-date display on the day after Mikva.
-3. **Fertile Window**, **below the two cards**, only when ovulation tracking is on: the ovulation day in large type and the window range smaller below it.
+The Next Period/Last period/Next possible Veset card sits beside Predicted Mikva in one row. With Mikva mode off, the pink card uses the full row. The half-width cards use compact date-only formatting, reduced internal padding and fitting text so translated titles/dates stay within their card. [AGREED, 2026-12-24]
+
+[ASSUMED] The period card uses a light rose fill and period-colored outline, with a darker rose fill in dark mode.
+
+3. **Fertile Window**, **below the card row**, only when ovulation tracking is on: the ovulation day in large type and the window range smaller below it.
 
 There is **no "today's status" card.**
 
 **Calendar:** previous and next month arrows, the month name (with the Hebrew months below it when Hebrew dates are on), and a calendar icon showing today's date number that jumps back to today. Sunday is the first column.
-- Period days: filled pink when recorded, outlined pink when predicted (a predicted period shows its whole predicted length).
+- Period days: filled pink when recorded, outlined pink when predicted (a predicted period shows its whole predicted length, including past dates). A recorded or assumed period mark takes priority over a predicted mark.
 - Clean days: **soft grey filled circles**. They are never predicted: they appear at once, on their expected days, when she marks the period as ended, and count as recorded with nothing to confirm. After "Hefsek on this day (restart clean days)" the tapped day is the new Hefsek day, the clean days show for the 7 days after it, and earlier marks since the end of the period are removed.
 - Mikva date: filled blue when recorded, outlined blue when predicted.
 - Ovulation: purple, outlined when predicted. The fertile window is a soft purple band. [ASSUMED]

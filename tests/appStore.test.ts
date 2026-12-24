@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
-import type { PeriodRecord } from "../src/engine/types.ts";
+import { addDays, parseCalendarDate as d } from "../src/engine/calendarDate.ts";
+import { calendarDateFromHebrew } from "../src/engine/hebrewCalendar.ts";
+import type { AppData, PeriodRecord } from "../src/engine/types.ts";
 import { createAppStore } from "../src/state/createAppStore.ts";
 import { emptyAppData } from "../src/storage/defaults.ts";
 import {
@@ -56,6 +57,48 @@ class PausedWriteKeyValueStore extends MemoryKeyValueStore {
   releaseWrites(): void {
     this.resumeWrites();
   }
+}
+
+class CountingRepository extends JsonRepository {
+  saveCalls = 0;
+
+  override async save(data: AppData): Promise<void> {
+    this.saveCalls += 1;
+    await super.save(data);
+  }
+}
+
+function periodRecord(id: string, start: ReturnType<typeof d>): PeriodRecord {
+  return {
+    id,
+    start,
+    end: addDays(start, 4),
+    endConfirmed: true,
+    startedAtNight: false,
+    timezoneId: "UTC",
+    flow: [],
+  };
+}
+
+function vesetHistory(
+  count: number,
+  mikvahMode = true,
+  vesetSelection: AppData["settings"]["vesetSelection"] = "trackAll",
+): AppData {
+  const starts = [
+    calendarDateFromHebrew(5779, "Elul", 1),
+    calendarDateFromHebrew(5780, "Tishrei", 1),
+    calendarDateFromHebrew(5780, "Cheshvan", 1),
+    calendarDateFromHebrew(5780, "Kislev", 1),
+    calendarDateFromHebrew(5780, "Tevet", 1),
+  ];
+  const data = emptyAppData();
+  data.settings.mikvahMode = mikvahMode;
+  data.settings.vesetSelection = vesetSelection;
+  data.periods = starts
+    .slice(0, count)
+    .map((start, index) => periodRecord(`p${index + 1}`, start));
+  return data;
 }
 
 test("a pristine install reaches setup without a failed-read notice", async () => {
@@ -211,6 +254,66 @@ test("Mikva preference changes persist without changing periods or Veset selecti
   assert.equal(store.getState().data?.settings.mikvahMode, false);
   assert.equal(store.getState().data?.settings.vesetSelection, "haflaga");
   assert.deepEqual(store.getState().data?.periods, originalPeriods);
+});
+
+test("a new Track-all period evaluates and persists the established Veset in one save", async () => {
+  const keyValueStore = new MemoryKeyValueStore();
+  keyValueStore.items.set(DATA_KEY, JSON.stringify(vesetHistory(3)));
+  const repository = new CountingRepository(keyValueStore);
+  const store = createAppStore(repository);
+  await store.getState().load();
+
+  const added = await store
+    .getState()
+    .savePeriod(
+      periodRecord("p4", calendarDateFromHebrew(5780, "Kislev", 1)),
+      d("2021-01-01"),
+    );
+
+  assert.deepEqual(added, { ok: true });
+  assert.equal(repository.saveCalls, 1);
+  assert.equal(store.getState().data?.settings.vesetSelection, "chodesh");
+  const persisted = JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null");
+  assert.equal(persisted.settings.vesetSelection, "chodesh");
+  assert.ok(persisted.periods.some((savedPeriod: PeriodRecord) => savedPeriod.id === "p4"));
+});
+
+test("automatic Veset evaluation is skipped for edits, deletes, manual selection, and Mikva off", async () => {
+  const today = d("2021-01-01");
+
+  const editData = vesetHistory(4);
+  const editStorage = new MemoryKeyValueStore();
+  editStorage.items.set(DATA_KEY, JSON.stringify(editData));
+  const loadedEditStore = createAppStore(new JsonRepository(editStorage));
+  await loadedEditStore.getState().load();
+  const edited = editData.periods[3]!;
+  await loadedEditStore
+    .getState()
+    .savePeriod({ ...edited, end: addDays(edited.end, 1) }, today);
+  assert.equal(loadedEditStore.getState().data?.settings.vesetSelection, "trackAll");
+
+  const deleteStorage = new MemoryKeyValueStore();
+  deleteStorage.items.set(DATA_KEY, JSON.stringify(vesetHistory(5)));
+  const deleteStore = createAppStore(new JsonRepository(deleteStorage));
+  await deleteStore.getState().load();
+  await deleteStore.getState().deletePeriod("p5");
+  assert.equal(deleteStore.getState().data?.settings.vesetSelection, "trackAll");
+
+  for (const data of [
+    vesetHistory(3, true, "beinonit"),
+    vesetHistory(3, false, "trackAll"),
+  ]) {
+    const storage = new MemoryKeyValueStore();
+    storage.items.set(DATA_KEY, JSON.stringify(data));
+    const store = createAppStore(new JsonRepository(storage));
+    await store.getState().load();
+    const added = periodRecord("p4", calendarDateFromHebrew(5780, "Kislev", 1));
+    await store.getState().savePeriod(added, today);
+    assert.equal(
+      store.getState().data?.settings.vesetSelection,
+      data.settings.vesetSelection,
+    );
+  }
 });
 
 test("language preference changes persist immediately and preserve other data", async () => {

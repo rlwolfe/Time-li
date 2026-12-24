@@ -106,6 +106,7 @@ export function MonthCalendar({
                 inMonth={cell.inMonth}
                 selected={selectedDate === cell.date}
                 periodMark={marks.get(cell.date)?.period ?? null}
+                predictedPeriod={marks.get(cell.date)?.predictedPeriod ?? false}
                 cleanDayNumber={marks.get(cell.date)?.cleanDayNumber ?? null}
                 mikvaMark={marks.get(cell.date)?.mikva ?? null}
                 onPress={() => onSelectDate(cell.date)}

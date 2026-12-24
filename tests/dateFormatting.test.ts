@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
 import {
   formatCalendarDate,
+  formatCardDate,
   formatCalendarMonth,
   formatCalendarMonthName,
 } from "../src/ui-logic/dateFormatting.ts";
@@ -64,4 +65,20 @@ test("formats all Hebrew Gregorian months and localized dates", () => {
   assert.doesNotMatch(monthNames.join(" "), /[a-z]/i);
   assert.equal(formatCalendarMonth(d("2026-12-01"), "he"), "דצמבר 2026");
   assert.equal(formatCalendarDate(d("2026-12-24"), "he"), "24 בדצמ׳ 2026");
+});
+
+test("card dates are localized Gregorian day and month without a year", () => {
+  const date = d("2026-12-24");
+  const formatted = ["en", "fr", "ru", "he"].map((locale) =>
+    formatCardDate(date, locale),
+  );
+
+  assert.match(formatted[0] ?? "", /Dec/);
+  assert.match(formatted[1] ?? "", /déc/i);
+  assert.match(formatted[2] ?? "", /дек/i);
+  assert.match(formatted[3] ?? "", /דצמ/);
+  for (const value of formatted) {
+    assert.match(value, /24/);
+    assert.doesNotMatch(value, /2026/);
+  }
 });

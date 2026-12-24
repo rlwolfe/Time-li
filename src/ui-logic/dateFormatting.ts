@@ -9,6 +9,16 @@ export function formatCalendarDate(date: CalendarDate, locale: string): string {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+export function formatCardDate(date: CalendarDate, locale: string): string {
+  const { year, month, day } = toParts(date);
+  return new Intl.DateTimeFormat(locale, {
+    calendar: "gregory",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
 export function formatCalendarMonth(
   monthDate: CalendarDate,
   locale: string,

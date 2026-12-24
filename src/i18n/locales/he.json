@@ -27,6 +27,7 @@
     "periodLength_other": "{{count}} ימים",
     "periodDay": "יום במחזור",
     "assumedPeriodDay": "יום משוער במחזור",
+    "predictedPeriodDay": "יום מחזור חזוי",
     "cleanDayAccessibility": "יום נקי {{count}} מתוך 7",
     "mikvaDay": "יום המקווה",
     "predictedMikvaDay": "יום המקווה המשוער",
@@ -112,6 +113,15 @@
     "saveFailed": "השינוי עדיין לא נשמר והוא נשאר זמנית במפגש הזה. נסי לשמור שוב לפני היציאה.",
     "retry": "ניסיון שמירה מחדש",
     "saving": "שומרת…"
+  },
+  "nextPeriod": {
+    "title": "המחזור הבא",
+    "lastPeriod": "המחזור האחרון",
+    "nextPossibleVeset": "וסת אפשרי הבא",
+    "addPeriodPrompt": "הוסיפי מחזור כדי לראות תחזיות",
+    "pastScheduledDate": "אחרי התאריך המתוכנן",
+    "eve": "ערב",
+    "day": "יום"
   },
   "mikva": {
     "cardTitle": "תאריך מקווה משוער",

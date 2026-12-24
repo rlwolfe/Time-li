@@ -5,6 +5,7 @@ import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
 import type { PeriodRecord } from "../src/engine/types.ts";
 import { emptyAppData } from "../src/storage/defaults.ts";
 import { mapDayMarks } from "../src/ui-logic/dayMarks.ts";
+import type { NextPeriodCardState } from "../src/ui-logic/nextPeriodCard.ts";
 
 function period(id: string, start: string, end: string, endConfirmed: boolean): PeriodRecord {
   return {
@@ -208,4 +209,94 @@ test("a later period interrupts earlier clean days and their Mikva marker", () =
     state: "recorded",
     periodId: "p2",
   });
+});
+
+test("predicted period marks cover the predicted length, including past dates", () => {
+  const state: NextPeriodCardState = {
+    kind: "predicted",
+    start: d("2026-11-10"),
+    lengthDays: 3,
+    dateStatus: "past",
+  };
+  const marks = mapDayMarks(
+    emptyAppData(),
+    [d("2026-11-09"), d("2026-11-10"), d("2026-11-11"), d("2026-11-12")],
+    d("2026-11-20"),
+    state,
+  );
+
+  assert.equal(marks.get(d("2026-11-09"))?.predictedPeriod, false);
+  assert.equal(marks.get(d("2026-11-10"))?.predictedPeriod, true);
+  assert.equal(marks.get(d("2026-11-11"))?.predictedPeriod, true);
+  assert.equal(marks.get(d("2026-11-12"))?.predictedPeriod, true);
+  assert.equal(marks.get(d("2026-11-12"))?.period, null);
+});
+
+test("recorded and assumed period marks take priority over predicted marks", () => {
+  const data = emptyAppData();
+  data.periods.push(
+    period("recorded", "2026-11-06", "2026-11-10", true),
+    period("assumed", "2026-11-11", "2026-11-12", false),
+  );
+  const state: NextPeriodCardState = {
+    kind: "predicted",
+    start: d("2026-11-10"),
+    lengthDays: 3,
+    dateStatus: "future",
+  };
+  const marks = mapDayMarks(
+    data,
+    [d("2026-11-10"), d("2026-11-11"), d("2026-11-12")],
+    d("2026-11-10"),
+    state,
+  );
+
+  assert.equal(marks.get(d("2026-11-10"))?.period?.state, "recorded");
+  assert.equal(marks.get(d("2026-11-10"))?.predictedPeriod, false);
+  assert.equal(marks.get(d("2026-11-11"))?.period?.state, "assumed");
+  assert.equal(marks.get(d("2026-11-11"))?.predictedPeriod, false);
+  assert.equal(marks.get(d("2026-11-12"))?.period?.state, "assumed");
+  assert.equal(marks.get(d("2026-11-12"))?.predictedPeriod, false);
+});
+
+test("recorded clean-day and Mikva marks take priority over a predicted period", () => {
+  const data = emptyAppData();
+  data.settings.mikvahMode = true;
+  data.periods.push(period("p1", "2026-11-07", "2026-11-11", true));
+  const state: NextPeriodCardState = {
+    kind: "predicted",
+    start: d("2026-11-17"),
+    lengthDays: 2,
+    dateStatus: "future",
+  };
+  const marks = mapDayMarks(
+    data,
+    [d("2026-11-17"), d("2026-11-18")],
+    d("2026-11-14"),
+    state,
+  );
+
+  assert.equal(marks.get(d("2026-11-17"))?.cleanDayNumber, 6);
+  assert.equal(marks.get(d("2026-11-17"))?.predictedPeriod, false);
+  assert.equal(marks.get(d("2026-11-18"))?.mikva?.state, "recorded");
+  assert.equal(marks.get(d("2026-11-18"))?.predictedPeriod, false);
+});
+
+test("empty, Last period, Next possible Veset and paused states have no predicted marks", () => {
+  const states: (NextPeriodCardState | null)[] = [
+    { kind: "none" },
+    { kind: "lastPeriod", start: d("2026-11-10") },
+    { kind: "nextVeset", date: d("2026-11-10"), onah: "day", dateStatus: "future" },
+    null,
+  ];
+  for (const state of states) {
+    const marks = mapDayMarks(
+      emptyAppData(),
+      [d("2026-11-10"), d("2026-11-11")],
+      d("2026-11-01"),
+      state,
+    );
+    assert.equal(marks.get(d("2026-11-10"))?.predictedPeriod, false);
+    assert.equal(marks.get(d("2026-11-11"))?.predictedPeriod, false);
+  }
 });

@@ -27,6 +27,7 @@
     "periodLength_other": "{{count}} jours",
     "periodDay": "Jour de règles",
     "assumedPeriodDay": "Jour de règles supposé",
+    "predictedPeriodDay": "Jour de règles prévu",
     "cleanDayAccessibility": "Jour propre {{count}} sur 7",
     "mikvaDay": "Jour du Mikva",
     "predictedMikvaDay": "Jour prévu du Mikva",
@@ -112,6 +113,15 @@
     "saveFailed": "La modification n'a pas été enregistrée. Elle reste dans cette session ; réessayez avant de partir.",
     "retry": "Réessayer l'enregistrement",
     "saving": "Enregistrement…"
+  },
+  "nextPeriod": {
+    "title": "Prochaines règles",
+    "lastPeriod": "Dernières règles",
+    "nextPossibleVeset": "Prochain véset possible",
+    "addPeriodPrompt": "Ajoutez des règles pour voir les prévisions",
+    "pastScheduledDate": "après la date prévue",
+    "eve": "Veille",
+    "day": "Jour"
   },
   "mikva": {
     "cardTitle": "Mikva prévu",

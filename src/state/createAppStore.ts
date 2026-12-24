@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 
 import type { CalendarDate } from "../engine/calendarDate.ts";
+import { createHebrewCalendar } from "../engine/hebrewCalendar.ts";
 import {
   deletePeriod as engineDeletePeriod,
   savePeriod as engineSavePeriod,
@@ -17,6 +18,10 @@ import type {
   Settings,
   Tradition,
 } from "../engine/types.ts";
+import {
+  applyEstablishedVesetDecision,
+  evaluateAppVeset,
+} from "../engine/veset.ts";
 import type { ValidationError } from "../engine/validation.ts";
 import {
   JsonRepository,
@@ -342,11 +347,21 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
         if (status !== "ready" || data === null) {
           return { ok: false, reason: "notReady" };
         }
+        const isNewPeriod = !data.periods.some((existing) => existing.id === period.id);
         const result = engineSavePeriod(data, period, today);
         if (!result.ok) {
           return { ok: false, reason: "validation", errors: result.errors };
         }
-        return commit(result.data);
+        const nextData =
+          isNewPeriod &&
+          result.data.settings.mikvahMode &&
+          result.data.settings.vesetSelection === "trackAll"
+            ? applyEstablishedVesetDecision(
+                result.data,
+                evaluateAppVeset(result.data, createHebrewCalendar()),
+              )
+            : result.data;
+        return commit(nextData);
       },
 
       deletePeriod: async (periodId) => {

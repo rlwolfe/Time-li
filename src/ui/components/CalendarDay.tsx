@@ -10,6 +10,7 @@ export function CalendarDay({
   inMonth,
   selected,
   periodMark,
+  predictedPeriod,
   cleanDayNumber,
   mikvaMark,
   onPress,
@@ -18,6 +19,7 @@ export function CalendarDay({
   inMonth: boolean;
   selected: boolean;
   periodMark: PeriodDayMark | null;
+  predictedPeriod: boolean;
   cleanDayNumber: number | null;
   mikvaMark: MikvaDayMark | null;
   onPress: () => void;
@@ -25,15 +27,24 @@ export function CalendarDay({
   const { t } = useTranslation();
   const colors = useAppColors();
   const day = Number(date.slice(8, 10));
-  const markLabel = mikvaMark !== null
-    ? t(mikvaMark.state === "recorded" ? "calendar.mikvaDay" : "calendar.predictedMikvaDay")
-    : cleanDayNumber !== null
-      ? t("calendar.cleanDayAccessibility", { count: cleanDayNumber })
-      : periodMark === null
-        ? ""
-        : periodMark.state === "recorded"
-          ? t("calendar.periodDay")
-          : t("calendar.assumedPeriodDay");
+  const markLabel =
+    periodMark !== null
+      ? t(
+          periodMark.state === "recorded"
+            ? "calendar.periodDay"
+            : "calendar.assumedPeriodDay",
+        )
+      : predictedPeriod
+        ? t("calendar.predictedPeriodDay")
+        : mikvaMark !== null
+          ? t(
+              mikvaMark.state === "recorded"
+                ? "calendar.mikvaDay"
+                : "calendar.predictedMikvaDay",
+            )
+          : cleanDayNumber !== null
+            ? t("calendar.cleanDayAccessibility", { count: cleanDayNumber })
+            : "";
   const hasFilledMark =
     periodMark?.state === "recorded" || mikvaMark?.state === "recorded";
 
@@ -63,6 +74,10 @@ export function CalendarDay({
           mikvaMark?.state === "recorded" && { backgroundColor: colors.mikvah },
           mikvaMark?.state === "predicted" && {
             borderColor: colors.mikvah,
+            borderWidth: 2,
+          },
+          predictedPeriod && {
+            borderColor: colors.period,
             borderWidth: 2,
           },
         ]}

@@ -27,6 +27,7 @@
     "periodLength_other": "{{count}} days",
     "periodDay": "Period day",
     "assumedPeriodDay": "Assumed period day",
+    "predictedPeriodDay": "Predicted period day",
     "cleanDayAccessibility": "Clean day {{count}} of 7",
     "mikvaDay": "Mikva day",
     "predictedMikvaDay": "Predicted Mikva day",
@@ -112,6 +113,15 @@
     "saveFailed": "The change has not been saved. It remains in this session; retry saving before leaving.",
     "retry": "Retry saving",
     "saving": "Saving…"
+  },
+  "nextPeriod": {
+    "title": "Next Period",
+    "lastPeriod": "Last period",
+    "nextPossibleVeset": "Next possible Veset",
+    "addPeriodPrompt": "Add a period to see predictions",
+    "pastScheduledDate": "past the scheduled date",
+    "eve": "Eve",
+    "day": "Day"
   },
   "mikva": {
     "cardTitle": "Predicted Mikva",

@@ -23,8 +23,10 @@ import { minimumDaysForSettings } from "../engine/periodDuration.ts";
 import { appStore, useAppStore } from "../state/appStore.ts";
 import { buildCalendarGrid } from "../ui-logic/calendarGrid.ts";
 import { mapDayMarks } from "../ui-logic/dayMarks.ts";
+import { getNextPeriodCardState } from "../ui-logic/nextPeriodCard.ts";
 import { MonthCalendar } from "../ui/components/MonthCalendar.tsx";
 import { MikvaCard } from "../ui/components/MikvaCard.tsx";
+import { NextPeriodCard } from "../ui/components/NextPeriodCard.tsx";
 import { PeriodHistory } from "../ui/components/PeriodHistory.tsx";
 import { getMikvaCardState } from "../ui-logic/mikvaCard.ts";
 import { useAppColors } from "../ui/theme.ts";
@@ -59,9 +61,16 @@ export default function CalendarScreen() {
     () => buildCalendarGrid(month).map((cell) => cell.date),
     [month],
   );
+  const nextPeriodCardState = useMemo(
+    () => (data === null ? null : getNextPeriodCardState(data, today)),
+    [data, today],
+  );
   const marks = useMemo(
-    () => (data === null ? new Map() : mapDayMarks(data, visibleDates, today)),
-    [data, today, visibleDates],
+    () =>
+      data === null
+        ? new Map()
+        : mapDayMarks(data, visibleDates, today, nextPeriodCardState),
+    [data, nextPeriodCardState, today, visibleDates],
   );
   const periods = useMemo(
     () =>
@@ -175,7 +184,14 @@ export default function CalendarScreen() {
             </Pressable>
           </View>
         )}
-        {mikvaCardState !== null && <MikvaCard state={mikvaCardState} />}
+        {(nextPeriodCardState !== null || mikvaCardState !== null) && (
+          <View style={styles.cardRow}>
+            {nextPeriodCardState !== null && (
+              <NextPeriodCard state={nextPeriodCardState} />
+            )}
+            {mikvaCardState !== null && <MikvaCard state={mikvaCardState} />}
+          </View>
+        )}
         <MonthCalendar
           month={month}
           selectedDate={selectedDate}
@@ -215,6 +231,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   loading: { alignItems: "center", gap: 12, justifyContent: "center" },
   content: { gap: 16, paddingHorizontal: 16, paddingBottom: 28 },
+  cardRow: { alignItems: "stretch", flexDirection: "row", gap: 12 },
   appName: { alignSelf: "center", fontSize: 24, fontWeight: "500", paddingVertical: 8 },
   header: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   headerButton: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },

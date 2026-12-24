@@ -1,7 +1,12 @@
-import { compareDates, type CalendarDate } from "../engine/calendarDate.ts";
+import {
+  compareDates,
+  daysBetween,
+  type CalendarDate,
+} from "../engine/calendarDate.ts";
 import { planMikvahForHistory } from "../engine/mikvah.ts";
 import { minimumDaysForSettings } from "../engine/periodDuration.ts";
 import type { AppData, PeriodRecord } from "../engine/types.ts";
+import type { NextPeriodCardState } from "./nextPeriodCard.ts";
 import { periodForDisplay } from "./periodDisplay.ts";
 
 export interface PeriodDayMark {
@@ -16,13 +21,20 @@ export interface MikvaDayMark {
 
 export interface DayMarks {
   period: PeriodDayMark | null;
+  predictedPeriod: boolean;
   cleanDayNumber: number | null;
   cleanDayPeriodId: string | null;
   mikva: MikvaDayMark | null;
 }
 
 function emptyMarks(): DayMarks {
-  return { period: null, cleanDayNumber: null, cleanDayPeriodId: null, mikva: null };
+  return {
+    period: null,
+    predictedPeriod: false,
+    cleanDayNumber: null,
+    cleanDayPeriodId: null,
+    mikva: null,
+  };
 }
 
 function stateForPeriodDay(period: PeriodRecord, day: CalendarDate, today: CalendarDate): PeriodDayMark {
@@ -37,6 +49,7 @@ export function mapDayMarks(
   data: AppData,
   dates: readonly CalendarDate[],
   today: CalendarDate,
+  nextPeriod: NextPeriodCardState | null = null,
 ): Map<CalendarDate, DayMarks> {
   const marks = new Map(dates.map((date) => [date, emptyMarks()]));
   const displayPeriods = data.periods.map((period) => periodForDisplay(data, period));
@@ -54,25 +67,42 @@ export function mapDayMarks(
     }
   }
 
-  if (!data.settings.mikvahMode) return marks;
+  if (data.settings.mikvahMode) {
+    const minimumDays = minimumDaysForSettings(data.settings);
+    for (const period of displayPeriods) {
+      const plan = planMikvahForHistory(period, displayPeriods, minimumDays);
+      plan.cleanDays.forEach((date, index) => {
+        const dayMarks = marks.get(date);
+        if (dayMarks === undefined || dayMarks.period !== null) return;
+        dayMarks.cleanDayNumber = index + 1;
+        dayMarks.cleanDayPeriodId = period.id;
+      });
 
-  const minimumDays = minimumDaysForSettings(data.settings);
-  for (const period of displayPeriods) {
-    const plan = planMikvahForHistory(period, displayPeriods, minimumDays);
-    plan.cleanDays.forEach((date, index) => {
+      if (plan.mikvahActive) {
+        const mikvaMarks = marks.get(plan.mikvah);
+        if (mikvaMarks !== undefined) {
+          mikvaMarks.mikva = {
+            state: period.endConfirmed ? "recorded" : "predicted",
+            periodId: period.id,
+          };
+        }
+      }
+    }
+  }
+
+  if (nextPeriod?.kind === "predicted") {
+    for (const date of dates) {
+      const offset = daysBetween(nextPeriod.start, date);
       const dayMarks = marks.get(date);
-      if (dayMarks === undefined || dayMarks.period !== null) return;
-      dayMarks.cleanDayNumber = index + 1;
-      dayMarks.cleanDayPeriodId = period.id;
-    });
-
-    if (plan.mikvahActive) {
-      const mikvaMarks = marks.get(plan.mikvah);
-      if (mikvaMarks !== undefined) {
-        mikvaMarks.mikva = {
-          state: period.endConfirmed ? "recorded" : "predicted",
-          periodId: period.id,
-        };
+      if (
+        offset >= 0 &&
+        offset < nextPeriod.lengthDays &&
+        dayMarks !== undefined &&
+        dayMarks.period === null &&
+        dayMarks.cleanDayNumber === null &&
+        dayMarks.mikva?.state !== "recorded"
+      ) {
+        dayMarks.predictedPeriod = true;
       }
     }
   }
