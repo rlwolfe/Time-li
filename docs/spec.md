@@ -67,6 +67,7 @@ Concise, accurate documentation of important logic. Calculation rules live in ce
 ### 9.2 Assumed duration [AGREED]
 - Mikvah mode off: assume 5 days when there are no confirmed periods. Otherwise use the average duration of the last up to three confirmed periods, counting both the start and end day; ignore unconfirmed periods. With one confirmed period, use its duration; with two, use their average. Round to the nearest whole day, with an exact `.5` rounded down. Examples: durations 5 and 6 give 5; 4, 4 and 5 give 4; 4, 5 and 5 give 5. [AGREED, 2026-12-23]
 - Mikvah mode on: the assumed (and predicted) period length is the selected minimum days: **Ashkenazi 5, Sephardi 4, or Custom 1 to 7**. The choice is set in first-run setup and follows the selected setting if changed later. For Custom, the whole-number picker starts at 1 [AGREED]. The average is not used. Assumed and confirmed ends are distinguishable. Period duration and the minimum waiting days are separate concepts. The period's last day for calculation is the confirmed end if present, otherwise the assumed one.
+- [AGREED, 2026-12-24] Changing Mikvah mode or tradition in Preferences updates the effective assumed end and outlined days for the most recent unconfirmed period only. Older unconfirmed periods retain their stored end. This display derivation does not rewrite period records or change `vesetSelection`.
 
 ### 9.3 Editing and deleting [AGREED]
 Editing a historical period recalculates dependent predictions; manual overrides are kept where possible. Deleting needs confirmation and recalculates. Periods never entered are never created automatically as missed.
@@ -282,12 +283,14 @@ The layout follows the owner's reference screenshots (`docs/reference/`, describ
 - Tapping a day that is not a period opens a small dialog with **Add Period**, **Add Note** and **Log Spotting/Bleeding**. Tapping a clean day offers "Hefsek on this day (restart clean days)".
 - A Period History list on the main screen (toggle "Show List View on Main Screen") shows the last three period start dates and their lengths in days.
 - Preferences is dynamic: a sub-option appears only when its main toggle is on.
+- [AGREED, 2026-12-24] Preferences is reachable from the calendar header and shares the first-run `MikvaSettingsControls`. The Mikva toggle and Tradition changes save immediately and never call Veset evaluation or change stored periods or `vesetSelection`. When Mikvah mode is off, the card and Mikvah/clean-day marks are hidden while period marks and period entry remain available.
 
 ## 23. Onboarding and tutorial [AGREED]
 
 **First-run setup comes first, then the tutorial**, so the tutorial can appear in the user's language and reflect whether Mikvah mode is on. The tutorial is skippable and can be reopened from Settings. Setup covers language, Mikvah mode and tradition, birth control, location (optional) and previous periods (optional).
 
-First-run Mikva controls use the same shared toggle and Tradition controls as Preferences: the Tradition row appears immediately below the toggle only when Mikva mode is on. Do not build the Preferences screen as part of this change. [AGREED, 2026-12-23]
+First-run Mikva controls use the same shared toggle and Tradition controls as Preferences: the Tradition row appears immediately below the toggle only when Mikva mode is on. [AGREED, 2026-12-23]
+[AGREED, 2026-12-24] Preferences implementation is staged: the first step adds the calendar entry and shared Mikva controls; language, About/privacy, and Delete all data follow as separately verified steps.
 
 ## 24. Date and keyboard behavior [AGREED, 2026-12-23]
 

@@ -8,6 +8,7 @@
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "returnToToday": "Return to today",
+    "openPreferences": "Open Preferences",
     "weekday": {
       "sun": "Su",
       "mon": "Mo",
@@ -82,6 +83,7 @@
     "done": "Done",
     "delete": "Delete",
     "ok": "OK",
+    "back": "Back",
     "logSpottingBleeding": "Log spotting/bleeding",
     "restartCleanDays": "Hefsek on this day (restart clean days)",
     "skipPeriod": "Skip Period",
@@ -125,7 +127,8 @@
     }
   },
   "settings": {
-    "title": "Settings",
+    "title": "Preferences",
+    "saveError": "Your preferences could not be saved.",
     "language": "Language",
     "theme": {
       "system": "System",

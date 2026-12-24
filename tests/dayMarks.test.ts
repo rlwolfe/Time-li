@@ -125,6 +125,36 @@ test("unconfirmed periods show only an outlined predicted Mikva marker", () => {
   });
 });
 
+test("only the latest unconfirmed period changes display end with Mikva settings", () => {
+  const data = emptyAppData();
+  const older = period("p1", "2026-10-01", "2026-10-08", false);
+  const latest = period("p2", "2026-11-07", "2026-11-11", false);
+  data.periods.push(older, latest);
+  data.settings.mikvahMode = true;
+  data.settings.tradition = "sephardi";
+  const dates = [
+    d("2026-10-08"),
+    d("2026-10-09"),
+    d("2026-11-10"),
+    d("2026-11-11"),
+  ];
+
+  const marks = mapDayMarks(data, dates, d("2026-09-01"));
+
+  assert.deepEqual(marks.get(d("2026-10-08"))?.period, {
+    state: "assumed",
+    periodId: "p1",
+  });
+  assert.equal(marks.get(d("2026-10-09"))?.period, null);
+  assert.deepEqual(marks.get(d("2026-11-10"))?.period, {
+    state: "assumed",
+    periodId: "p2",
+  });
+  assert.equal(marks.get(d("2026-11-11"))?.period, null);
+  assert.equal(older.end, d("2026-10-08"));
+  assert.equal(latest.end, d("2026-11-11"));
+});
+
 test("restarting clean days moves their marks and the Mikva day", () => {
   const data = emptyAppData();
   data.settings.mikvahMode = true;

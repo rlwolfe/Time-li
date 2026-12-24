@@ -117,6 +117,51 @@ test("setup saves settings and period actions use the engine validator", async (
   });
 });
 
+test("Mikva preference changes persist without changing periods or Veset selection", async () => {
+  const keyValueStore = new MemoryKeyValueStore();
+  const data = emptyAppData();
+  data.settings.vesetSelection = "haflaga";
+  data.periods.push({
+    id: "p1",
+    start: d("2026-11-07"),
+    end: d("2026-11-11"),
+    endConfirmed: false,
+    startedAtNight: false,
+    timezoneId: "UTC",
+    flow: [],
+  });
+  keyValueStore.items.set(DATA_KEY, JSON.stringify(data));
+  const store = createAppStore(new JsonRepository(keyValueStore));
+  await store.getState().load();
+  const originalPeriods = store.getState().data?.periods;
+
+  const enabled = await store.getState().updateMikvaSettings(true, "sephardi", 1);
+
+  assert.deepEqual(enabled, { ok: true });
+  assert.equal(store.getState().data?.settings.mikvahMode, true);
+  assert.equal(store.getState().data?.settings.tradition, "sephardi");
+  assert.equal(store.getState().data?.settings.vesetSelection, "haflaga");
+  assert.deepEqual(store.getState().data?.periods, originalPeriods);
+  const saved = JSON.parse(keyValueStore.items.get(DATA_KEY) ?? "null");
+  assert.equal(saved.settings.mikvahMode, true);
+  assert.equal(saved.settings.tradition, "sephardi");
+  assert.equal(saved.settings.vesetSelection, "haflaga");
+  assert.deepEqual(saved.periods, originalPeriods);
+
+  const traditionChanged = await store.getState().updateMikvaSettings(true, "custom", 3);
+  assert.deepEqual(traditionChanged, { ok: true });
+  assert.equal(store.getState().data?.settings.tradition, "custom");
+  assert.equal(store.getState().data?.settings.customMinimumDays, 3);
+  assert.equal(store.getState().data?.settings.vesetSelection, "haflaga");
+  assert.deepEqual(store.getState().data?.periods, originalPeriods);
+
+  const disabled = await store.getState().updateMikvaSettings(false, "sephardi", 1);
+  assert.deepEqual(disabled, { ok: true });
+  assert.equal(store.getState().data?.settings.mikvahMode, false);
+  assert.equal(store.getState().data?.settings.vesetSelection, "haflaga");
+  assert.deepEqual(store.getState().data?.periods, originalPeriods);
+});
+
 test("restarting clean days validates through the engine and persists the new Hefsek", async () => {
   const keyValueStore = new MemoryKeyValueStore();
   const data = emptyAppData();

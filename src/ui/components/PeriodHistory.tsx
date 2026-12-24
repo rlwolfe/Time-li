@@ -2,8 +2,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { periodLengthDays } from "../../engine/periodDuration.ts";
-import type { PeriodRecord } from "../../engine/types.ts";
+import type { AppData, PeriodRecord } from "../../engine/types.ts";
 import i18n from "../../i18n/index.ts";
+import { periodForDisplay } from "../../ui-logic/periodDisplay.ts";
 import { useAppColors } from "../theme.ts";
 
 function formatDate(date: PeriodRecord["start"]): string {
@@ -17,9 +18,11 @@ function formatDate(date: PeriodRecord["start"]): string {
 }
 
 export function PeriodHistory({
+  data,
   periods,
   onEdit,
 }: {
+  data: Pick<AppData, "periods" | "settings">;
   periods: readonly PeriodRecord[];
   onEdit: (id: string) => void;
 }) {
@@ -32,28 +35,33 @@ export function PeriodHistory({
       {periods.length === 0 ? (
         <Text style={[styles.empty, { color: colors.mutedText }]}>{t("calendar.noPeriods")}</Text>
       ) : (
-        periods.map((period) => (
-          <Pressable
-            key={period.id}
-            accessibilityRole="button"
-            accessibilityLabel={t("calendar.editPeriodAccessibility", {
-              date: formatDate(period.start),
-            })}
-            onPress={() => onEdit(period.id)}
-            style={styles.row}
-          >
-            <View style={[styles.dot, { backgroundColor: colors.period }]} />
-            <View style={styles.rowContent}>
-              <Text style={[styles.date, { color: colors.text }]}>{formatDate(period.start)}</Text>
-              <Text style={[styles.length, { color: colors.mutedText }]}>
-                {t("calendar.periodLength", {
-                  count: periodLengthDays(period.start, period.end),
-                })}
-              </Text>
-            </View>
-            <Text style={[styles.edit, { color: colors.accent }]}>✎</Text>
-          </Pressable>
-        ))
+        periods.map((period) => {
+          const displayPeriod = periodForDisplay(data, period);
+          return (
+            <Pressable
+              key={period.id}
+              accessibilityRole="button"
+              accessibilityLabel={t("calendar.editPeriodAccessibility", {
+                date: formatDate(period.start),
+              })}
+              onPress={() => onEdit(period.id)}
+              style={styles.row}
+            >
+              <View style={[styles.dot, { backgroundColor: colors.period }]} />
+              <View style={styles.rowContent}>
+                <Text style={[styles.date, { color: colors.text }]}>
+                  {formatDate(period.start)}
+                </Text>
+                <Text style={[styles.length, { color: colors.mutedText }]}>
+                  {t("calendar.periodLength", {
+                    count: periodLengthDays(displayPeriod.start, displayPeriod.end),
+                  })}
+                </Text>
+              </View>
+              <Text style={[styles.edit, { color: colors.accent }]}>✎</Text>
+            </Pressable>
+          );
+        })
       )}
     </View>
   );

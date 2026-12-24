@@ -18,6 +18,7 @@ import { assumedPeriodEnd } from "../../engine/periodDuration.ts";
 import type { PeriodRecord } from "../../engine/types.ts";
 import type { ValidationError } from "../../engine/validation.ts";
 import { appStore, useAppStore } from "../../state/appStore.ts";
+import { periodForDisplay } from "../../ui-logic/periodDisplay.ts";
 import { WheelDatePicker } from "./WheelDatePicker.tsx";
 import { useAppColors } from "../theme.ts";
 
@@ -72,7 +73,13 @@ export function PeriodForm({
   const assumedEndDate =
     durationData === null
       ? defaultStart
-      : assumedPeriodEnd(durationData, startDate, startedAtNight);
+      : existing !== undefined && !existing.endConfirmed && data !== null
+        ? periodForDisplay(data, {
+            ...existing,
+            start: startDate,
+            startedAtNight,
+          }).end
+        : assumedPeriodEnd(durationData, startDate, startedAtNight);
 
   const chooseDate = (date: CalendarDate) => {
     if (datePicker === "start") {

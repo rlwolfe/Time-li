@@ -8,6 +8,7 @@
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
     "returnToToday": "Revenir à aujourd'hui",
+    "openPreferences": "Ouvrir les préférences",
     "weekday": {
       "sun": "Di",
       "mon": "Lu",
@@ -82,6 +83,7 @@
     "done": "Terminé",
     "delete": "Supprimer",
     "ok": "OK",
+    "back": "Retour",
     "logSpottingBleeding": "Noter des pertes ou un saignement",
     "restartCleanDays": "Hefsek ce jour (relancer les jours propres)",
     "skipPeriod": "Sauter les règles",
@@ -125,7 +127,8 @@
     }
   },
   "settings": {
-    "title": "Réglages",
+    "title": "Préférences",
+    "saveError": "Impossible d’enregistrer vos préférences.",
     "language": "Langue",
     "theme": {
       "system": "Système",

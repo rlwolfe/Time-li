@@ -76,6 +76,20 @@ test("unconfirmed periods still show a predicted Mikva date and Tonight without 
     kind: "date",
     date: d("2026-11-18"),
   });
+
+  test("the Mikva card follows the derived end for the latest unconfirmed period only", () => {
+    const data = emptyAppData();
+    data.settings.mikvahMode = true;
+    data.settings.tradition = "sephardi";
+    const latest = period(false);
+    data.periods.push(latest);
+
+    assert.deepEqual(getMikvaCardState(data, d("2026-11-17")), {
+      kind: "tonight",
+      onCleanDay: false,
+    });
+    assert.equal(latest.end, d("2026-11-11"));
+  });
   assert.deepEqual(getMikvaCardState(data, d("2026-11-18")), {
     kind: "tonight",
     onCleanDay: false,

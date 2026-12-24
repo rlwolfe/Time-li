@@ -2,6 +2,7 @@ import { compareDates, type CalendarDate } from "../engine/calendarDate.ts";
 import { planMikvahForHistory } from "../engine/mikvah.ts";
 import { minimumDaysForSettings } from "../engine/periodDuration.ts";
 import type { AppData, PeriodRecord } from "../engine/types.ts";
+import { periodForDisplay } from "./periodDisplay.ts";
 
 export interface PeriodDayMark {
   state: "recorded" | "assumed";
@@ -38,7 +39,8 @@ export function mapDayMarks(
   today: CalendarDate,
 ): Map<CalendarDate, DayMarks> {
   const marks = new Map(dates.map((date) => [date, emptyMarks()]));
-  for (const period of data.periods) {
+  const displayPeriods = data.periods.map((period) => periodForDisplay(data, period));
+  for (const period of displayPeriods) {
     for (const date of dates) {
       if (
         compareDates(date, period.start) >= 0 &&
@@ -55,8 +57,8 @@ export function mapDayMarks(
   if (!data.settings.mikvahMode) return marks;
 
   const minimumDays = minimumDaysForSettings(data.settings);
-  for (const period of data.periods) {
-    const plan = planMikvahForHistory(period, data.periods, minimumDays);
+  for (const period of displayPeriods) {
+    const plan = planMikvahForHistory(period, displayPeriods, minimumDays);
     plan.cleanDays.forEach((date, index) => {
       const dayMarks = marks.get(date);
       if (dayMarks === undefined || dayMarks.period !== null) return;

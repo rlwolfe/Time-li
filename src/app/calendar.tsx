@@ -146,7 +146,18 @@ export default function CalendarScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.appName, { color: colors.text }]}>{t("app.name")}</Text>
+        <View style={styles.header}>
+          <View style={styles.headerButton} />
+          <Text style={[styles.appName, { color: colors.text }]}>{t("app.name")}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("calendar.openPreferences")}
+            onPress={() => router.push("./preferences")}
+            style={styles.headerButton}
+          >
+            <Text style={[styles.menuIcon, { color: colors.text }]}>⋯</Text>
+          </Pressable>
+        </View>
         {status === "error" && pendingSaveStatus === "ready" && (
           <View style={[styles.errorCard, { backgroundColor: colors.card, borderColor: colors.danger }]}>
             <Text style={[styles.errorTitle, { color: colors.danger }]}>
@@ -194,7 +205,7 @@ export default function CalendarScreen() {
         >
           <Text style={styles.addButtonText}>{t("actions.addPeriod")}</Text>
         </Pressable>
-        <PeriodHistory periods={periods} onEdit={editPeriod} />
+        <PeriodHistory data={data} periods={periods} onEdit={editPeriod} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -205,6 +216,9 @@ const styles = StyleSheet.create({
   loading: { alignItems: "center", gap: 12, justifyContent: "center" },
   content: { gap: 16, paddingHorizontal: 16, paddingBottom: 28 },
   appName: { alignSelf: "center", fontSize: 24, fontWeight: "500", paddingVertical: 8 },
+  header: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
+  headerButton: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  menuIcon: { fontSize: 28, lineHeight: 32 },
   body: { fontSize: 16, textAlign: "start" },
   addButton: { alignItems: "center", borderRadius: 12, justifyContent: "center", minHeight: 50, paddingHorizontal: 18 },
   addButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },

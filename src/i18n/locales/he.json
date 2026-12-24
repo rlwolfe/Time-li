@@ -8,6 +8,7 @@
     "previousMonth": "החודש הקודם",
     "nextMonth": "החודש הבא",
     "returnToToday": "חזרה להיום",
+    "openPreferences": "פתיחת ההעדפות",
     "weekday": {
       "sun": "א׳",
       "mon": "ב׳",
@@ -82,6 +83,7 @@
     "done": "סיום",
     "delete": "מחיקה",
     "ok": "אישור",
+    "back": "חזרה",
     "logSpottingBleeding": "רישום כתם/דימום",
     "restartCleanDays": "הפסק טהרה ביום זה (התחלת ימים נקיים מחדש)",
     "skipPeriod": "דילוג על מחזור",
@@ -125,7 +127,8 @@
     }
   },
   "settings": {
-    "title": "הגדרות",
+    "title": "העדפות",
+    "saveError": "לא ניתן לשמור את ההעדפות.",
     "language": "שפה",
     "theme": {
       "system": "לפי המערכת",

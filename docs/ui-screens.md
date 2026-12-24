@@ -53,7 +53,9 @@ There is **no "today's status" card.**
 
 **A sub-option appears only when its main toggle is on.** Names are taken from the screenshots.
 
-**Standing rule [AGREED, 2026-12-23]:** First-run setup and Preferences use the same shared Mikva toggle and Tradition controls, so their appearance and behavior cannot drift. The Tradition row appears immediately below the toggle only when Mikva mode is on. The Preferences screen is not part of the current implementation.
+**Standing rule [AGREED, 2026-12-23]:** First-run setup and Preferences use the same shared Mikva toggle and Tradition controls, so their appearance and behavior cannot drift. The Tradition row appears immediately below the toggle only when Mikva mode is on.
+
+**Preferences implementation status [AGREED, 2026-12-24]:** Preferences is opened from the calendar header. Step 1 implements the screen shell and the shared Mikva controls; Language, About and privacy, and Delete all data are subsequent approved steps. Hebrew uses logical start/end layout and mirrored directional controls.
 
 **General**
 - Pregnancy Mode (toggle; pauses predictions and all reminders, spec 18)
@@ -71,6 +73,7 @@ There is **no "today's status" card.**
   - **Enable Day/Night Selection** (toggle): when off, the "began at night" option is hidden.
   - **Veset Calculation**, showing the current type (for example "Haflaga / interval"). Locked with a note and a feedback link when birth-control calculations are on.
 - When Mikva mode is off, all of this and every Mikva notification is hidden.
+- [AGREED, 2026-12-24] Turning Mikva mode off hides the Mikva card and all clean-day/Mikva marks while preserving period marks and period entry. Toggling Mikva or changing Tradition never evaluates Veset or changes `vesetSelection` or stored period records. The effective assumed end and outlined display days can change for the latest unconfirmed period only; older unconfirmed periods keep their stored end. Display consumers use one shared derived-period helper.
 
 **Birth Control**
 - Type (none, pill, patch, ring, IUD, implant, injection).

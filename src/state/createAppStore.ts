@@ -72,6 +72,11 @@ export interface AppStoreState {
     tradition: Tradition,
     customMinimumDays?: number,
   ) => Promise<StoreActionResult>;
+  updateMikvaSettings: (
+    mikvahMode: boolean,
+    tradition: Tradition,
+    customMinimumDays: number,
+  ) => Promise<StoreActionResult>;
   savePeriod: (
     period: PeriodRecord,
     today: CalendarDate,
@@ -227,6 +232,32 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
             customMinimumDays === undefined ||
             !isValidMinimumDays(customMinimumDays)
           ) {
+            return { ok: false, reason: "invalidSetup" };
+          }
+          settings = { ...commonSettings, tradition, customMinimumDays };
+        } else {
+          settings = { ...commonSettings, tradition };
+        }
+        return commit({ ...data, settings });
+      },
+
+      updateMikvaSettings: async (mikvahMode, tradition, customMinimumDays) => {
+        const { data, status } = get();
+        if (status !== "ready" || data === null) {
+          return { ok: false, reason: "notReady" };
+        }
+
+        const commonSettings = {
+          language: data.settings.language,
+          themeMode: data.settings.themeMode,
+          showHebrewDates: data.settings.showHebrewDates,
+          predictionsShown: data.settings.predictionsShown,
+          mikvahMode,
+          vesetSelection: data.settings.vesetSelection,
+        };
+        let settings: Settings;
+        if (tradition === "custom") {
+          if (!isValidMinimumDays(customMinimumDays)) {
             return { ok: false, reason: "invalidSetup" };
           }
           settings = { ...commonSettings, tradition, customMinimumDays };
