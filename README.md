@@ -1,66 +1,97 @@
-# Welcome to your Expo app 👋
+# Time-li
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A local-only period and Mikvah tracking app for Android and iOS, built with
+React Native (Expo) and TypeScript.
 
-## Get started
+## Implementation status
 
-1. Install dependencies
+**Implemented**
 
-   ```bash
-   npm install
-   ```
+- Calculation engine (`src/engine`): Mikvah rules for Ashkenazi (5 days),
+  Sephardi (4 days) and Custom (1 to 7 days) minimums; Veset detection and
+  prediction (Beinonit, Chodesh, Haflaga) with an offline Hebrew-calendar
+  adapter; period and cycle predictions; ovulation and fertile-window
+  calculation; retention of the 25 most recent periods.
+- Storage: one versioned JSON document (schema v2) with a backup copy,
+  migrations and repair on load.
+- App: first-run setup, calendar with recorded and predicted periods, clean
+  days, Mikvah card, Next Period card, Veset selector and half-circle Veset
+  markers, Add/Edit/Delete period, Preferences (Mikvah mode and tradition,
+  language, Veset, privacy information, delete all data).
+- English, French, Russian and Hebrew, including right-to-left layout.
+- Hebrew test dates are generated with `@hebcal/core` and listed in
+  [docs/veset-test-tables.md](./docs/veset-test-tables.md).
 
-2. Start the app
+**Not implemented yet**
 
-   ```bash
-   npx expo start
-   ```
+- Notifications and reminders.
+- Ovulation and fertile-window screens, birth-control tracking (including the
+  Haflaga lock), pregnancy mode, notes, flow tracking and statistics.
+- Sunset times and location search.
+- Backup and restore.
 
-In the output, you'll find options to open the app in a
+**Verification**
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- The engine and UI-logic tests run with Node's built-in test runner.
+- Features built so far were checked on Android. iPhone checks cover the first
+  slice only; later features are pending on iOS.
+- French, Russian and Hebrew text is drafted and awaits native review.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Privacy by design
 
-## Get a fresh project
+- No account, no backend, no analytics, no crash reporting.
+- All data and all calculations stay on the device.
+- The current version makes no network requests.
 
-When you're ready, run:
+## Features
 
-```bash
-npm run reset-project
-```
+- Calendar with recorded and predicted periods, clean days and Mikvah dates
+- Period predictions from recent cycles, with correct handling of long gaps
+  and pregnancy
+- Veset types (Beinonit, Chodesh, Haflaga), with automatic detection from
+  period history or manual selection
+- Mikvah mode with Ashkenazi, Sephardi or custom minimum days
+- English, French, Russian and Hebrew, including right-to-left layout
+- Optional Hebrew-date support through `@hebcal/core` (offline)
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Architecture
 
-### Other setup steps
+- `src/engine`: pure TypeScript calculation rules, with no React, Expo,
+  storage or network imports. Dates are plain `YYYY-MM-DD` strings and
+  "today" is always passed in, so every rule is deterministic and testable.
+- `src/storage`: one versioned JSON document with a backup copy and pure
+  step-by-step migrations. No database.
+- `src/ui-logic`: pure functions that turn data into what each screen shows.
+- `src/app`, `src/ui`, `src/state`: Expo Router screens, components and a
+  Zustand store.
+- `docs/`: the requirements specification, architecture notes, worked
+  examples and the test tables that the calculation tests are based on.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Running it
 
-## Learn more
+    npm install
+    npx expo start --tunnel
 
-To learn more about developing your project with Expo, look at the following resources:
+## Configuration
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The feedback address is optional. Set it locally by copying `.env.example` to
+`.env.local` and replacing `you@example.com` with the desired address. When
+`EXPO_PUBLIC_FEEDBACK_EMAIL` is unset or empty, the app uses
+`REPLACE_WITH_FEEDBACK_EMAIL@example.com`.
 
-## Join the community
+## Tests
 
-Join our community of developers creating universal apps.
+    npm run typecheck
+    npm run test:engine
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The engine and UI-logic tests use Node's built-in test runner. 249 tests
+currently pass.
 
-## Time-li implementation status
+## Disclaimer
 
-The pure Veset calculation engine and Hebrew-calendar adapter are implemented in `src/engine`. The pure Mikva engine supports Ashkenazi (5), Sephardi (4), and Custom minimum-day calculations (1 to 7); Custom starts at 1. Veset calculations are unaffected by tradition. Storage schema v2 includes Veset selection and pregnancy retention; generated Hebrew-date examples in [docs/veset-test-tables.md](./docs/veset-test-tables.md) were approved by the owner on 2026-12-23.
+Time-li is a tool, not medical or halachic advice. When a halachic question
+arises, ask a yoetzet halacha or a rabbi.
 
-### Not implemented yet
+## License
 
-- Veset preferences/screens, calendar markers, and reminder integration.
-- Birth-control integration, including the Haflaga evaluation lock.
-- Full Android device verification; iOS verification is pending.
+[to be chosen]
