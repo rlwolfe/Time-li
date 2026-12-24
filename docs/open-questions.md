@@ -31,6 +31,7 @@ These defaults are tagged [ASSUMED] in the spec.
 - **Sunset reference:** Chabad.org's published method is the reference; test cases need two or three Chabad.org Shkiah times (city, date, time).
 - **Zip codes:** Open-Meteo's handling of postal codes for the relevant countries is not yet verified.
 - **Birth-control notification wording** (not yet decided): pills "Last day of this pack. Take today's pill."; ring or patch "Last day. Remove today."
+- **Languages:** Adding Spanish needs to be looked into.
 
 ## Template for worked examples
 

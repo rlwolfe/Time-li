@@ -5,7 +5,6 @@
 **Status tags**
 - **[AGREED]** requirement or accepted decision.
 - **[ASSUMED]** my reading of your answer or a working default; confirm or correct it (listed in `open-questions.md`).
-- **[RAV]** needs a rabbi-approved worked example before the rule is implemented.
 
 **Terminology:** "scheduled date", never "due date" or "overdue" (use "past the scheduled date").
 **Change control:** calculation rules change only with approval, and tests change with them.
