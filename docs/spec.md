@@ -158,10 +158,11 @@ An interval longer than 60 days and any interval that crosses a pregnancy are ex
 ### 12.1 Period predictions
 - [AGREED] Counting is from the start day. A predicted period shows its start and predicted length, except the Track-all case in 11.1. The same applies when Mikvah mode is off.
 - [AGREED] Predictions are based on the selected Veset (Mikvah mode) or the cycle calculation (Mikvah off). When a predicted period is entered as an actual one, later predictions use the actual data.
-- [ASSUMED] Mikvah off: next start from the average of the last three start-to-start intervals (28 days if fewer); predicted length per 9.2. Mikvah on with a selected Veset: predicted length is the selected minimum days (Ashkenazi 5, Sephardi 4, or Custom 1 to 7), per 9.2.
+- [AGREED, 2026-12-24] Mikvah off: calculate the next start from the latest period's normalized start by averaging the newest up to three usable start-to-start intervals (eligible or user-included), skipping excluded intervals; round to the nearest whole day with exact .5 rounded down. Use 28 days only when there are no usable intervals. Predicted length follows 9.2.
+- [AGREED, 2026-12-24] Mikvah on: the next start is the selected Veset's normalized date. For Haflaga, a latest usable 30-day interval falls back to Beinonit. With no usable latest interval, use the average of up to three earlier usable intervals, or 29 days if none; an assumed interval of exactly 30 also falls back to Beinonit. Never change the stored selection. Later predictions chain from the previous predicted start using the same interval or rule. Predictions already in the past are not rolled forward.
 
 ### 12.2 Number displayed [AGREED]
-One or six future predictions; no other number. Preferences: the toggle "Show Multiple Future Periods" off shows one, on shows six.
+- [AGREED, 2026-12-24] One or six future predictions; no other number. Other counts are rejected. Preferences: the toggle "Show Multiple Future Periods" off shows one, on shows six.
 
 ### 12.3 Skipped periods [AGREED]
 Available only when birth-control calculations are on (the **Skip Period** button on the main screen). The skipped period's expected date becomes the start of the next 28-day prediction. A period that was not marked skipped and is entered later is added to history and used. No invented skipped records.
@@ -174,6 +175,7 @@ Available only when birth-control calculations are on (the **Skip Period** butto
 - [AGREED] Ovulation is predicted 14 days before the next predicted period, calculated backwards from it.
 - [AGREED] **The ovulation date and the offset are linked.** Editing the date changes the offset used for future cycles; editing the offset moves the date. There is no set range; only technical validity applies (a whole number of days of at least 1, with the date after the last period's start). [ASSUMED] Editing the date of an already-past cycle changes only that record (and statistics).
 - [AGREED] Fertile window: default 5 days before ovulation through 2 days after. Editable: 1 to 10 days before, 0 to 5 days after.
+- [AGREED, 2026-12-24] Ovulation is the predicted start minus the offset. Return no ovulation date when it is not after the previous cycle's start. The offset is a whole number of at least 1; the fertile window runs from ovulation minus `fertileDaysBefore` through ovulation plus `fertileDaysAfter`, with 1–10 days before and 0–5 days after.
 - [ASSUMED, open] Default for the ovulation toggle.
 
 ---
@@ -227,8 +229,8 @@ One plain-text note per day, at most 1,000 characters, purged under retention, s
 - When on: **predicted periods, ovulation and fertile-window predictions are cleared for future months, and ALL reminders are paused**: expected period, ovulation, Veset, clean-day, Mikvah, health (breast exam and Pap smear) and every birth-control reminder. In-progress clean-day marks and the Mikvah prediction are **not** cleared; they stay visible, but their reminders are paused too. Existing history is unchanged.
 - **The predicted-period card is replaced by a "last period" card** showing the start date of the last period (the date the pregnancy is assumed to be counted from). **The card keeps this pre-pregnancy date even after a period is logged during the pregnancy.**
 - Periods and bleeding can still be tracked. With Mikvah mode on, minimum waiting days, clean days and Mikvah predictions are calculated as if the period were not during a pregnancy. The "mark as period" choice (15) stays available.
-- Leaving: predictions remain paused **only if the last recorded period is more than 42 days old**; otherwise predictions resume. The previous cycle length and ovulation offset are the starting basis. The Veset resets to Track all (it can then be selected manually). Reminders resume when pregnancy mode is turned off; a reminder whose scheduled date passed during the pregnancy is not sent retroactively [ASSUMED].
-- [ASSUMED] No pregnancy start date is asked for, because the card already keeps the last period's start date. When the last period is more than 42 days old on leaving, she logs a new period to restart predictions.
+- [AGREED, 2026-12-24] On leaving pregnancy mode, predictions remain paused only if the latest recorded period began more than 60 days before the pregnancy's end date; a period logged during pregnancy counts as the latest period. No special marking of the pregnancy's end is required. Otherwise predictions resume. The previous cycle length and ovulation offset are the starting basis. The Veset resets to Track all (it can then be selected manually). Reminders resume when pregnancy mode is turned off; a reminder whose scheduled date passed during pregnancy is not sent retroactively [ASSUMED].
+- [AGREED, 2026-12-24] No pregnancy start date is required for resuming predictions; use the recorded pregnancy end date and latest period.
 
 ## 19. Health reminders [AGREED]
 

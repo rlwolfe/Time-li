@@ -6,6 +6,7 @@ Everything answered is merged into `spec.md`. What is really still open is short
 
 - [ASSUMED] Candidate omission: Beinonit/Chodesh can be suggested from the latest period; Haflaga needs a latest eligible or manually included non-30-day interval.
 - [ASSUMED] `includeGapBefore?: boolean` is placed on the later `PeriodRecord` and only affects non-pregnancy intervals over 60 days.
+- [OPEN] Chodesh predictions after the first chain from the previous predicted date, so a 30th-to-29th fallback carries into later months. Left unchanged pending consultation with a yoetzet halacha.
 - Pregnancy storage, settings defaults and load repairs are implemented in schema v2 as approved on 2026-12-23.
 - [OPEN] Decide the trigger and wording for a notice after a period is edited or purged in the UI step.
 
