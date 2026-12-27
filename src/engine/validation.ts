@@ -11,7 +11,7 @@ export type ValidationError =
   | "endBeforeStart"
   | "tooLong" // longer than MAX_PERIOD_DAYS
   | "overlapsExisting"
-  | "outsideRetention" // older than the 25 most recent periods: would be deleted immediately
+  | "outsideRetention" // older than the 50 most recent periods: would be deleted immediately
   | "noteTooLong"
   | "noteEmpty";
 
@@ -28,7 +28,7 @@ type PeriodSpan = Pick<PeriodRecord, "id" | "start" | "end">;
  * editing: it is excluded by id here. Duration counts both the start and end day
  * (assumption, see open-questions): start 1 June to end 14 June is 14 days.
  * The end date may be in the future because an assumed end date is allowed.
- * A period older than the 25 most recent periods is rejected, because the retention rule would
+ * A period older than the 50 most recent periods is rejected, because the retention rule would
  * delete it at once.
  */
 export function validatePeriod(
@@ -55,7 +55,7 @@ export function validatePeriod(
 
 /**
  * Checks a day note (spec 17): not empty, at most 1,000 characters, and not dated before the
- * oldest kept period once 25 periods are stored.
+ * oldest kept period once 50 periods are stored.
  */
 export function validateNote(
   note: { date: CalendarDate; text: string },

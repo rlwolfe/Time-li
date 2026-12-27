@@ -72,7 +72,7 @@
   "setup": {
     "title": "Welcome to Time-li",
     "intro": "First, choose whether to track Mikva dates.",
-    "traditionNote": "This sets the minimum waiting days and the period length Time-li assumes until you enter your own. It does not affect Veset calculations.",
+    "traditionNote": "This sets the minimum period days. Time-li also uses this choice for the minimum length of period it assumes until you enter your own. It does not affect Veset calculations.",
     "continue": "Continue",
     "customValidation": "Choose a whole number from 1 to 7.",
     "saveError": "Your setup could not be saved.",
@@ -119,7 +119,7 @@
   "nextPeriod": {
     "title": "Next Period",
     "lastPeriod": "Last period",
-    "nextPossibleVeset": "Next possible Veset",
+    "nextOnah": "Next Onah",
     "addPeriodPrompt": "Add a period to see predictions",
     "pastScheduledDate": "past the scheduled date",
     "eve": "Eve",
@@ -186,9 +186,9 @@
       "ashkenazi": "Ashkenazi (5 days)",
       "sephardi": "Sephardi (4 days)",
       "custom": "Custom (1 to 7 days)",
-      "minimumDays": "Minimum days",
-      "decreaseDays": "Decrease minimum days",
-      "increaseDays": "Increase minimum days"
+      "minimumDays": "Minimum period days",
+      "decreaseDays": "Decrease minimum period days",
+      "increaseDays": "Increase minimum period days"
     }
   },
   "notifications": {
@@ -199,7 +199,7 @@
     "endBeforeStart": "The end date cannot be before the start date.",
     "tooLong": "A period cannot be longer than 14 days.",
     "overlapsExisting": "This period overlaps another recorded period.",
-    "outsideRetention": "Only the 25 most recent periods and their notes are kept.",
+    "outsideRetention": "Only the 50 most recent periods and their notes are kept.",
     "noteTooLong": "A note can be at most 1,000 characters.",
     "noteEmpty": "The note is empty."
   }

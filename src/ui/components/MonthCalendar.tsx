@@ -25,6 +25,7 @@ export function MonthCalendar({
   marks,
   onMonthChange,
   onSelectDate,
+  onSelectToday,
   showToday = true,
 }: {
   month: CalendarDate;
@@ -33,6 +34,7 @@ export function MonthCalendar({
   marks: ReadonlyMap<CalendarDate, DayMarks>;
   onMonthChange: (month: CalendarDate) => void;
   onSelectDate: (date: CalendarDate) => void;
+  onSelectToday: (date: CalendarDate) => void;
   showToday?: boolean;
 }) {
   const { t, i18n } = useTranslation();
@@ -74,7 +76,7 @@ export function MonthCalendar({
             onPress={() => {
               const { year, month: monthNumber } = toParts(today);
               onMonthChange(calendarDate(year, monthNumber, 1));
-              onSelectDate(today);
+              onSelectToday(today);
             }}
             style={[styles.todayButton, { borderColor: colors.border }]}
           >

@@ -415,7 +415,7 @@ test("ovulation and fertile-window parameters are validated", () => {
   }
 });
 
-test("Haflaga with one period uses default 29 and reports its basis", () => {
+test("Haflaga with one period uses default 28 and reports its basis", () => {
   const result = predict([period("2026-01-01", 0)], {
     mikvahMode: true,
     vesetSelection: "haflaga",
@@ -424,10 +424,10 @@ test("Haflaga with one period uses default 29 and reports its basis", () => {
   assert.equal(result.kind, "predicted");
   if (result.kind === "predicted") {
     assert.equal(result.cycles.length, 6);
-    assert.equal(result.cycles[0]?.start, "2026-01-30");
-    assert.equal(result.cycles[1]?.start, "2026-02-28");
+    assert.equal(result.cycles[0]?.start, "2026-01-29");
+    assert.equal(result.cycles[1]?.start, "2026-02-26");
     assert.equal(result.cycles[0]?.source, "haflaga");
-    assert.equal(result.cycles[0]?.intervalBasis, "default29");
+    assert.equal(result.cycles[0]?.intervalBasis, "default28");
   }
 });
 
@@ -452,7 +452,7 @@ test("Haflaga with an excluded pregnancy interval averages earlier usable interv
   }
 });
 
-test("Haflaga with a gap over 60 days and no earlier interval defaults to 29", () => {
+test("Haflaga with a gap over 60 days and no earlier interval defaults to 28", () => {
   const items = periodsFrom("2026-01-01", [61]);
   const result = predict(items, {
     mikvahMode: true,
@@ -460,8 +460,8 @@ test("Haflaga with a gap over 60 days and no earlier interval defaults to 29", (
   });
   assert.equal(result.kind, "predicted");
   if (result.kind === "predicted") {
-    assert.equal(result.cycles[0]?.start, addDays(items[1]!.start, 29));
-    assert.equal(result.cycles[0]?.intervalBasis, "default29");
+    assert.equal(result.cycles[0]?.start, addDays(items[1]!.start, 28));
+    assert.equal(result.cycles[0]?.intervalBasis, "default28");
   }
 });
 

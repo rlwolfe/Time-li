@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { StyleSheet, Text, View } from "react-native";
 
-import type { MikvaCardState } from "../../ui-logic/mikvaCard.ts";
 import { formatCardDate } from "../../ui-logic/dateFormatting.ts";
+import type { MikvaCardState } from "../../ui-logic/mikvaCard.ts";
 import { useAppColors } from "../theme.ts";
 
 export function MikvaCard({ state }: { state: MikvaCardState }) {
@@ -57,9 +57,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
-    gap: 5,
-    justifyContent: "center",
-    minHeight: 112,
+    gap: 3,
+    justifyContent: "flex-start",
     minWidth: 0,
     paddingHorizontal: 10,
     paddingVertical: 12,
@@ -67,9 +66,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 12,
     fontWeight: "600",
-    minHeight: 32,
     textAlign: "start",
   },
-  value: { fontSize: 20, fontWeight: "600", textAlign: "start" },
+  value: { fontSize: 24, fontWeight: "600", textAlign: "start" },
   progress: { fontSize: 12, lineHeight: 16, textAlign: "start" },
 });

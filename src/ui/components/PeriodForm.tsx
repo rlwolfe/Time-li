@@ -148,6 +148,23 @@ export function PeriodForm({
     setStartedAtNight(value);
   };
 
+  const wheelDatePicker =
+    datePicker === null ? null : (
+      <WheelDatePicker
+        value={datePicker === "start" ? startDate : endDate ?? assumedEndDate}
+        today={localDateFrom(new Date())}
+        locale={i18n.language}
+        title={t("period.datePickerTitle")}
+        cancelLabel={t("actions.cancel")}
+        doneLabel={t("actions.done")}
+        dayLabel={t("period.wheel.day")}
+        monthLabel={t("period.wheel.month")}
+        yearLabel={t("period.wheel.year")}
+        onCancel={() => setDatePicker(null)}
+        onDone={chooseDate}
+      />
+    );
+
   if (periodId !== undefined && existing === undefined) {
     if (status === "saving" && pendingSaveStatus === "ready") {
       return (
@@ -200,6 +217,7 @@ export function PeriodForm({
           locale={i18n.language}
           onPress={() => setDatePicker("start")}
         />
+        {datePicker === "start" && wheelDatePicker}
         <DateField
           label={t("period.endDate")}
           date={endDate}
@@ -207,6 +225,7 @@ export function PeriodForm({
           locale={i18n.language}
           onPress={() => setDatePicker("end")}
         />
+        {datePicker === "end" && wheelDatePicker}
 
         {existing !== undefined && endDate !== null && (
           <ActionButton
@@ -232,22 +251,6 @@ export function PeriodForm({
               disabled={busy || status !== "ready"}
             />
           </View>
-        )}
-
-        {datePicker !== null && (
-          <WheelDatePicker
-            value={datePicker === "start" ? startDate : endDate ?? assumedEndDate}
-            today={localDateFrom(new Date())}
-            locale={i18n.language}
-            title={t("period.datePickerTitle")}
-            cancelLabel={t("actions.cancel")}
-            doneLabel={t("actions.done")}
-            dayLabel={t("period.wheel.day")}
-            monthLabel={t("period.wheel.month")}
-            yearLabel={t("period.wheel.year")}
-            onCancel={() => setDatePicker(null)}
-            onDone={chooseDate}
-          />
         )}
 
         {validationErrors.length > 0 && (

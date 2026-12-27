@@ -7,7 +7,7 @@ The screen reached from the top-right menu is called **Preferences**. Where the 
 ## Visual language
 
 - **Pink = period, blue = Mikva, purple = ovulation, soft grey = clean days.**
-- **Filled circle = recorded (actual). Outlined circle = predicted.**
+- **Filled circle = recorded (actual). Outlined circle = predicted.** Predicted and confirmed day markers are circles on first render and stay circles. [AGREED, 2026-12-25]
 - The **selected day** has a rounded black square outline. It is the default date when the Add Period dialog opens.
 - With "Enable Hebrew Dates" on, each day shows its Hebrew date below the Gregorian number and the month header shows the Hebrew month or months. Card dates remain localized Gregorian day and month only, with no year. With it off (screenshot 5) only Gregorian dates are shown. **There is no fully Hebrew calendar view.**
 - [ASSUMED] Dark mode uses the same hues adjusted for contrast. Filled versus outlined, not color alone, carries the meaning.
@@ -17,14 +17,15 @@ The screen reached from the top-right menu is called **Preferences**. Where the 
 **Header:** a sunset icon on the left (opens the sunset flow, which asks which location to use), the title "Time-li" in the middle, and a menu icon on the right that opens Preferences.
 
 **Cards (display only, no tap action):**
-1. **Next Period** (pink): predicted start date, with the predicted length below it. It says “Today” when the predicted start is today and “past the scheduled date” when it is in the past. With no periods it says “Add a period to see predictions”. When Track all has not established a Veset, it shows the earliest candidate whose displayed onah day is today or later; a same-day tie favors the Day onah. If all candidates have passed, it shows the latest candidate with “past the scheduled date”. During an ongoing pregnancy it becomes **Last period** and keeps the latest period start from before pregnancy began (or the latest period start if there is none before it). It is hidden while predictions are paused awaiting a new period. Dates on all cards in this row show day and month only, localized with the Gregorian calendar. [AGREED, 2026-12-24]
+1. **Next Period** (pink): predicted start date, with the predicted length below it. It says “Today” when the predicted start is today and “past the scheduled date” when it is in the past. With no periods it says “Add a period to see predictions”. When Track all has not established a Veset, the header is **Next Onah** and it shows the earliest candidate whose displayed onah day is today or later; a same-day tie favors the Day onah. If all candidates have passed, it shows the latest candidate with “past the scheduled date”. A selected or established Veset uses the **Next Period** header. During an ongoing pregnancy it becomes **Last period** and keeps the latest period start from before pregnancy began (or the latest period start if there is none before it). It is hidden while predictions are paused awaiting a new period. Dates on all cards in this row show day and month only, localized with the Gregorian calendar. The date text is 24sp (up from 20sp), stays on one line, and shrinks to fit when needed in every locale. [AGREED, 2026-12-25]
+   When Haflaga needs an assumed interval because no usable interval exists, the default is 28 days. [AGREED, 2026-12-25]
 2. **Predicted Mikva** (one blue card, Mikva mode only; header stays “Predicted Mikva”) [AGREED, 2026-12-23]:
    - Before clean days begin, show the predicted Mikva date large with nothing beneath it.
    - During clean days, keep the predicted Mikva date large and show a smaller grey localized “Clean day N of 7” line beneath it.
    - On the confirmed Mikva day, show “Tonight” large and “7 of 7” smaller and grey.
    - Keep the card blue in every state; it never switches to white and its header does not change. Period dates and Hefsek restarts drive these values.
    - Preserve unconfirmed “Tonight” without a count when its predicted Mikva date is today, and preserve the current calculated-date display on the day after Mikva.
-The Next Period/Last period/Next possible Veset card sits beside Predicted Mikva in one row. With Mikva mode off, the pink card uses the full row. The half-width cards use compact date-only formatting, reduced internal padding and fitting text so translated titles/dates stay within their card. [AGREED, 2026-12-24]
+The Next Period/Last period/Next Onah card sits beside Predicted Mikva in one row. With Mikva mode off, the pink card uses the full row. The half-width cards use compact date-only formatting, reduced internal padding and shrink-to-fit text so translated titles/dates stay within their card. [AGREED, 2026-12-25]
 
 [ASSUMED] The period card uses a light rose fill and period-colored outline, with a darker rose fill in dark mode.
 
@@ -32,7 +33,7 @@ The Next Period/Last period/Next possible Veset card sits beside Predicted Mikva
 
 There is **no "today's status" card.**
 
-**Calendar:** previous and next month arrows, the month name (with the Hebrew months below it when Hebrew dates are on), and a calendar icon showing today's date number that jumps back to today. Sunday is the first column.
+**Calendar:** previous and next month arrows, the month name (with the Hebrew months below it when Hebrew dates are on), and a calendar icon showing today's date number. Tapping it scrolls to the current month and selects today without opening the Hefsek prompt, day dialog or another action. Tapping today's day cell itself keeps its existing behavior. Sunday is the first column. [AGREED, 2026-12-25]
 - Period days: filled pink when recorded, outlined pink when predicted (a predicted period shows its whole predicted length, including past dates). A recorded or assumed period mark takes priority over a predicted mark.
 - Clean days: **soft grey filled circles**. They are never predicted: they appear at once, on their expected days, when she marks the period as ended, and count as recorded with nothing to confirm. After "Hefsek on this day (restart clean days)" the tapped day is the new Hefsek day, the clean days show for the 7 days after it, and earlier marks since the end of the period are removed.
 - Mikva date: filled blue when recorded, outlined blue when predicted.
@@ -51,7 +52,7 @@ There is **no "today's status" card.**
 | **Pill Stopped** / **Patch Removed** / **Ring Removed** (by method; the screenshots call it "Change Period") | birth-control calculations are on | Records the actual stop or removal date, bringing the current predicted period forward or delaying it. |
 | **Skip Period** (the screenshots call it "Edit Period") | birth-control calculations are on | Marks the predicted period as skipped. Faded when not applicable to the selected day. |
 
-**Period History list** (when "Show List View on Main Screen" is on): the last **three** periods, each with its start date and length in days, a red dot, and a pencil icon to edit. The full history (the last 25 periods) and the statistics are on their own screen.
+**Period History list** (when "Show List View on Main Screen" is on): the last **three** periods, each with its start date and length in days, a red dot, and a pencil icon to edit. The full history (the last 50 periods) and the statistics are on their own screen. [AGREED, 2026-12-25]
 
 ## Preferences screen (screenshots 3 and 4)
 
@@ -72,8 +73,8 @@ There is **no "today's status" card.**
 
 **Enable Mikva Use**
 - Enable Mikva Use (toggle). When on, these appear:
-  - **Tradition** row (shown only when Mikva mode is on): Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Custom's whole-number picker starts at 1 [AGREED]. Changing the choice changes the assumed period length (spec 9.2, 10.1). Chosen in first-run setup.
-  - The choice affects only minimum days and the assumed period length; it does not change Veset calculations.
+  - **Tradition** row (shown only when Mikva mode is on): Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Custom's whole-number picker starts at 1 [AGREED]. Its control label is “Minimum period days”; changing the choice changes the assumed period length (spec 9.2, 10.1). Chosen in first-run setup.
+  - The choice sets the minimum length of period and the assumed period length; it does not change Veset calculations. [AGREED, 2026-12-25]
   - **Enable Day/Night Selection** (toggle): when off, the "began at night" option is hidden.
   - **Veset selection**: Track all Vesetot, Beinonit, Chodesh or Haflaga. The current choice is selected. Choosing a type saves it as a manual selection; choosing Track all evaluates available history and keeps Track all if no type is established. A helper explains that Track all determines the type as periods are added, while a chosen type stays until changed.
 - When Mikva mode is off, all of this and every Mikva notification is hidden.
@@ -96,13 +97,13 @@ There is **no "today's status" card.**
 
 | Screen | Contents |
 |---|---|
-| **Add period** | Start date, optional end date (“Not set” until tapped), and “began at night” (Mikva mode and Day/Night Selection on). Every date field uses the shared day/month-name/year wheel. The year range is five years back through one year ahead. Cancel discards changes; Done applies the selection to the form, and saving the form commits it. An unset end-date wheel starts on the assumed end date. [AGREED, 2026-12-23] |
+| **Add period** | Start date, optional end date (“Not set” until tapped), and “began at night” (Mikva mode and Day/Night Selection on). Every date field uses the shared day/month-name/year wheel, which opens directly below the tapped field: between the two rows for start date, or below the end row for end date. The year range is five years back through one year ahead. Cancel discards changes; Done applies the selection to the form, and saving the form commits it. An unset end-date wheel starts on the assumed end date. [AGREED, 2026-12-25] |
 | **Ovulation dialog** | Edit the predicted ovulation day (which changes the offset for future cycles) and the fertile window (default 5 days before and 2 after). |
 | **Day without a period** | A small dialog with Add Period, Add Note and Log Spotting/Bleeding. |
 | **Veset** (Mikva mode) | Selected in Preferences: Track all Vesetot, Beinonit, Chodesh or Haflaga (no "none"); under Track all with nothing established, available candidate dates are marked on the calendar. |
 | **Birth control details** | Pack type, scheduled dates for IUD, implant and injection, reminder settings. |
 | **Health reminders** | Breast self-exam and Pap smear: enable, last completed date, record completion (under Reminders). |
-| **History and statistics** | The last 25 periods; statistics as a list of start date, period length (days) and cycle length (days), with averages, shortest and longest, regularity, and ovulation statistics when ovulation tracking is on. No chart. |
+| **History and statistics** | The last 50 periods; statistics as a list of start date, period length (days) and cycle length (days), with averages, shortest and longest, regularity, and ovulation statistics when ovulation tracking is on. No chart. [AGREED, 2026-12-25] |
 | **Location** | Saved location, search by city or zip code, current location; always asks first. |
 | **First-run setup, then tutorial** | See `onboarding.md`. Mikva setup uses the same shared toggle and Tradition controls as Preferences; Tradition appears only when Mikva is on. [AGREED, 2026-12-23] |
 

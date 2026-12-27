@@ -1,4 +1,4 @@
-// Data retention (spec section 6): the app keeps the 25 most recent periods and their connected
+// Data retention (spec section 6): the app keeps the 50 most recent periods and their connected
 // data. There is no time limit, so a long gap (for example a pregnancy) does not shorten the history.
 // Connected data: the daily flow stored in each kept period, notes and bleeding entries dated on
 // or after the oldest kept period's start, and pregnancies that are ongoing or end on/after it.
@@ -8,7 +8,7 @@
 import { compareDates, type CalendarDate } from "./calendarDate.ts";
 import type { TrackingRecords } from "./types.ts";
 
-export const MAX_PERIODS = 25;
+export const MAX_PERIODS = 50;
 
 type HasStart = { start: CalendarDate };
 

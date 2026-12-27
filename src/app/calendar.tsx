@@ -198,6 +198,7 @@ export default function CalendarScreen() {
           today={today}
           marks={marks}
           onMonthChange={setMonth}
+          onSelectToday={setSelectedDate}
           onSelectDate={(date) => {
             setSelectedDate(date);
             const dayMark = marks.get(date);

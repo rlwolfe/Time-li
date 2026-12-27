@@ -14,7 +14,7 @@ React Native (Expo) and TypeScript.
   Sephardi (4 days) and Custom (1 to 7 days) minimums; Veset detection and
   prediction (Beinonit, Chodesh, Haflaga) with an offline Hebrew-calendar
   adapter; period and cycle predictions; ovulation and fertile-window
-  calculation; retention of the 25 most recent periods.
+  calculation; retention of the 50 most recent periods. [AGREED, 2026-12-25]
 - Storage: one versioned JSON document (schema v2) with a backup copy,
   migrations and repair on load.
 - App: first-run setup, calendar with recorded and predicted periods, clean
@@ -54,7 +54,7 @@ React Native (Expo) and TypeScript.
   and pregnancy
 - Veset types (Beinonit, Chodesh, Haflaga), with automatic detection from
   period history or manual selection
-- Mikvah mode with Ashkenazi, Sephardi or custom minimum days
+- Mikvah mode with Ashkenazi, Sephardi or custom minimum period days
 - English, French, Russian and Hebrew, including right-to-left layout
 - Hebrew-date support through `@hebcal/core` (offline)
 
@@ -73,7 +73,10 @@ React Native (Expo) and TypeScript.
 
 ## Development
 
-The specification and test tables are documented in `docs/`.
+Wrote the specification, decided the calculation rules, and reviewed and
+tested the results on android and iOS devices. The implementation was done
+with AI development assistants (Claude and GitHub Copilot), working from the
+specification and the test tables in `docs/`.
 
 ## Running it
 

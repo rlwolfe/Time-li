@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { CalendarDate } from "../../engine/calendarDate.ts";
-import type { MikvaDayMark, PeriodDayMark } from "../../ui-logic/dayMarks.ts";
 import type { Onah } from "../../engine/veset.ts";
+import type { MikvaDayMark, PeriodDayMark } from "../../ui-logic/dayMarks.ts";
 import { shouldDrawPredictedPeriodCircle } from "../../ui-logic/vesetMarkers.ts";
 import { useAppColors } from "../theme.ts";
 
@@ -130,6 +130,8 @@ export function CalendarDay({
   );
 }
 
+  const DAY_SIZE = 35;
+
 const styles = StyleSheet.create({
   cell: {
     alignItems: "center",
@@ -144,11 +146,12 @@ const styles = StyleSheet.create({
   selected: { borderWidth: 2 },
   day: {
     alignItems: "center",
-    borderRadius: 20,
-    height: 35,
+    borderRadius: DAY_SIZE / 2,
+    height: DAY_SIZE,
+    overflow: "hidden",
     justifyContent: "center",
     position: "relative",
-    width: 35,
+    width: DAY_SIZE,
   },
   vesetClip: {
     height: 17.5,
@@ -159,11 +162,11 @@ const styles = StyleSheet.create({
   vesetTop: { left: 0, top: 0 },
   vesetBottom: { bottom: 0, left: 0 },
   vesetOutline: {
-    borderRadius: 20,
+    borderRadius: DAY_SIZE / 2,
     borderWidth: 2,
-    height: 35,
+    height: DAY_SIZE,
     position: "absolute",
-    width: 35,
+    width: DAY_SIZE,
   },
   vesetOutlineTop: { left: 0, top: 0 },
   vesetOutlineBottom: { left: 0, top: -17.5 },

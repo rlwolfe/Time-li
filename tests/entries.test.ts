@@ -64,21 +64,21 @@ test("overlap detection, including touching days and the period itself when edit
   assert.deepEqual(validatePeriod(period("a", "2026-11-02", "2026-11-06"), existing, today), { ok: true });
 });
 
-test("a period older than the 25 most recent is rejected, but is fine with 24 stored", () => {
+test("a period older than the 50 most recent is rejected, but is fine with 49 stored", () => {
   const stored = many(MAX_PERIODS);
   const oldest = stored[MAX_PERIODS - 1]!;
   const older = period("new", addDays(oldest.start, -40), addDays(oldest.start, -37));
   assert.deepEqual(validatePeriod(older, stored, today), { ok: false, errors: ["outsideRetention"] });
-  assert.deepEqual(validatePeriod(older, stored.slice(0, 24), today), { ok: true });
+  assert.deepEqual(validatePeriod(older, stored.slice(0, MAX_PERIODS - 1), today), { ok: true });
 });
 
-test("a period newer than the oldest kept one is accepted even with 25 stored", () => {
+test("a period newer than the oldest kept one is accepted even with 50 stored", () => {
   const stored = many(MAX_PERIODS);
   const newer = period("new", "2026-12-10", "2026-12-14");
   assert.deepEqual(validatePeriod(newer, stored, today), { ok: true });
 });
 
-test("editing the oldest kept period does not count as a 26th", () => {
+test("editing the oldest kept period does not count as a 51st", () => {
   const stored = many(MAX_PERIODS);
   const oldest = stored[MAX_PERIODS - 1]!;
   const edited = period(oldest.id, addDays(oldest.start, 1), addDays(oldest.start, 3));
@@ -97,13 +97,13 @@ test("note validation: empty and length limit", () => {
   });
 });
 
-test("a note before the oldest kept period is rejected only once 25 periods are stored", () => {
+test("a note before the oldest kept period is rejected only once 50 periods are stored", () => {
   const stored = many(MAX_PERIODS);
   const oldest = stored[MAX_PERIODS - 1]!;
   const early = { date: addDays(oldest.start, -1), text: "hi" };
   assert.deepEqual(validateNote(early, stored), { ok: false, errors: ["outsideRetention"] });
   assert.deepEqual(validateNote({ date: oldest.start, text: "hi" }, stored), { ok: true });
-  assert.deepEqual(validateNote(early, stored.slice(0, 24)), { ok: true });
+  assert.deepEqual(validateNote(early, stored.slice(0, MAX_PERIODS - 1)), { ok: true });
   assert.deepEqual(validateNote({ date: d("2010-01-01"), text: "hi" }, []), { ok: true });
 });
 
@@ -199,7 +199,7 @@ test("clearing a non-Mikva end calculates the assumed length without that period
   assert.equal(cleared.endConfirmed, false);
 });
 
-test("a 26th period removes the oldest one and the notes and bleeding before the new oldest start", () => {
+test("a 51st period removes the oldest one and the notes and bleeding before the new oldest start", () => {
   const stored = many(MAX_PERIODS, "2026-11-01");
   const oldest = stored[MAX_PERIODS - 1]!;
   const secondOldest = stored[MAX_PERIODS - 2]!;
@@ -224,9 +224,9 @@ test("a 26th period removes the oldest one and the notes and bleeding before the
   }
 });
 
-test("adding below 25 periods deletes nothing, even very old notes", () => {
+test("adding below 50 periods deletes nothing, even very old notes", () => {
   const data: AppData = {
-    ...withPeriods(many(10)),
+    ...withPeriods(many(MAX_PERIODS - 2)),
     notes: [{ date: d("2015-01-01"), text: "old but kept" }],
   };
   const r = savePeriod(data, period("new", "2026-12-10", "2026-12-14"), today);

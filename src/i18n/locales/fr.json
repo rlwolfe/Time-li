@@ -72,7 +72,7 @@
   "setup": {
     "title": "Bienvenue sur Time-li",
     "intro": "Pour commencer, choisissez si vous souhaitez suivre les dates du Mikva.",
-    "traditionNote": "Ce choix définit le minimum de jours d'attente et la durée des règles que Time-li suppose jusqu'à ce que vous indiquiez la vôtre. Il ne modifie pas les calculs du véset.",
+    "traditionNote": "Ce choix définit le nombre minimal de jours de règles. Time-li l'utilise aussi pour la durée minimale des règles qu'elle suppose jusqu'à ce que vous indiquiez la vôtre. Il ne modifie pas les calculs du véset.",
     "continue": "Continuer",
     "customValidation": "Choisissez un nombre entier de 1 à 7.",
     "saveError": "Impossible d'enregistrer votre configuration.",
@@ -119,7 +119,7 @@
   "nextPeriod": {
     "title": "Prochaines règles",
     "lastPeriod": "Dernières règles",
-    "nextPossibleVeset": "Prochain véset possible",
+    "nextOnah": "Prochaine onah",
     "addPeriodPrompt": "Ajoutez des règles pour voir les prévisions",
     "pastScheduledDate": "après la date prévue",
     "eve": "Veille",
@@ -186,9 +186,9 @@
       "ashkenazi": "Ashkénaze (5 jours)",
       "sephardi": "Séfarade (4 jours)",
       "custom": "Personnalisée (1 à 7 jours)",
-      "minimumDays": "Nombre minimum de jours",
-      "decreaseDays": "Diminuer le nombre minimum de jours",
-      "increaseDays": "Augmenter le nombre minimum de jours"
+      "minimumDays": "Nombre minimal de jours de règles",
+      "decreaseDays": "Diminuer le nombre minimal de jours de règles",
+      "increaseDays": "Augmenter le nombre minimal de jours de règles"
     }
   },
   "notifications": {
@@ -199,7 +199,7 @@
     "endBeforeStart": "La date de fin ne peut pas être antérieure à la date de début.",
     "tooLong": "Une période ne peut pas durer plus de 14 jours.",
     "overlapsExisting": "Cette période chevauche une autre période enregistrée.",
-    "outsideRetention": "Seules les 25 dernières périodes et leurs notes sont conservées.",
+    "outsideRetention": "Seules les 50 dernières périodes et leurs notes sont conservées.",
     "noteTooLong": "Une note peut contenir au maximum 1 000 caractères.",
     "noteEmpty": "La note est vide."
   }

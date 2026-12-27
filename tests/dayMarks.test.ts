@@ -282,7 +282,7 @@ test("recorded clean-day and Mikva marks take priority over a predicted period",
   assert.equal(marks.get(d("2026-11-18"))?.predictedPeriod, false);
 });
 
-test("empty, Last period, Next possible Veset and paused states have no predicted marks", () => {
+test("empty, Last period, Next Onah and paused states have no predicted marks", () => {
   const states: (NextPeriodCardState | null)[] = [
     { kind: "none" },
     { kind: "lastPeriod", start: d("2026-11-10") },

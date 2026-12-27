@@ -47,7 +47,7 @@ export interface PredictedCycle {
   ovulation: CalendarDate | null;
   fertileWindow?: { start: CalendarDate; end: CalendarDate };
   fallbackFrom?: "haflaga";
-  intervalBasis?: "average" | "default29" | "latest";
+  intervalBasis?: "average" | "default28" | "latest";
 }
 
 export type PredictionResult =
@@ -57,7 +57,7 @@ export type PredictionResult =
   | { kind: "predicted"; cycles: PredictedCycle[] };
 
 const DEFAULT_CYCLE_LENGTH = 28;
-const DEFAULT_HAFLAGA_LENGTH = 29;
+const DEFAULT_HAFLAGA_LENGTH = 28;
 
 function roundedAverageHalfDown(values: readonly number[]): number {
   const total = values.reduce((sum, value) => sum + value, 0);
@@ -211,7 +211,7 @@ export function predictCycles(input: PredictCyclesInput): PredictionResult {
                 earlierUsable.map((interval) => interval.lengthDays),
               )
             : DEFAULT_HAFLAGA_LENGTH;
-        intervalBasis = earlierUsable.length > 0 ? "average" : "default29";
+        intervalBasis = earlierUsable.length > 0 ? "average" : "default28";
         if (assumedInterval === 30) {
           firstStart = beinonitCandidate(input.periods, normalizedPregnancies);
           source = "beinonit";

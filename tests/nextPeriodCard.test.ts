@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 
 import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
 import type { PeriodRecord } from "../src/engine/types.ts";
@@ -7,6 +7,7 @@ import type { VesetCandidate } from "../src/engine/veset.ts";
 import { emptyAppData } from "../src/storage/defaults.ts";
 import {
   getNextPeriodCardState,
+  nextPeriodCardTitleKey,
   selectNextVesetCandidate,
 } from "../src/ui-logic/nextPeriodCard.ts";
 
@@ -111,8 +112,23 @@ test("Haflaga predictions carry fallback and interval-basis flags", () => {
   const basis = getNextPeriodCardState(basisData, d("2026-10-02"));
   assert.equal(basis?.kind, "predicted");
   if (basis?.kind === "predicted") {
-    assert.equal(basis.intervalBasis, "default29");
+    assert.equal(basis.intervalBasis, "default28");
   }
+});
+
+test("card headers distinguish an undetermined Track all onah from an established period", () => {
+  assert.equal(nextPeriodCardTitleKey({
+    kind: "nextVeset",
+    date: d("2026-11-26"),
+    onah: "night",
+    dateStatus: "future",
+  }), "nextOnah");
+  assert.equal(nextPeriodCardTitleKey({
+    kind: "predicted",
+    start: d("2026-11-26"),
+    lengthDays: 5,
+    dateStatus: "future",
+  }), "title");
 });
 
 test("an ongoing pregnancy keeps the latest pre-pregnancy period date", () => {
@@ -209,4 +225,30 @@ test("awaiting a new period and an engine RangeError produce no card", () => {
   const outOfRange = emptyAppData();
   outOfRange.periods.push(period("p1", "9999-12-31"));
   assert.equal(getNextPeriodCardState(outOfRange, d("9999-12-31")), null);
+});
+
+test("with Mikva on and a Veset type selected, the card carries the onah of the latest period start", () => {
+  const night = emptyAppData();
+  night.settings.mikvahMode = true;
+  night.settings.vesetSelection = "beinonit";
+  night.periods.push(period("p1", "2026-11-01", { startedAtNight: true }));
+  const nightCard = getNextPeriodCardState(night, d("2026-11-02"));
+  assert.equal(nightCard?.kind, "predicted");
+  if (nightCard?.kind === "predicted") assert.equal(nightCard.onah, "night");
+
+  const day = emptyAppData();
+  day.settings.mikvahMode = true;
+  day.settings.vesetSelection = "beinonit";
+  day.periods.push(period("p1", "2026-11-01"));
+  const dayCard = getNextPeriodCardState(day, d("2026-11-02"));
+  assert.equal(dayCard?.kind, "predicted");
+  if (dayCard?.kind === "predicted") assert.equal(dayCard.onah, "day");
+});
+
+test("with Mikva off the card carries no onah", () => {
+  const data = emptyAppData();
+  data.periods.push(period("p1", "2026-11-01", { startedAtNight: true }));
+  const card = getNextPeriodCardState(data, d("2026-11-02"));
+  assert.equal(card?.kind, "predicted");
+  if (card?.kind === "predicted") assert.equal(card.onah, undefined);
 });

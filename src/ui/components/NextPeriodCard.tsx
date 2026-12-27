@@ -1,19 +1,17 @@
-import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { StyleSheet, Text, View } from "react-native";
 
-import type { NextPeriodCardState } from "../../ui-logic/nextPeriodCard.ts";
 import { formatCardDate } from "../../ui-logic/dateFormatting.ts";
+import {
+  nextPeriodCardTitleKey,
+  type NextPeriodCardState,
+} from "../../ui-logic/nextPeriodCard.ts";
 import { useAppColors } from "../theme.ts";
 
 export function NextPeriodCard({ state }: { state: NextPeriodCardState }) {
   const { t, i18n } = useTranslation();
   const colors = useAppColors();
-  const title =
-    state.kind === "lastPeriod"
-      ? t("nextPeriod.lastPeriod")
-      : state.kind === "nextVeset"
-        ? t("nextPeriod.nextPossibleVeset")
-        : t("nextPeriod.title");
+  const title = t(`nextPeriod.${nextPeriodCardTitleKey(state)}`);
   const date =
     state.kind === "predicted" || state.kind === "lastPeriod"
       ? state.start
@@ -50,9 +48,9 @@ export function NextPeriodCard({ state }: { state: NextPeriodCardState }) {
               {formatCardDate(date, i18n.language)}
             </Text>
           )}
-          {state.kind === "predicted" && (
+          {state.kind === "predicted" && state.onah !== undefined && (
             <Text style={[styles.detail, { color: colors.mutedText }]}>
-              {t("calendar.periodLength", { count: state.lengthDays })}
+              {t(state.onah === "night" ? "nextPeriod.eve" : "nextPeriod.day")}
             </Text>
           )}
           {state.kind === "nextVeset" && (
@@ -85,20 +83,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     flex: 1,
-    gap: 5,
-    justifyContent: "center",
-    minHeight: 112,
+    gap: 3,
+    justifyContent: "flex-start",
     minWidth: 0,
     paddingHorizontal: 10,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   title: {
     fontSize: 12,
     fontWeight: "600",
     lineHeight: 16,
-    minHeight: 32,
     textAlign: "start",
   },
-  value: { fontSize: 20, fontWeight: "600", textAlign: "start" },
+  value: { fontSize: 24, fontWeight: "600", textAlign: "start" },
   detail: { fontSize: 12, lineHeight: 16, textAlign: "start" },
 });
