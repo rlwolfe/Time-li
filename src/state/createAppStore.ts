@@ -1,36 +1,38 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 
 import type { CalendarDate } from "../engine/calendarDate.ts";
-import { createHebrewCalendar } from "../engine/hebrewCalendar.ts";
+import { compareDates } from "../engine/calendarDate.ts";
 import {
   deletePeriod as engineDeletePeriod,
   savePeriod as engineSavePeriod,
 } from "../engine/entries.ts";
+import { createHebrewCalendar } from "../engine/hebrewCalendar.ts";
 import {
-  isValidMinimumDays,
   restartCleanDays as engineRestartCleanDays,
+  isValidMinimumDays,
+  type HefsekChange,
   type RestartError,
 } from "../engine/mikvah.ts";
 import type {
   AppData,
-  PeriodRecord,
   LanguagePreference,
+  PeriodRecord,
   Settings,
   Tradition,
 } from "../engine/types.ts";
+import type { ValidationError } from "../engine/validation.ts";
 import type { VesetSelection } from "../engine/veset.ts";
 import {
   applyEstablishedVesetDecision,
   evaluateAppVeset,
 } from "../engine/veset.ts";
-import type { ValidationError } from "../engine/validation.ts";
+import { emptyAppData } from "../storage/defaults.ts";
 import {
   JsonRepository,
   NewerSchemaDataError,
   type LoadRepair,
   type LoadSource,
 } from "../storage/repository.ts";
-import { emptyAppData } from "../storage/defaults.ts";
 
 export type StartupStatus =
   | "idle"
@@ -49,18 +51,18 @@ export type StartupNotice =
 export type StoreActionResult =
   | { ok: true }
   | {
-      ok: false;
-      reason:
-        | "notReady"
-        | "invalidSetup"
-        | "validation"
-        | "restart"
-        | "periodNotFound"
-        | "saveFailed"
-        | "deleteFailed";
-      errors?: ValidationError[];
-      restartError?: RestartError;
-    };
+    ok: false;
+    reason:
+    | "notReady"
+    | "invalidSetup"
+    | "validation"
+    | "restart"
+    | "periodNotFound"
+    | "saveFailed"
+    | "deleteFailed";
+    errors?: ValidationError[];
+    restartError?: RestartError;
+  };
 
 export interface AppStoreState {
   status: StartupStatus;
@@ -102,6 +104,7 @@ export interface AppStoreState {
   restartCleanDays: (
     periodId: string,
     day: CalendarDate,
+    change: HefsekChange,
     minimumDays: number,
     today: CalendarDate,
   ) => Promise<StoreActionResult>;
@@ -397,14 +400,19 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
         return commit(result.data);
       },
 
-      restartCleanDays: async (periodId, day, minimumDays, today) => {
+      restartCleanDays: async (periodId, day, change, minimumDays, today) => {
         const { data, status } = get();
         if (status !== "ready" || data === null) {
           return { ok: false, reason: "notReady" };
         }
         const period = data.periods.find((candidate) => candidate.id === periodId);
         if (period === undefined) return { ok: false, reason: "periodNotFound" };
-        const restart = engineRestartCleanDays(period, day, minimumDays, today);
+        const isMostRecent = !data.periods.some(
+          (candidate) => compareDates(candidate.start, period.start) > 0,
+        );
+        const restart = engineRestartCleanDays(period, day, change, minimumDays, today, {
+          isMostRecent,
+        });
         if (!restart.ok) {
           return { ok: false, reason: "restart", restartError: restart.error };
         }

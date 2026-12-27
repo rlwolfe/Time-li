@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { addDays, parseCalendarDate as d } from "../src/engine/calendarDate.ts";
 import { addBleeding, clearPeriodEnd, deletePeriod, saveNote, savePeriod } from "../src/engine/entries.ts";
 import { MAX_PERIODS } from "../src/engine/retention.ts";
+import { planMikvah } from "../src/engine/mikvah.ts";
 import { validateNote, validatePeriod } from "../src/engine/validation.ts";
 import type { AppData, PeriodRecord } from "../src/engine/types.ts";
 import { emptyAppData } from "../src/storage/defaults.ts";
@@ -130,6 +131,88 @@ test("savePeriod does not change data when validation fails", () => {
   assert.equal(data.periods.length, 0);
 });
 
+test("editing an end beyond its restart removes the restart", () => {
+  const entered: PeriodRecord = {
+    ...period("a", "2026-11-07", "2026-11-11"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-11-14"),
+  };
+  const saved = savePeriod(withPeriods([entered]), { ...entered, end: d("2026-11-15") }, today);
+
+  assert.equal(saved.ok, true);
+  if (saved.ok) {
+    assert.equal("hefsekRestart" in saved.data.periods[0]!, false);
+    assert.equal(planMikvah(saved.data.periods[0]!, 5).hefsek, d("2026-11-15"));
+  }
+});
+
+test("moving a period start earlier preserves a restart that remains after the original Hefsek", () => {
+  const entered: PeriodRecord = {
+    ...period("a", "2026-11-07", "2026-11-09"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-11-12"),
+  };
+  const saved = savePeriod(withPeriods([entered]), { ...entered, start: d("2026-11-05") }, today);
+
+  assert.equal(saved.ok, true);
+  if (saved.ok) {
+    assert.equal(saved.data.periods[0]?.hefsekRestart, d("2026-11-12"));
+    assert.equal(planMikvah(saved.data.periods[0]!, 5).hefsek, d("2026-11-12"));
+  }
+});
+
+test("toggling startedAtNight removes a restart only when it reaches the new original Hefsek", () => {
+  const changesOriginal: PeriodRecord = {
+    ...period("a", "2026-11-07", "2026-11-10"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-11-12"),
+  };
+  const changed = savePeriod(
+    withPeriods([changesOriginal]),
+    { ...changesOriginal, startedAtNight: true },
+    today,
+  );
+  assert.equal(changed.ok, true);
+  if (changed.ok) {
+    assert.equal("hefsekRestart" in changed.data.periods[0]!, false);
+    assert.equal(planMikvah(changed.data.periods[0]!, 5).hefsek, d("2026-11-12"));
+  }
+
+  const doesNotChangeOriginal: PeriodRecord = {
+    ...period("b", "2026-11-07", "2026-11-14"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-11-15"),
+  };
+  const unchanged = savePeriod(
+    withPeriods([doesNotChangeOriginal]),
+    { ...doesNotChangeOriginal, startedAtNight: true },
+    today,
+  );
+  assert.equal(unchanged.ok, true);
+  if (unchanged.ok) {
+    assert.equal(unchanged.data.periods[0]?.hefsekRestart, d("2026-11-15"));
+  }
+});
+
+test("a Hefsek can be corrected after its predicted Mikva date has passed", () => {
+  const entered: PeriodRecord = {
+    ...period("a", "2026-11-07", "2026-11-11"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-11-14"),
+  };
+  assert.equal(planMikvah(entered, 5).mikvah, d("2026-11-21"));
+  const saved = savePeriod(
+    withPeriods([entered]),
+    { ...entered, hefsekRestart: d("2026-11-22") },
+    today,
+  );
+
+  assert.equal(saved.ok, true);
+  if (saved.ok) {
+    assert.equal(planMikvah(saved.data.periods[0]!, 5).mikvah, d("2026-11-29"));
+  }
+});
+
 test("editing a period does not run the retention purge", () => {
   const stored = many(MAX_PERIODS + 1);
   const oldest = stored[MAX_PERIODS]!;
@@ -152,7 +235,10 @@ test("editing a period does not run the retention purge", () => {
 
 test("deletePeriod removes only the requested period and reports a missing id", () => {
   const data: AppData = {
-    ...withPeriods([period("a", "2026-12-01", "2026-12-05"), period("b", "2026-11-01", "2026-11-05")]),
+    ...withPeriods([
+      { ...period("a", "2026-12-01", "2026-12-05"), hefsekRestart: d("2026-12-06") },
+      period("b", "2026-11-01", "2026-11-05"),
+    ]),
     notes: [{ date: d("2026-12-01"), text: "keep" }],
   };
 

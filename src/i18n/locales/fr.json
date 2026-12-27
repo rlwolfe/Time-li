@@ -89,6 +89,8 @@
     "back": "Retour",
     "logSpottingBleeding": "Noter des pertes ou un saignement",
     "restartCleanDays": "Hefsek ce jour (relancer les jours propres)",
+    "markAsHefsek": "Marquer comme Hefsek",
+    "markAsFirstCleanDay": "Marquer comme premier jour propre",
     "skipPeriod": "Sauter les règles",
     "pillStopped": "Pilule arrêtée",
     "patchRemoved": "Patch retiré",
@@ -130,12 +132,13 @@
     "cleanDayProgress": "Jour propre {{count}} sur 7",
     "cleanDayCount": "{{count}} sur 7",
     "tonight": "Ce soir",
-    "confirmRestartTitle": "Relancer les jours propres ?",
-    "confirmRestartBody": "Ce jour deviendra le nouveau Hefsek. Les jours propres et la date du Mikva seront recalculés.",
+    "confirmRestartTitle": "Modifier le Hefsek ?",
+    "confirmRestartBody": "Choisissez si cette date est le Hefsek ou le premier jour propre.",
     "restartErrorTitle": "Impossible de relancer les jours propres",
     "restartError": {
       "notACleanDay": "Ce jour ne fait plus partie des jours propres actuels.",
-      "inFuture": "Un Hefsek ne peut pas être fixé à une date future."
+      "inFuture": "Un Hefsek ne peut pas être fixé à une date future.",
+      "beforeOriginalHefsek": "Le Hefsek ne peut pas précéder le Hefsek initial, calculé selon la fin des règles et la durée minimale des règles."
     }
   },
   "settings": {

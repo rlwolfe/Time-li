@@ -580,7 +580,7 @@ test("restarting clean days validates through the engine and persists the new He
 
   const futureRestart = await store
     .getState()
-    .restartCleanDays("p1", d("2026-11-16"), 5, d("2026-11-15"));
+    .restartCleanDays("p1", d("2026-11-16"), "hefsek", 5, d("2026-11-15"));
   assert.deepEqual(futureRestart, {
     ok: false,
     reason: "restart",
@@ -589,7 +589,7 @@ test("restarting clean days validates through the engine and persists the new He
 
   const restarted = await store
     .getState()
-    .restartCleanDays("p1", d("2026-11-14"), 5, d("2026-11-15"));
+    .restartCleanDays("p1", d("2026-11-14"), "hefsek", 5, d("2026-11-15"));
   assert.deepEqual(restarted, { ok: true });
   assert.equal(store.getState().data?.periods[0]?.hefsekRestart, d("2026-11-14"));
   assert.equal(

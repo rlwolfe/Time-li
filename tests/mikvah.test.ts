@@ -1,9 +1,9 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { daysBetween, parseCalendarDate as d } from "../src/engine/calendarDate.ts";
-import type { PeriodRecord } from "../src/engine/types.ts";
+import { test } from "node:test";
+import { addDays, type CalendarDate, parseCalendarDate as d, daysBetween } from "../src/engine/calendarDate.ts";
 import {
   assumedEnd,
+  availableHefsekChanges,
   cleanDays,
   halachicStart,
   hefsekDate,
@@ -15,12 +15,23 @@ import {
   planMikvahForHistory,
   restartCleanDays,
 } from "../src/engine/mikvah.ts";
+import type { PeriodRecord } from "../src/engine/types.ts";
 
-const period = (start: string, end: string, night = false) => ({
-  start: d(start),
-  end: d(end),
-  startedAtNight: night,
-});
+type TestPeriod = {
+  start: CalendarDate;
+  end: CalendarDate;
+  startedAtNight: boolean;
+  endConfirmed?: boolean;
+  hefsekRestart?: CalendarDate;
+};
+
+function period(start: string, end: string, night = false): TestPeriod {
+  return {
+    start: d(start),
+    end: d(end),
+    startedAtNight: night,
+  };
+}
 
 test("tradition settings map to minimum days", () => {
   assert.equal(minimumDaysForSetting({ tradition: "ashkenazi" }), 5);
@@ -174,7 +185,7 @@ test("month, year and leap-day boundaries", () => {
 const nov = period("2026-11-07", "2026-11-11"); // Ashkenazi: Hefsek 11 Nov, clean days 12 to 18 Nov
 
 test("restart on 14 Nov: Hefsek 14 Nov, clean days 15 to 21 Nov, Mikvah 21 Nov", () => {
-  const r = restartCleanDays(nov, d("2026-11-14"), 5, d("2026-11-14"));
+  const r = restartCleanDays(nov, d("2026-11-14"), "hefsek", 5, d("2026-11-14"));
   assert.ok(r.ok);
   const plan = planMikvah(r.period, 5);
   assert.equal(plan.hefsek, "2026-11-14");
@@ -186,39 +197,53 @@ test("restart on 14 Nov: Hefsek 14 Nov, clean days 15 to 21 Nov, Mikvah 21 Nov",
 });
 
 test("restart does not change the input period", () => {
-  restartCleanDays(nov, d("2026-11-14"), 5, d("2026-11-14"));
+  restartCleanDays(nov, d("2026-11-14"), "hefsek", 5, d("2026-11-14"));
   assert.equal("hefsekRestart" in nov, false);
 });
 
 test("restart on the first and on the seventh clean day", () => {
-  const first = restartCleanDays(nov, d("2026-11-12"), 5, d("2026-11-20"));
+  const first = restartCleanDays(nov, d("2026-11-12"), "hefsek", 5, d("2026-11-20"));
   assert.ok(first.ok);
   assert.equal(planMikvah(first.period, 5).mikvah, "2026-11-19");
-  const last = restartCleanDays(nov, d("2026-11-18"), 5, d("2026-11-20"));
+  const last = restartCleanDays(nov, d("2026-11-18"), "hefsek", 5, d("2026-11-20"));
   assert.ok(last.ok);
   assert.equal(planMikvah(last.period, 5).mikvah, "2026-11-25");
 });
 
-test("a second restart works on the new clean days and replaces the first", () => {
-  const a = restartCleanDays(nov, d("2026-11-14"), 5, d("2026-11-20"));
-  assert.ok(a.ok);
-  const b = restartCleanDays(a.period, d("2026-11-17"), 5, d("2026-11-20"));
-  assert.ok(b.ok);
-  assert.equal(planMikvah(b.period, 5).hefsek, "2026-11-17");
-  // the 14 Nov Hefsek day is no longer a clean day
-  const c = restartCleanDays(b.period, d("2026-11-14"), 5, d("2026-11-20"));
-  assert.deepEqual(c, { ok: false, error: "notACleanDay" });
+test("restart is refused inside the period and before the original Hefsek", () => {
+  const p = { ...period("2026-06-01", "2026-06-03"), endConfirmed: true };
+  const today = d("2026-06-20");
+  for (const change of ["hefsek", "firstCleanDay"] as const) {
+    assert.deepEqual(restartCleanDays(p, d("2026-06-02"), change, 5, today), {
+      ok: false,
+      error: "notACleanDay",
+    });
+    for (const day of ["2026-05-30", "2026-06-03", "2026-06-04"]) {
+      assert.deepEqual(restartCleanDays(p, d(day), change, 5, today), {
+        ok: false,
+        error: "beforeOriginalHefsek",
+      });
+    }
+  }
 });
 
-test("restart is refused on days that are not clean days", () => {
-  for (const day of ["2026-11-11", "2026-11-19", "2026-11-05"]) {
-    assert.deepEqual(restartCleanDays(nov, d(day), 5, d("2026-12-01")), { ok: false, error: "notACleanDay" });
-  }
+test("the last period day can be chosen as Hefsek when it is the original Hefsek", () => {
+  const p = {
+    ...period("2026-06-01", "2026-06-07"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-06-10"),
+  };
+  const today = d("2026-06-12");
+  assert.deepEqual(availableHefsekChanges(p, d("2026-06-07"), 5, today), ["hefsek"]);
+  const result = restartCleanDays(p, d("2026-06-07"), "hefsek", 5, today);
+  assert.ok(result.ok);
+  assert.equal("hefsekRestart" in result.period, false);
+  assert.equal(hefsekDate(result.period, 5), d("2026-06-07"));
 });
 
 test("restart is refused while the period end is unconfirmed", () => {
   assert.deepEqual(
-    restartCleanDays({ ...nov, endConfirmed: false }, d("2026-11-14"), 5, d("2026-11-14")),
+    restartCleanDays({ ...nov, endConfirmed: false }, d("2026-11-14"), "hefsek", 5, d("2026-11-14")),
     { ok: false, error: "notACleanDay" },
   );
 });
@@ -233,12 +258,15 @@ test("an unconfirmed period does not apply an earlier Hefsek restart", () => {
 });
 
 test("restart is refused on a day after today", () => {
-  assert.deepEqual(restartCleanDays(nov, d("2026-11-16"), 5, d("2026-11-15")), { ok: false, error: "inFuture" });
+  assert.deepEqual(restartCleanDays(nov, d("2026-11-16"), "hefsek", 5, d("2026-11-15")), {
+    ok: false,
+    error: "inFuture",
+  });
 });
 
 test("restart across a month and year boundary", () => {
   const dec = period("2026-12-24", "2026-12-28"); // Hefsek 28 Dec, clean days 29 Dec to 4 Jan
-  const r = restartCleanDays(dec, d("2026-12-31"), 5, d("2027-01-02"));
+  const r = restartCleanDays(dec, d("2026-12-31"), "hefsek", 5, d("2027-01-02"));
   assert.ok(r.ok);
   const plan = planMikvah(r.period, 5);
   assert.equal(plan.cleanDays[0], "2027-01-01");
@@ -246,7 +274,7 @@ test("restart across a month and year boundary", () => {
 });
 
 test("a restart that is not after the period's own Hefsek is ignored, e.g. after editing the end date", () => {
-  const r = restartCleanDays(nov, d("2026-11-14"), 5, d("2026-11-14"));
+  const r = restartCleanDays(nov, d("2026-11-14"), "hefsek", 5, d("2026-11-14"));
   assert.ok(r.ok);
   const edited = { ...r.period, end: d("2026-11-16") }; // period now ends 16 Nov, Hefsek 16 Nov
   assert.equal(hefsekDate(edited, 5), "2026-11-16");
@@ -258,7 +286,7 @@ test("restart works for Sephardi and night-start periods", () => {
   // Night start 7 Nov counts from 8 Nov; Sephardi minimum 4 days ends 11 Nov, so Hefsek 11 Nov.
   const p = period("2026-11-07", "2026-11-09", true);
   assert.equal(hefsekDate(p, 4), "2026-11-11");
-  const r = restartCleanDays(p, d("2026-11-13"), 4, d("2026-11-13"));
+  const r = restartCleanDays(p, d("2026-11-13"), "hefsek", 4, d("2026-11-13"));
   assert.ok(r.ok);
   const plan = planMikvah(r.period, 4);
   assert.equal(plan.hefsek, "2026-11-13");
@@ -266,7 +294,7 @@ test("restart works for Sephardi and night-start periods", () => {
 });
 
 test("the edited-end test: a restart earlier than the new Hefsek is dropped", () => {
-  const r = restartCleanDays(nov, d("2026-11-14"), 5, d("2026-11-14"));
+  const r = restartCleanDays(nov, d("2026-11-14"), "hefsek", 5, d("2026-11-14"));
   assert.ok(r.ok);
   const edited = { ...r.period, end: d("2026-11-14") }; // new Hefsek 14 Nov equals the restart: not after
   assert.equal(hefsekDate(edited, 5), "2026-11-14");
@@ -275,10 +303,136 @@ test("the edited-end test: a restart earlier than the new Hefsek is dropped", ()
 
 test("restart works with a custom 7-day minimum", () => {
   const p = period("2026-11-07", "2026-11-13");
-  const result = restartCleanDays(p, d("2026-11-16"), 7, d("2026-11-16"));
+  const result = restartCleanDays(p, d("2026-11-16"), "hefsek", 7, d("2026-11-16"));
   assert.ok(result.ok);
   const plan = planMikvah(result.period, 7);
   assert.equal(plan.hefsek, "2026-11-16");
   assert.equal(plan.cleanDays[0], "2026-11-17");
   assert.equal(plan.mikvah, "2026-11-23");
+});
+
+test("marking the tapped date as first clean sets Hefsek to the day before and Mikva to F+6", () => {
+  const firstCleanDay = d("2026-11-15");
+  const result = restartCleanDays(nov, firstCleanDay, "firstCleanDay", 5, firstCleanDay);
+  assert.ok(result.ok);
+  assert.equal(result.period.hefsekRestart, d("2026-11-14"));
+  const plan = planMikvah(result.period, 5);
+  assert.equal(plan.hefsek, d("2026-11-14"));
+  assert.equal(plan.cleanDays[0], firstCleanDay);
+  assert.equal(plan.cleanDays[6], d("2026-11-21"));
+  assert.equal(plan.mikvah, d("2026-11-21"));
+});
+
+test("choosing the original Hefsek removes a prior restart", () => {
+  const original = {
+    ...period("2026-06-01", "2026-06-03"),
+    endConfirmed: true,
+    hefsekRestart: d("2026-06-07"),
+  };
+  const result = restartCleanDays(original, d("2026-06-05"), "hefsek", 5, d("2026-06-05"));
+  assert.ok(result.ok);
+  assert.equal(hefsekDate(result.period, 5), d("2026-06-05"));
+  assert.equal("hefsekRestart" in result.period, false);
+
+  const firstClean = restartCleanDays(
+    original,
+    d("2026-06-06"),
+    "firstCleanDay",
+    5,
+    d("2026-06-06"),
+  );
+  assert.ok(firstClean.ok);
+  assert.equal("hefsekRestart" in firstClean.period, false);
+});
+
+test("a Hefsek before the original Hefsek is rejected", () => {
+  const shortPeriod = { ...period("2026-06-01", "2026-06-03"), endConfirmed: true };
+  assert.deepEqual(
+    restartCleanDays(shortPeriod, d("2026-06-04"), "hefsek", 5, d("2026-06-10")),
+    { ok: false, error: "beforeOriginalHefsek" },
+  );
+  assert.deepEqual(
+    restartCleanDays(shortPeriod, d("2026-06-05"), "firstCleanDay", 5, d("2026-06-10")),
+    { ok: false, error: "beforeOriginalHefsek" },
+  );
+});
+
+test("today is allowed, but tomorrow is not, including a tomorrow first-clean-day tap", () => {
+  assert.ok(restartCleanDays(nov, d("2026-11-20"), "hefsek", 5, d("2026-11-20")).ok);
+  assert.deepEqual(
+    restartCleanDays(nov, d("2026-11-21"), "hefsek", 5, d("2026-11-20")),
+    { ok: false, error: "inFuture" },
+  );
+  assert.deepEqual(
+    restartCleanDays(nov, d("2026-11-21"), "firstCleanDay", 5, d("2026-11-20")),
+    { ok: false, error: "inFuture" },
+  );
+});
+
+test("a first clean day after the current Mikva day is allowed when it is not after today", () => {
+  const current = restartCleanDays(nov, d("2026-11-14"), "hefsek", 5, d("2026-11-14"));
+  assert.ok(current.ok);
+  assert.equal(planMikvah(current.period, 5).mikvah, d("2026-11-21"));
+
+  const firstCleanDay = d("2026-11-22");
+  const corrected = restartCleanDays(
+    current.period,
+    firstCleanDay,
+    "firstCleanDay",
+    5,
+    firstCleanDay,
+  );
+  assert.ok(corrected.ok);
+  assert.equal(corrected.period.hefsekRestart, d("2026-11-21"));
+  assert.equal(planMikvah(corrected.period, 5).mikvah, d("2026-11-28"));
+  assert.equal(planMikvah(corrected.period, 5).mikvah, addDays(firstCleanDay, 6));
+});
+
+test("a new choice can replace an earlier restart with an earlier valid Hefsek", () => {
+  const first = restartCleanDays(nov, d("2026-11-14"), "hefsek", 5, d("2026-11-20"));
+  assert.ok(first.ok);
+  const replacement = restartCleanDays(
+    first.period,
+    d("2026-11-13"),
+    "hefsek",
+    5,
+    d("2026-11-20"),
+  );
+  assert.ok(replacement.ok);
+  assert.equal(replacement.period.hefsekRestart, d("2026-11-13"));
+});
+
+test("each tradition's original Hefsek bounds first-clean-day choices", () => {
+  const p = { ...period("2026-11-07", "2026-11-08"), endConfirmed: true };
+  for (const minimumDays of [5, 4, 1, 7]) {
+    const original = hefsekDate(p, minimumDays);
+    const tapped = addDays(original, 1);
+    assert.deepEqual(
+      availableHefsekChanges(p, tapped, minimumDays, tapped),
+      ["hefsek", "firstCleanDay"],
+    );
+    const result = restartCleanDays(p, tapped, "firstCleanDay", minimumDays, tapped);
+    assert.ok(result.ok);
+    assert.equal(hefsekDate(result.period, minimumDays), original);
+    assert.equal("hefsekRestart" in result.period, false);
+  }
+});
+
+test("for an older period the tapped day cannot be after its Mikva day", () => {
+  const p = { ...period("2026-06-01", "2026-06-03"), endConfirmed: true };
+  const today = d("2026-06-30");
+  const older = { isMostRecent: false };
+  // Original Hefsek 5 June, Mikva day 12 June.
+  assert.ok(restartCleanDays(p, d("2026-06-12"), "hefsek", 5, today, older).ok);
+  assert.deepEqual(
+    restartCleanDays(p, d("2026-06-13"), "hefsek", 5, today, older),
+    { ok: false, error: "notACleanDay" },
+  );
+  assert.deepEqual(availableHefsekChanges(p, d("2026-06-13"), 5, today, older), []);
+  // The most recent period (or no option given) keeps the limit of today.
+  assert.deepEqual(
+    availableHefsekChanges(p, d("2026-06-13"), 5, today),
+    ["hefsek", "firstCleanDay"],
+  );
+  assert.ok(restartCleanDays(p, d("2026-06-13"), "hefsek", 5, today, { isMostRecent: true }).ok);
 });

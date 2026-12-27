@@ -1,16 +1,16 @@
+import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Alert,
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
 
 import {
   calendarDate,
@@ -19,16 +19,20 @@ import {
   toParts,
   type CalendarDate,
 } from "../engine/calendarDate.ts";
+import {
+  availableHefsekChanges,
+  type HefsekChange,
+} from "../engine/mikvah.ts";
 import { minimumDaysForSettings } from "../engine/periodDuration.ts";
 import { appStore, useAppStore } from "../state/appStore.ts";
 import { buildCalendarGrid } from "../ui-logic/calendarGrid.ts";
 import { mapDayMarks } from "../ui-logic/dayMarks.ts";
+import { getMikvaCardState } from "../ui-logic/mikvaCard.ts";
 import { getNextPeriodCardState } from "../ui-logic/nextPeriodCard.ts";
-import { MonthCalendar } from "../ui/components/MonthCalendar.tsx";
 import { MikvaCard } from "../ui/components/MikvaCard.tsx";
+import { MonthCalendar } from "../ui/components/MonthCalendar.tsx";
 import { NextPeriodCard } from "../ui/components/NextPeriodCard.tsx";
 import { PeriodHistory } from "../ui/components/PeriodHistory.tsx";
-import { getMikvaCardState } from "../ui-logic/mikvaCard.ts";
 import { useAppColors } from "../ui/theme.ts";
 
 function firstOfMonth(date: CalendarDate): CalendarDate {
@@ -77,8 +81,8 @@ export default function CalendarScreen() {
       data === null
         ? []
         : [...data.periods]
-            .sort((a, b) => compareDates(b.start, a.start))
-            .slice(0, 3),
+          .sort((a, b) => compareDates(b.start, a.start))
+          .slice(0, 3),
     [data],
   );
   const mikvaCardState = useMemo(
@@ -92,11 +96,16 @@ export default function CalendarScreen() {
   const editPeriod = (periodId: string) => {
     router.push({ pathname: "./period/[id]", params: { id: periodId } });
   };
-  const restartCleanDays = async (periodId: string, day: CalendarDate) => {
+  const restartCleanDays = async (
+    periodId: string,
+    day: CalendarDate,
+    change: HefsekChange,
+  ) => {
     if (data === null) return;
     const result = await appStore.getState().restartCleanDays(
       periodId,
       day,
+      change,
       minimumDaysForSettings(data.settings),
       localDateFrom(new Date()),
     );
@@ -118,28 +127,50 @@ export default function CalendarScreen() {
     const buttons =
       result.reason === "saveFailed"
         ? [
-            { text: t("actions.cancel"), style: "cancel" as const },
-            {
-              text: t("period.retry"),
-              onPress: () => {
-                void appStore.getState().retrySave().then((retryResult) => {
-                  if (!retryResult.ok) {
-                    Alert.alert(t("startup.error.title"), t("period.saveFailed"));
-                  }
-                });
-              },
+          { text: t("actions.cancel"), style: "cancel" as const },
+          {
+            text: t("period.retry"),
+            onPress: () => {
+              void appStore.getState().retrySave().then((retryResult) => {
+                if (!retryResult.ok) {
+                  Alert.alert(t("startup.error.title"), t("period.saveFailed"));
+                }
+              });
             },
-          ]
+          },
+        ]
         : [{ text: t("actions.ok"), style: "default" as const }];
     Alert.alert(t("mikva.restartErrorTitle"), message, buttons);
   };
-  const confirmCleanDaysRestart = (periodId: string, day: CalendarDate) => {
+
+  const confirmHefsekChange = (
+    periodId: string,
+    day: CalendarDate,
+    choices: readonly HefsekChange[],
+    withEditOption = false,
+  ) => {
     Alert.alert(t("mikva.confirmRestartTitle"), t("mikva.confirmRestartBody"), [
       { text: t("actions.cancel"), style: "cancel" },
-      {
-        text: t("actions.restartCleanDays"),
-        onPress: () => void restartCleanDays(periodId, day),
-      },
+      ...(withEditOption
+        ? [{ text: t("period.editTitle"), onPress: () => editPeriod(periodId) }]
+        : []),
+      ...(choices.includes("hefsek")
+        ? [
+          {
+            text: t("actions.markAsHefsek"),
+            onPress: () => void restartCleanDays(periodId, day, "hefsek"),
+          },
+        ]
+        : []),
+      ...(choices.includes("firstCleanDay")
+        ? [
+          {
+            text: t("actions.markAsFirstCleanDay"),
+            onPress: () =>
+              void restartCleanDays(periodId, day, "firstCleanDay"),
+          },
+        ]
+        : []),
     ]);
   };
 
@@ -204,14 +235,52 @@ export default function CalendarScreen() {
             const dayMark = marks.get(date);
             const periodMark = dayMark?.period;
             if (periodMark !== undefined && periodMark !== null) {
-              editPeriod(periodMark.periodId);
-            } else if (
-              data.settings.mikvahMode &&
-              dayMark?.cleanDayNumber !== null &&
-              dayMark?.cleanDayNumber !== undefined &&
-              dayMark.cleanDayPeriodId !== null
-            ) {
-              confirmCleanDaysRestart(dayMark.cleanDayPeriodId, date);
+              const tappedPeriod = data.settings.mikvahMode
+                ? data.periods.find((entry) => entry.id === periodMark.periodId)
+                : undefined;
+              const lastDayChoices =
+                tappedPeriod !== undefined &&
+                  tappedPeriod.hefsekRestart !== undefined &&
+                  compareDates(date, tappedPeriod.end) === 0
+                  ? availableHefsekChanges(
+                    tappedPeriod,
+                    date,
+                    minimumDaysForSettings(data.settings),
+                    today,
+                  )
+                  : [];
+              if (tappedPeriod !== undefined && lastDayChoices.length > 0) {
+                confirmHefsekChange(tappedPeriod.id, date, lastDayChoices, true);
+              } else {
+                editPeriod(periodMark.periodId);
+              }
+            } else if (data.settings.mikvahMode) {
+              const period =
+                dayMark?.cleanDayPeriodId !== null &&
+                  dayMark?.cleanDayPeriodId !== undefined
+                  ? data.periods.find((entry) => entry.id === dayMark.cleanDayPeriodId)
+                  : data.periods
+                    .filter(
+                      (entry) =>
+                        compareDates(entry.start, date) < 0,
+                    )
+                    .sort((a, b) => compareDates(b.start, a.start))[0];
+              if (period !== undefined) {
+                const choices = availableHefsekChanges(
+                  period,
+                  date,
+                  minimumDaysForSettings(data.settings),
+                  today,
+                  {
+                    isMostRecent: !data.periods.some(
+                      (entry) => compareDates(entry.start, period.start) > 0,
+                    ),
+                  },
+                );
+                if (choices.length > 0) {
+                  confirmHefsekChange(period.id, date, choices);
+                }
+              }
             }
           }}
         />

@@ -2,7 +2,8 @@
 // new data, never mutate.
 
 import { compareDates, type CalendarDate } from "./calendarDate.ts";
-import { assumedPeriodEnd } from "./periodDuration.ts";
+import { assumedPeriodEnd, minimumDaysForSettings } from "./periodDuration.ts";
+import { originalHefsekDate } from "./mikvah.ts";
 import { purgeExpired } from "./retention.ts";
 import type { AppData, BleedingEntry, DayNote, PeriodRecord } from "./types.ts";
 import { validateNote, validatePeriod, type ValidationError } from "./validation.ts";
@@ -39,9 +40,20 @@ function byStart(a: PeriodRecord, b: PeriodRecord): number {
 export function savePeriod(data: AppData, period: PeriodRecord, today: CalendarDate): AddResult {
   const isEdit = data.periods.some((existing) => existing.id === period.id);
   const others = data.periods.filter((p) => p.id !== period.id);
-  const check = validatePeriod(period, others, today);
+  const originalHefsek = originalHefsekDate(
+    period,
+    minimumDaysForSettings(data.settings),
+  );
+  const normalizedPeriod = { ...period };
+  if (
+    normalizedPeriod.hefsekRestart !== undefined &&
+    compareDates(normalizedPeriod.hefsekRestart, originalHefsek) <= 0
+  ) {
+    delete normalizedPeriod.hefsekRestart;
+  }
+  const check = validatePeriod(normalizedPeriod, others, today);
   if (!check.ok) return check;
-  const next: AppData = { ...data, periods: [...others, period].sort(byStart) };
+  const next: AppData = { ...data, periods: [...others, normalizedPeriod].sort(byStart) };
   return { ok: true, data: isEdit ? next : purgeExpired(next).data };
 }
 

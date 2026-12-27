@@ -33,9 +33,9 @@ export interface PeriodRecord {
   timezoneId: string;
   flow: DayFlow[];
   /**
-   * Hefsek day chosen by restarting the clean days (spec 10.2). Absent when never restarted.
-   * Each restart replaces the previous one. Ignored when it is not after the Hefsek date the
-   * period's own dates give, for example after the period is edited.
+   * Hefsek date chosen from the calendar (spec 10.2). Absent when never changed.
+   * Each change replaces the previous one. Ignored when it is not after the original Hefsek
+   * calculated from this period's dates.
    */
   hefsekRestart?: CalendarDate;
 }

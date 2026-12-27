@@ -61,13 +61,13 @@ type PeriodDates = Pick<PeriodRecord, "start" | "end" | "startedAtNight"> &
  * day. The minimum day is not an assertion that bleeding continued until then.
  */
 export function hefsekDate(period: PeriodDates, minimumDays: number): CalendarDate {
-  const base = baseHefsekDate(period, minimumDays);
+  const base = originalHefsekDate(period, minimumDays);
   const restart = period.endConfirmed === false ? undefined : period.hefsekRestart;
   return restart !== undefined && compareDates(restart, base) > 0 ? restart : base;
 }
 
-/** Hefsek from the period's own dates, ignoring any restart. */
-function baseHefsekDate(period: PeriodDates, minimumDays: number): CalendarDate {
+/** Hefsek from the period's own dates, ignoring any restart (spec 10.1). */
+export function originalHefsekDate(period: PeriodDates, minimumDays: number): CalendarDate {
   const minimum = minimumDayDate(period.start, period.startedAtNight, minimumDays);
   return compareDates(period.end, minimum) >= 0 ? period.end : minimum;
 }
@@ -112,32 +112,89 @@ export function planMikvahForHistory(
     ...plan,
     cleanDays: period.endConfirmed
       ? plan.cleanDays.filter((day) =>
-          laterPeriods.every((later) => compareDates(later.start, day) > 0),
-        )
+        laterPeriods.every((later) => compareDates(later.start, day) > 0),
+      )
       : [],
     mikvahActive: laterPeriods.every((later) => compareDates(later.start, plan.mikvah) > 0),
   };
 }
 
-export type RestartError =
-  | "notACleanDay" // the day is not one of the current clean days
-  | "inFuture"; // Hefsek is something already done, so it cannot be on a later day
+export type HefsekChange = "hefsek" | "firstCleanDay";
 
-/**
- * "New Hefsek on this day" (spec 10.2). The tapped clean day becomes the new Hefsek day, so the
- * new clean days are the 7 days after it and the tapped day itself is no longer marked. Marks on
- * earlier days since the period ended disappear because clean days are derived, not stored.
- * Example: clean days 12 to 18 Nov, restart on 14 Nov: Hefsek 14 Nov, clean days 15 to 21 Nov,
- * Mikvah 21 Nov. Returns a copy of the period; the caller saves it.
- */
-export function restartCleanDays<P extends PeriodDates>(
+export type RestartError =
+  | "notACleanDay"
+  | "inFuture" // The tapped date or Hefsek is after today (spec 10.2).
+  | "beforeOriginalHefsek";
+
+function isPeriodDay(period: PeriodDates, day: CalendarDate): boolean {
+  return compareDates(day, period.start) >= 0 && compareDates(day, period.end) < 0;
+}
+
+function hefsekForChange(day: CalendarDate, change: HefsekChange): CalendarDate {
+  return change === "hefsek" ? day : addDays(day, -1);
+}
+
+export interface HefsekChangeOptions {
+  /** False for an older period: the tapped day may not be after its Mikva day. */
+  isMostRecent?: boolean;
+}
+
+function afterMikvahOfOlderPeriod<P extends PeriodDates>(
+  period: P,
+  day: CalendarDate,
+  minimumDays: number,
+  options: HefsekChangeOptions,
+): boolean {
+  if (options.isMostRecent !== false) return false;
+  return compareDates(day, planMikvah(period, minimumDays).mikvah) > 0;
+}
+
+/** Available choices for a tapped non-period date (spec 10.2). */
+export function availableHefsekChanges<P extends PeriodDates>(
   period: P,
   day: CalendarDate,
   minimumDays: number,
   today: CalendarDate,
+  options: HefsekChangeOptions = {},
+): HefsekChange[] {
+  if (period.endConfirmed === false || isPeriodDay(period, day) ||
+    afterMikvahOfOlderPeriod(period, day, minimumDays, options)) return [];
+  const original = originalHefsekDate(period, minimumDays);
+  return (["hefsek", "firstCleanDay"] as const).filter((change) => {
+    if (change === "firstCleanDay" && compareDates(day, today) > 0) return false;
+    const hefsek = hefsekForChange(day, change);
+    return compareDates(hefsek, original) >= 0 && compareDates(hefsek, today) <= 0;
+  });
+}
+
+/**
+ * Records a Hefsek chosen from a tapped non-period date. A "first clean day" choice is the day
+ * after Hefsek; all clean days and the Mikva date are then derived from that single Hefsek.
+ */
+export function restartCleanDays<P extends PeriodDates>(
+  period: P,
+  day: CalendarDate,
+  change: HefsekChange,
+  minimumDays: number,
+  today: CalendarDate,
+  options: HefsekChangeOptions = {},
 ): { ok: true; period: P } | { ok: false; error: RestartError } {
-  if (period.endConfirmed === false) return { ok: false, error: "notACleanDay" };
-  if (!cleanDays(hefsekDate(period, minimumDays)).includes(day)) return { ok: false, error: "notACleanDay" };
+  if (period.endConfirmed === false || isPeriodDay(period, day) ||
+    afterMikvahOfOlderPeriod(period, day, minimumDays, options)) {
+    return { ok: false, error: "notACleanDay" };
+  }
   if (compareDates(day, today) > 0) return { ok: false, error: "inFuture" };
-  return { ok: true, period: { ...period, hefsekRestart: day } };
+  const hefsek = hefsekForChange(day, change);
+  const original = originalHefsekDate(period, minimumDays);
+  if (compareDates(hefsek, original) < 0) {
+    return { ok: false, error: "beforeOriginalHefsek" };
+  }
+  if (compareDates(hefsek, today) > 0) return { ok: false, error: "inFuture" };
+  const updated = { ...period };
+  if (compareDates(hefsek, original) === 0) {
+    delete updated.hefsekRestart;
+  } else {
+    updated.hefsekRestart = hefsek;
+  }
+  return { ok: true, period: updated };
 }

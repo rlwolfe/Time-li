@@ -89,6 +89,8 @@
     "back": "Back",
     "logSpottingBleeding": "Log spotting/bleeding",
     "restartCleanDays": "Hefsek on this day (restart clean days)",
+    "markAsHefsek": "Mark as Hefsek",
+    "markAsFirstCleanDay": "Mark as first clean day",
     "skipPeriod": "Skip Period",
     "pillStopped": "Pill Stopped",
     "patchRemoved": "Patch Removed",
@@ -130,12 +132,13 @@
     "cleanDayProgress": "Clean day {{count}} of 7",
     "cleanDayCount": "{{count}} of 7",
     "tonight": "Tonight",
-    "confirmRestartTitle": "Restart clean days?",
-    "confirmRestartBody": "This day will become the new Hefsek. The clean days and Mikva date will be recalculated.",
+    "confirmRestartTitle": "Change Hefsek?",
+    "confirmRestartBody": "Choose whether this date is Hefsek or the first clean day.",
     "restartErrorTitle": "Clean days could not be restarted",
     "restartError": {
       "notACleanDay": "This is no longer a current clean day.",
-      "inFuture": "A Hefsek cannot be set on a future day."
+      "inFuture": "A Hefsek cannot be set on a future day.",
+      "beforeOriginalHefsek": "Hefsek cannot be earlier than the original Hefsek, based on the period end and minimum length of period."
     }
   },
   "settings": {

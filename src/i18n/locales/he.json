@@ -89,6 +89,8 @@
     "back": "חזרה",
     "logSpottingBleeding": "רישום כתם/דימום",
     "restartCleanDays": "הפסק טהרה ביום זה (התחלת ימים נקיים מחדש)",
+    "markAsHefsek": "סימון כהפסק טהרה",
+    "markAsFirstCleanDay": "סימון כיום נקי ראשון",
     "skipPeriod": "דילוג על מחזור",
     "pillStopped": "הפסקת גלולות",
     "patchRemoved": "הסרת מדבקה",
@@ -130,12 +132,13 @@
     "cleanDayProgress": "יום נקי {{count}} מתוך 7",
     "cleanDayCount": "{{count}} מתוך 7",
     "tonight": "הלילה",
-    "confirmRestartTitle": "להתחיל את הימים הנקיים מחדש?",
-    "confirmRestartBody": "יום זה יהפוך להפסק הטהרה החדש. הימים הנקיים ותאריך המקווה יחושבו מחדש.",
+    "confirmRestartTitle": "לשנות את הפסק הטהרה?",
+    "confirmRestartBody": "בחרי אם התאריך הזה הוא הפסק טהרה או היום הנקי הראשון.",
     "restartErrorTitle": "לא ניתן להתחיל מחדש את הימים הנקיים",
     "restartError": {
       "notACleanDay": "היום הזה אינו עוד יום נקי נוכחי.",
-      "inFuture": "אי אפשר לקבוע הפסק טהרה ביום עתידי."
+      "inFuture": "אי אפשר לקבוע הפסק טהרה ביום עתידי.",
+      "beforeOriginalHefsek": "הפסק הטהרה לא יכול להיות לפני הפסק הטהרה המקורי, שנקבע לפי סוף המחזור ואורכו המינימלי."
     }
   },
   "settings": {
