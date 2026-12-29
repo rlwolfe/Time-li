@@ -1,9 +1,15 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Host, Picker } from "@expo/ui";
 import { useTranslation } from "react-i18next";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
 import type { Tradition } from "../../engine/types.ts";
 import { useAppColors } from "../theme.ts";
+
+const traditionOptions: ReadonlyArray<{ value: Tradition; label: string }> = [
+  { value: "ashkenazi", label: "settings.tradition.ashkenazi" },
+  { value: "sephardi", label: "settings.tradition.sephardi" },
+  { value: "custom", label: "settings.tradition.custom" },
+];
 
 export interface MikvaSettingsControlsProps {
   enabled: boolean;
@@ -26,19 +32,6 @@ export function MikvaSettingsControls({
 }: MikvaSettingsControlsProps) {
   const { t } = useTranslation();
   const colors = useAppColors();
-  const [traditionOptionsVisible, setTraditionOptionsVisible] = useState(false);
-  const traditionLabel = t(
-    tradition === "ashkenazi"
-      ? "settings.tradition.ashkenazi"
-      : tradition === "sephardi"
-        ? "settings.tradition.sephardi"
-        : "settings.tradition.custom",
-  );
-
-  const chooseTradition = (value: Tradition) => {
-    onTraditionChange(value);
-    setTraditionOptionsVisible(false);
-  };
 
   return (
     <View style={styles.content}>
@@ -52,10 +45,7 @@ export function MikvaSettingsControls({
         <Switch
           accessibilityLabel={t("settings.enableMikvaUse")}
           value={enabled}
-          onValueChange={(value) => {
-            onEnabledChange(value);
-            if (!value) setTraditionOptionsVisible(false);
-          }}
+          onValueChange={onEnabledChange}
           trackColor={{ true: colors.accent }}
           disabled={disabled}
         />
@@ -63,45 +53,33 @@ export function MikvaSettingsControls({
 
       {enabled && (
         <View style={styles.traditionSection}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled, expanded: traditionOptionsVisible }}
-            disabled={disabled}
-            onPress={() => setTraditionOptionsVisible((visible) => !visible)}
-            style={[styles.settingRow, { borderColor: colors.border }]}
-          >
+          <View style={[styles.settingRow, { borderColor: colors.border }]}>
             <View style={styles.settingText}>
               <Text style={[styles.label, { color: colors.text }]}>
                 {t("settings.tradition.label")}
               </Text>
-              <Text style={[styles.value, { color: colors.mutedText }]}>
-                {traditionLabel}
-              </Text>
+              <Host matchContents={{ vertical: true }} style={{ width: "100%" }} seedColor={colors.accent}>
+                <Picker
+                  selectedValue={tradition}
+                  onValueChange={(value) => {
+                    const option = traditionOptions.find((item) => item.value === value);
+                    if (option) onTraditionChange(option.value);
+                  }}
+                  appearance="menu"
+                  enabled={!disabled}
+                  accessibilityLabel={t("settings.tradition.label")}
+                >
+                  {traditionOptions.map((option) => (
+                    <Picker.Item
+                      key={option.value}
+                      label={t(option.label)}
+                      value={option.value}
+                    />
+                  ))}
+                </Picker>
+              </Host>
             </View>
-          </Pressable>
-
-          {traditionOptionsVisible && (
-            <View style={styles.choices}>
-              <Choice
-                label={t("settings.tradition.ashkenazi")}
-                selected={tradition === "ashkenazi"}
-                onPress={() => chooseTradition("ashkenazi")}
-                disabled={disabled}
-              />
-              <Choice
-                label={t("settings.tradition.sephardi")}
-                selected={tradition === "sephardi"}
-                onPress={() => chooseTradition("sephardi")}
-                disabled={disabled}
-              />
-              <Choice
-                label={t("settings.tradition.custom")}
-                selected={tradition === "custom"}
-                onPress={() => chooseTradition("custom")}
-                disabled={disabled}
-              />
-            </View>
-          )}
+          </View>
 
           {tradition === "custom" && (
             <View style={styles.customPicker}>
@@ -137,46 +115,6 @@ export function MikvaSettingsControls({
         </View>
       )}
     </View>
-  );
-}
-
-function Choice({
-  label,
-  selected,
-  onPress,
-  disabled,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-  disabled: boolean;
-}) {
-  const colors = useAppColors();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[
-        styles.choice,
-        { borderColor: selected ? colors.accent : colors.border },
-        selected && { backgroundColor: colors.surface },
-        disabled && styles.disabled,
-      ]}
-    >
-      <View
-        style={[
-          styles.radio,
-          { borderColor: selected ? colors.accent : colors.mutedText },
-        ]}
-      >
-        {selected && (
-          <View style={[styles.radioSelected, { backgroundColor: colors.accent }]} />
-        )}
-      </View>
-      <Text style={[styles.choiceText, { color: colors.text }]}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -223,33 +161,10 @@ const styles = StyleSheet.create({
   traditionSection: { gap: 10 },
   settingRow: {
     borderBottomWidth: 1,
-    minHeight: 54,
     justifyContent: "center",
     paddingVertical: 6,
   },
   settingText: { gap: 3 },
-  value: { fontSize: 14, textAlign: "start" },
-  choices: { gap: 8 },
-  choice: {
-    alignItems: "center",
-    borderRadius: 12,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 12,
-    minHeight: 48,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  choiceText: { flex: 1, fontSize: 16, textAlign: "start" },
-  radio: {
-    alignItems: "center",
-    borderRadius: 10,
-    borderWidth: 2,
-    height: 20,
-    justifyContent: "center",
-    width: 20,
-  },
-  radioSelected: { borderRadius: 5, height: 10, width: 10 },
   customPicker: {
     alignItems: "center",
     flexDirection: "row",

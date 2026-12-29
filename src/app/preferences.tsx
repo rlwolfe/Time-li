@@ -1,7 +1,10 @@
+import { Host, Picker } from "@expo/ui";
+import { useRouter } from "expo-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Alert,
   ActivityIndicator,
+  Alert,
   I18nManager,
   Pressable,
   ScrollView,
@@ -9,15 +12,13 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
 
+import { FEEDBACK_EMAIL } from "../config.ts";
 import type { LanguagePreference } from "../engine/types.ts";
 import type { VesetSelection } from "../engine/veset.ts";
-import { FEEDBACK_EMAIL } from "../config.ts";
-import { getSystemLanguage } from "../i18n/index.ts";
 import { isRtl } from "../i18n/direction.ts";
+import { getSystemLanguage } from "../i18n/index.ts";
 import { resolveLanguagePreference } from "../i18n/locale.ts";
 import { appStore, useAppStore } from "../state/appStore.ts";
 import { MikvaSettingsControls } from "../ui/components/MikvaSettingsControls.tsx";
@@ -27,22 +28,22 @@ const languageOptions: ReadonlyArray<{
   value: LanguagePreference;
   label: string;
 }> = [
-  { value: "system", label: "settings.languageOptions.system" },
-  { value: "en", label: "settings.languageOptions.en" },
-  { value: "fr", label: "settings.languageOptions.fr" },
-  { value: "ru", label: "settings.languageOptions.ru" },
-  { value: "he", label: "settings.languageOptions.he" },
-];
+    { value: "system", label: "settings.languageOptions.system" },
+    { value: "en", label: "settings.languageOptions.en" },
+    { value: "fr", label: "settings.languageOptions.fr" },
+    { value: "ru", label: "settings.languageOptions.ru" },
+    { value: "he", label: "settings.languageOptions.he" },
+  ];
 
 const vesetOptions: ReadonlyArray<{
   value: VesetSelection;
   label: string;
 }> = [
-  { value: "trackAll", label: "settings.vesetOptions.trackAll" },
-  { value: "beinonit", label: "settings.vesetOptions.beinonit" },
-  { value: "chodesh", label: "settings.vesetOptions.chodesh" },
-  { value: "haflaga", label: "settings.vesetOptions.haflaga" },
-];
+    { value: "trackAll", label: "settings.vesetOptions.trackAll" },
+    { value: "beinonit", label: "settings.vesetOptions.beinonit" },
+    { value: "chodesh", label: "settings.vesetOptions.chodesh" },
+    { value: "haflaga", label: "settings.vesetOptions.haflaga" },
+  ];
 
 export default function PreferencesScreen() {
   const { t, i18n } = useTranslation();
@@ -182,51 +183,28 @@ export default function PreferencesScreen() {
             <Text style={[styles.sectionTitle, { color: colors.accent }]}>
               {t("settings.vesetSelection")}
             </Text>
-            <View style={styles.languageChoices}>
-              {vesetOptions.map((option) => (
-                <Pressable
-                  key={option.value}
-                  accessibilityRole="radio"
-                  accessibilityState={{
-                    selected: data.settings.vesetSelection === option.value,
-                    disabled,
-                  }}
-                  disabled={disabled}
-                  onPress={() => void appStore.getState().updateVesetSelection(option.value)}
-                  style={[
-                    styles.languageChoice,
-                    {
-                      borderColor:
-                        data.settings.vesetSelection === option.value
-                          ? colors.accent
-                          : colors.border,
-                    },
-                    data.settings.vesetSelection === option.value && {
-                      backgroundColor: colors.surface,
-                    },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.radio,
-                      {
-                        borderColor:
-                          data.settings.vesetSelection === option.value
-                            ? colors.accent
-                            : colors.mutedText,
-                      },
-                    ]}
-                  >
-                    {data.settings.vesetSelection === option.value && (
-                      <View style={[styles.radioSelected, { backgroundColor: colors.accent }]} />
-                    )}
-                  </View>
-                  <Text style={[styles.languageLabel, { color: colors.text }]}>
-                    {t(option.label)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <Host matchContents={{ vertical: true }} style={{ width: "100%" }} seedColor={colors.accent}>
+              <Picker
+                selectedValue={data.settings.vesetSelection}
+                onValueChange={(value) => {
+                  const option = vesetOptions.find((item) => item.value === value);
+                  if (option) {
+                    void appStore.getState().updateVesetSelection(option.value);
+                  }
+                }}
+                appearance="menu"
+                enabled={!disabled}
+                accessibilityLabel={t("settings.vesetSelection")}
+              >
+                {vesetOptions.map((option) => (
+                  <Picker.Item
+                    key={option.value}
+                    label={t(option.label)}
+                    value={option.value}
+                  />
+                ))}
+              </Picker>
+            </Host>
             <Text style={[styles.body, styles.vesetHelper, { color: colors.mutedText }]}>
               {t("settings.vesetHelper")}
             </Text>
@@ -237,39 +215,26 @@ export default function PreferencesScreen() {
           <Text style={[styles.sectionTitle, { color: colors.accent }]}>
             {t("settings.language")}
           </Text>
-          <View style={styles.languageChoices}>
-            {languageOptions.map((option) => (
-              <Pressable
-                key={option.value}
-                accessibilityRole="radio"
-                accessibilityState={{
-                  selected: data.settings.language === option.value,
-                  disabled,
-                }}
-                disabled={disabled}
-                onPress={() => void updateLanguage(option.value)}
-                style={[
-                  styles.languageChoice,
-                  { borderColor: data.settings.language === option.value ? colors.accent : colors.border },
-                  data.settings.language === option.value && { backgroundColor: colors.surface },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.radio,
-                    { borderColor: data.settings.language === option.value ? colors.accent : colors.mutedText },
-                  ]}
-                >
-                  {data.settings.language === option.value && (
-                    <View style={[styles.radioSelected, { backgroundColor: colors.accent }]} />
-                  )}
-                </View>
-                <Text style={[styles.languageLabel, { color: colors.text }]}>
-                  {t(option.label)}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          <Host matchContents={{ vertical: true }} style={{ width: "100%" }} seedColor={colors.accent}>
+            <Picker
+              selectedValue={data.settings.language}
+              onValueChange={(value) => {
+                const option = languageOptions.find((item) => item.value === value);
+                if (option) void updateLanguage(option.value);
+              }}
+              appearance="menu"
+              enabled={!disabled}
+              accessibilityLabel={t("settings.language")}
+            >
+              {languageOptions.map((option) => (
+                <Picker.Item
+                  key={option.value}
+                  label={t(option.label)}
+                  value={option.value}
+                />
+              ))}
+            </Picker>
+          </Host>
         </View>
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -367,27 +332,6 @@ const styles = StyleSheet.create({
   feedbackContact: { gap: 4, marginTop: 4 },
   contactLabel: { fontSize: 14, textAlign: "start" },
   deleteError: { gap: 10 },
-  languageChoices: { gap: 8, marginTop: 10 },
-  languageChoice: {
-    alignItems: "center",
-    borderRadius: 12,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 12,
-    minHeight: 48,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  radio: {
-    alignItems: "center",
-    borderRadius: 10,
-    borderWidth: 2,
-    height: 20,
-    justifyContent: "center",
-    width: 20,
-  },
-  radioSelected: { borderRadius: 5, height: 10, width: 10 },
-  languageLabel: { flex: 1, fontSize: 16, textAlign: "start" },
   body: { fontSize: 15, lineHeight: 22, textAlign: "start" },
   vesetHelper: { marginTop: 10 },
   errorCard: { borderRadius: 16, borderWidth: 1, gap: 10, padding: 14 },

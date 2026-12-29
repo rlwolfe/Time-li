@@ -7,7 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "time-li",
     "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "io.github.rlwolfe.timeli"  
+    },
     "android": {
+      "package": "io.github.rlwolfe.timeli",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

@@ -63,7 +63,7 @@ There is **no "today's status" card.**
 
 **Standing rule [AGREED, 2026-12-23]:** First-run setup and Preferences use the same shared Mikva toggle and Tradition controls, so their appearance and behavior cannot drift. The Tradition row appears immediately below the toggle only when Mikva mode is on.
 
-**Preferences implementation status [AGREED, 2026-12-24]:** Preferences is opened from the calendar header. Steps 1–4 implement the screen shell, shared Mikva controls, saved language selection (System default, English, Français, Русский, עברית), About/privacy, and Delete all data. Language applies before startup navigation; a Hebrew/non-Hebrew direction change prompts for a normal app restart. Hebrew uses logical start/end layout and mirrored directional controls.
+**Preferences implementation status [AGREED, 2026-12-24]:** Preferences is opened from the calendar header. Steps 1–4 implement the screen shell, shared Mikva controls, saved language selection (System default, English, Français, Русский, עברית), About/privacy, and Delete all data. Language applies before startup navigation; a Hebrew/non-Hebrew direction change prompts for a normal app restart. Hebrew uses logical start/end layout and mirrored directional controls. Language is selected from a dropdown.
 
 **General**
 - Pregnancy Mode (toggle; pauses predictions and all reminders, spec 18)
@@ -76,10 +76,10 @@ There is **no "today's status" card.**
 
 **Enable Mikva Use**
 - Enable Mikva Use (toggle). When on, these appear:
-  - **Tradition** row (shown only when Mikva mode is on): Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Custom's whole-number picker starts at 1 [AGREED]. Its control label is “Minimum period days”; changing the choice changes the assumed period length (spec 9.2, 10.1). Chosen in first-run setup.
+  - **Tradition** dropdown (shown only when Mikva mode is on): Ashkenazi (5 days), Sephardi (4 days), or Custom (1 to 7 days). Custom's whole-number picker starts at 1 [AGREED]. Its control label is “Minimum period days”; changing the choice changes the assumed period length (spec 9.2, 10.1). Chosen in first-run setup.
   - The choice sets the minimum length of period and the assumed period length; it does not change Veset calculations. [AGREED, 2026-12-25]
   - **Enable Day/Night Selection** (toggle): when off, the "began at night" option is hidden.
-  - **Veset selection**: Track all Vesetot, Beinonit, Chodesh or Haflaga. The current choice is selected. Choosing a type saves it as a manual selection; choosing Track all evaluates available history and keeps Track all if no type is established. A helper explains that Track all determines the type as periods are added, while a chosen type stays until changed.
+  - **Veset selection dropdown**: Track all Vesetot, Beinonit, Chodesh or Haflaga. The current choice is selected. Choosing a type saves it as a manual selection; choosing Track all evaluates available history and keeps Track all if no type is established. A helper explains that Track all determines the type as periods are added, while a chosen type stays until changed.
 - When Mikva mode is off, all of this and every Mikva notification is hidden.
 - [AGREED, 2026-12-24] Turning Mikva mode off hides the Mikva card and all clean-day/Mikva marks while preserving period marks and period entry. Toggling Mikva or changing Tradition never evaluates Veset or changes `vesetSelection` or stored period records. The effective assumed end and outlined display days can change for the latest unconfirmed period only; older unconfirmed periods keep their stored end. Display consumers use one shared derived-period helper.
 
