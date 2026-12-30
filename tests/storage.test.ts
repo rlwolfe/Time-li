@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { parseCalendarDate as d } from "../src/engine/calendarDate.ts";
 import { minimumDaysForSetting } from "../src/engine/mikvah.ts";
 import { CURRENT_SCHEMA_VERSION, emptyAppData } from "../src/storage/defaults.ts";
@@ -31,6 +31,7 @@ test("first launch loads empty default data", async () => {
   assert.equal(data.settings.language, "system");
   assert.equal(data.settings.themeMode, "system");
   assert.equal(data.settings.showHebrewDates, false);
+  assert.equal(data.settings.showMultipleFuturePeriods, false);
   assert.equal(data.settings.mikvahMode, false);
   assert.equal(data.settings.tradition, "ashkenazi");
   assert.equal(data.settings.vesetSelection, "trackAll");
@@ -79,6 +80,7 @@ test("save then load round-trips the document", async () => {
   const data = emptyAppData();
   data.notes.push({ date: d("2026-12-10"), text: "hello" });
   data.settings.language = "he";
+  data.settings.showMultipleFuturePeriods = true;
   await repo.save(data);
   const loaded = await repo.load();
   assert.equal(loaded.source, "main");
@@ -432,14 +434,32 @@ test("invalid settings fall back and report which settings were repaired", async
   stored.settings.tradition = "unknown";
   stored.settings.customMinimumDays = 4;
   stored.settings.vesetSelection = "unknown";
+  stored.settings.showMultipleFuturePeriods = "yes";
   const store = new MemoryKeyValueStore();
   store.items.set(DATA_KEY, JSON.stringify(stored));
 
   const loaded = await new JsonRepository(store).load();
   assert.equal(loaded.data.settings.tradition, "ashkenazi");
   assert.equal(loaded.data.settings.vesetSelection, "trackAll");
+  assert.equal(loaded.data.settings.showMultipleFuturePeriods, false);
   assert.equal("customMinimumDays" in loaded.data.settings, false);
-  assert.deepEqual(loaded.repairs, ["tradition", "vesetSelection"]);
+  assert.deepEqual(loaded.repairs, [
+    "tradition",
+    "vesetSelection",
+    "showMultipleFuturePeriods",
+  ]);
+});
+
+test("schema v2 defaults the new setting when it is missing", async () => {
+  const missing = JSON.parse(JSON.stringify(emptyAppData())) as {
+    settings: Record<string, unknown>;
+  };
+  delete missing.settings.showMultipleFuturePeriods;
+  const missingStore = new MemoryKeyValueStore();
+  missingStore.items.set(DATA_KEY, JSON.stringify(missing));
+  const missingLoaded = await new JsonRepository(missingStore).load();
+  assert.equal(missingLoaded.data.settings.showMultipleFuturePeriods, false);
+  assert.deepEqual(missingLoaded.repairs, []);
 });
 
 test("invalid custom minimum falls back to Ashkenazi and removes the custom value", async () => {

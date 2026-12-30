@@ -1,8 +1,8 @@
 // JSON persistence (architecture "Storage"). The whole document is loaded at startup and saved in
 // one write. The previous good copy is kept as a backup and used if the main copy is unreadable.
 
-import { isValidMinimumDays } from "../engine/mikvah.ts";
 import { tryParseCalendarDate } from "../engine/calendarDate.ts";
+import { isValidMinimumDays } from "../engine/mikvah.ts";
 import {
   SUPPORTED_LANGUAGES,
   type AppData,
@@ -39,7 +39,11 @@ export const DATA_KEY = "app-data";
 export const BACKUP_KEY = "app-data.backup";
 
 export type LoadSource = "main" | "backup" | "empty";
-export type LoadRepair = "tradition" | "vesetSelection" | "pregnancies";
+export type LoadRepair =
+  | "tradition"
+  | "vesetSelection"
+  | "showMultipleFuturePeriods"
+  | "pregnancies";
 
 export interface LoadResult {
   data: AppData;
@@ -179,13 +183,26 @@ function normalizeSettings(value: unknown): { settings: Settings; repairs: LoadR
     : "trackAll";
   if (vesetSelection !== stored.vesetSelection) repairs.add("vesetSelection");
 
+  const showMultipleFuturePeriods =
+    typeof stored.showMultipleFuturePeriods === "boolean"
+      ? stored.showMultipleFuturePeriods
+      : false;
+  if (
+    stored.showMultipleFuturePeriods !== undefined &&
+    typeof stored.showMultipleFuturePeriods !== "boolean"
+  ) {
+    repairs.add("showMultipleFuturePeriods");
+  }
+
   const normalized: Record<string, unknown> = {
     ...defaultSettings(),
     ...stored,
     language,
     tradition,
     vesetSelection,
+    showMultipleFuturePeriods,
   };
+
   if (tradition === "custom") {
     normalized.customMinimumDays = customMinimumDays;
   } else {

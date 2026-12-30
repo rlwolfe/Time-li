@@ -6,6 +6,7 @@ import {
   parseCalendarDate as d,
   type CalendarDate,
 } from "../src/engine/calendarDate.ts";
+import { effectiveFuturePeriodCount } from "../src/engine/predictions.ts";
 import {
   calendarDateFromHebrew,
   createHebrewCalendar,
@@ -645,6 +646,13 @@ test("AppData Veset selection changes only for an automatic established decision
 
   const updated = applyEstablishedVesetDecision(data, decision);
   assert.equal(updated.settings.vesetSelection, decision.selection);
+  assert.equal(
+    effectiveFuturePeriodCount({
+      ...updated.settings,
+      showMultipleFuturePeriods: true,
+    }),
+    6,
+  );
   assert.notEqual(updated, data);
   assert.deepEqual(data, original);
   assert.deepEqual(updated, {

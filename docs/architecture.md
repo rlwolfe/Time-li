@@ -46,7 +46,7 @@ src/engine/         pure TypeScript, no UI, no I/O      all calculation rules
 
 The data set is small (the 50 most recent periods and their day records, well under 1 MB) and the engine works on in-memory arrays, so no database is needed (spec 5). Instead: [AGREED, 2026-12-25]
 
-- `AppData` is one JSON document at schema version 2. It is loaded fully at startup into the store; settings include the Veset selection and custom minimum, and `pregnancies` stores `{ start: CalendarDate; end: CalendarDate | null }` records.
+- `AppData` is one JSON document at schema version 2. It is loaded fully at startup into the store; settings include the Veset selection, custom minimum, and `showMultipleFuturePeriods` (default false). A missing field loads as false without a schema migration; a value that is not a boolean is repaired to false and reported. `pregnancies` stores `{ start: CalendarDate; end: CalendarDate | null }` records.
 - `JsonRepository` talks to a small `KeyValueStore` port for get, set, and remove operations. `MemoryKeyValueStore` is used in tests; no AsyncStorage adapter is part of schema v2.
 - Saves write the whole document in one call. A backup copy of the previous document is written first and used if the main copy cannot be parsed. If either stored value has a newer schema, saves are refused until `discardNewerData()` is explicitly called; refusal leaves both values unchanged.
 - [AGREED, 2026-12-24] Delete all data removes the backup key before the main key. On partial failure, retain in-memory data and allow retry; reset the Zustand store only after both removals succeed. The reset returns to first-run setup with System default language, and write actions stay blocked until setup completes.

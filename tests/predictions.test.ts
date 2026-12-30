@@ -12,7 +12,10 @@ import {
   type VesetPeriod,
 } from "../src/engine/veset.ts";
 import { createHebrewCalendar } from "../src/engine/hebrewCalendar.ts";
-import { predictCycles } from "../src/engine/predictions.ts";
+import {
+  effectiveFuturePeriodCount,
+  predictCycles,
+} from "../src/engine/predictions.ts";
 
 const calendar = createHebrewCalendar();
 
@@ -51,7 +54,7 @@ function settings(
     language: "en",
     themeMode: "system",
     showHebrewDates: false,
-    predictionsShown: 1,
+    showMultipleFuturePeriods: false,
     mikvahMode,
     vesetSelection,
     tradition: "ashkenazi",
@@ -260,6 +263,52 @@ test("count returns one or six chained predictions", () => {
       end: d("2026-04-15"),
     });
   }
+});
+
+test("effective future count respects the setting and Track all lock", () => {
+  assert.equal(effectiveFuturePeriodCount(settings(false)), 1);
+  assert.equal(
+    effectiveFuturePeriodCount({
+      ...settings(false),
+      showMultipleFuturePeriods: true,
+    }),
+    6,
+  );
+  assert.equal(
+    effectiveFuturePeriodCount({
+      ...settings(true),
+      showMultipleFuturePeriods: true,
+      vesetSelection: "beinonit",
+    }),
+    6,
+  );
+  assert.equal(
+    effectiveFuturePeriodCount({
+      ...settings(true),
+      vesetSelection: "beinonit",
+    }),
+    1,
+  );
+
+  const trackAll = { ...settings(true), showMultipleFuturePeriods: true };
+  const undetermined = vesetDecision([], "trackAll");
+  assert.equal(effectiveFuturePeriodCount(trackAll, undetermined), 1);
+  assert.equal(effectiveFuturePeriodCount(trackAll), 1);
+
+  const established: VesetDecision = {
+    kind: "established",
+    selection: "beinonit",
+    intervalsExamined: 3,
+    candidates: [],
+  };
+  assert.equal(effectiveFuturePeriodCount(trackAll, established), 6);
+  assert.equal(
+    effectiveFuturePeriodCount(
+      { ...trackAll, showMultipleFuturePeriods: false },
+      established,
+    ),
+    1,
+  );
 });
 
 test("Mikva established Beinonit and Haflaga predictions chain from their selected date", () => {

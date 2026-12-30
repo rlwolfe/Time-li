@@ -65,7 +65,7 @@ interface SettingsFields {
   themeMode: ThemeMode;
   /** Show the Hebrew date under each Gregorian date. There is no fully Hebrew view (spec 3). */
   showHebrewDates: boolean;
-  predictionsShown: 1 | 6;
+  showMultipleFuturePeriods: boolean;
   mikvahMode: boolean;
   vesetSelection: VesetSelection;
 }

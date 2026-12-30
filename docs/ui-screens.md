@@ -68,7 +68,7 @@ There is **no "today's status" card.**
 **General**
 - Pregnancy Mode (toggle; pauses predictions and all reminders, spec 18)
 - Enable Hebrew Dates (toggle; no sub-option)
-- Show Multiple Future Periods (toggle): off shows one prediction, on shows six.
+- Show Multiple Future Periods (toggle): off shows one prediction, on shows six. Mikva on with Track all and no established Veset locks the count at one; the saved toggle choice is retained and applies again when a type is in force. [AGREED, 2026-12-28]
 - Enable Ovulation Tracking (toggle)
 - Show List View on Main Screen (toggle)
 - Reminders (opens the reminders screen: global toggle with the permission note, per-type toggles and times, clean-day times and the daylight-saving choice)

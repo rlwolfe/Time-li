@@ -169,6 +169,7 @@ An interval longer than 60 days and any interval that crosses a pregnancy are ex
 ### 12.2 Number displayed [AGREED]
 - [AGREED, 2026-12-24] One or six future predictions; no other number. Other counts are rejected. Preferences: the toggle "Show Multiple Future Periods" off shows one, on shows six.
 - [AGREED, 2026-12-24] When Mikvah mode is on and the Veset selection is Track all, the number of future predictions is locked at one and 'Show Multiple Future Periods' is disabled with a short note.
+- [AGREED, 2026-12-28] `Settings.showMultipleFuturePeriods` is a boolean defaulting to false. The pure engine function `effectiveFuturePeriodCount(settings, vesetDecision?)` returns 1 or 6. With Mikvah on, Track all locks the count at 1 only while no Veset type is established; an established evaluated decision or a stored selected type unlocks the user's saved choice. Locking never changes the stored setting, so that choice applies again when unlocked. A missing value in schema v2 loads as false; a value that is not a boolean is repaired to false and reported.
 
 ### 12.3 Skipped periods [AGREED]
 Available only when birth-control calculations are on (the **Skip Period** button on the main screen). The skipped period's expected date becomes the start of the next 28-day prediction. A period that was not marked skipped and is entered later is added to history and used. No invented skipped records.

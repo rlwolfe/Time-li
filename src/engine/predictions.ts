@@ -23,6 +23,17 @@ import {
   type VesetType,
 } from "./veset.ts";
 
+export function effectiveFuturePeriodCount(
+  settings: Settings,
+  vesetDecision?: VesetDecision,
+): 1 | 6 {
+  const locked =
+    settings.mikvahMode &&
+    settings.vesetSelection === "trackAll" &&
+    vesetDecision?.kind !== "established";
+  return locked || !settings.showMultipleFuturePeriods ? 1 : 6;
+}
+
 type PredictionSettings = Pick<Settings, "mikvahMode" | "vesetSelection"> &
   (
     | { tradition: "ashkenazi" | "sephardi" }

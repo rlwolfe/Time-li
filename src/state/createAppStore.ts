@@ -293,7 +293,7 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
           language: data.settings.language,
           themeMode: data.settings.themeMode,
           showHebrewDates: data.settings.showHebrewDates,
-          predictionsShown: data.settings.predictionsShown,
+          showMultipleFuturePeriods: data.settings.showMultipleFuturePeriods,
           mikvahMode,
           vesetSelection: data.settings.vesetSelection,
         };
@@ -322,7 +322,7 @@ export function createAppStore(repository: JsonRepository): StoreApi<AppStoreSta
           language: data.settings.language,
           themeMode: data.settings.themeMode,
           showHebrewDates: data.settings.showHebrewDates,
-          predictionsShown: data.settings.predictionsShown,
+          showMultipleFuturePeriods: data.settings.showMultipleFuturePeriods,
           mikvahMode,
           vesetSelection: data.settings.vesetSelection,
         };

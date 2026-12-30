@@ -7,7 +7,7 @@ export function defaultSettings(): Settings {
     language: "system",
     themeMode: "system", // follow the device by default (spec 4)
     showHebrewDates: false, // Gregorian is the default in every language (spec 3)
-    predictionsShown: 1,
+    showMultipleFuturePeriods: false,
     mikvahMode: false,
     tradition: "ashkenazi",
     vesetSelection: "trackAll",
