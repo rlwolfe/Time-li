@@ -1,5 +1,6 @@
 import { compareDates, type CalendarDate } from "../engine/calendarDate.ts";
 import { createHebrewCalendar } from "../engine/hebrewCalendar.ts";
+import { predictedOnah } from "../engine/mikvah.ts";
 import { predictCycles } from "../engine/predictions.ts";
 import type { AppData } from "../engine/types.ts";
 import {
@@ -11,14 +12,14 @@ import {
 
 export type NextPeriodCardState =
   | {
-      kind: "predicted";
-      start: CalendarDate;
-      lengthDays: number;
-      dateStatus: "today" | "future" | "past";
-      intervalBasis?: "average" | "default28" | "latest";
-      fallbackFrom?: "haflaga";
-      onah?: Onah;
-    }
+    kind: "predicted";
+    start: CalendarDate;
+    lengthDays: number;
+    dateStatus: "today" | "future" | "past";
+    intervalBasis?: "average" | "default28" | "latest";
+    fallbackFrom?: "haflaga";
+    onah?: Onah;
+  }
   | { kind: "none" }
   | { kind: "lastPeriod"; start: CalendarDate }
   | { kind: "nextVeset"; date: CalendarDate; onah: Onah; dateStatus: "today" | "future" | "past" };
@@ -94,13 +95,6 @@ export function selectNextVesetCandidate(
   };
 }
 
-function latestPeriodOnah(data: AppData): Onah | undefined {
-  const latest = data.periods.slice()
-    .sort((left, right) => compareDates(right.start, left.start))[0];
-  if (latest === undefined) return undefined;
-  return latest.startedAtNight ? "night" : "day";
-}
-
 export function getNextPeriodCardState(
   data: AppData,
   today: CalendarDate,
@@ -128,28 +122,28 @@ export function getNextPeriodCardState(
       return selected === null
         ? null
         : {
-            kind: "nextVeset",
-            ...selected,
-          };
+          kind: "nextVeset",
+          ...selected,
+        };
     }
 
-    const onah = data.settings.mikvahMode ? latestPeriodOnah(data) : undefined;
+    const onah = data.settings.mikvahMode ? predictedOnah(data.periods) : undefined;
     const cycle = result.cycles[0];
     return cycle === undefined
       ? null
       : {
-          kind: "predicted",
-          start: cycle.start,
-          lengthDays: cycle.lengthDays,
-          dateStatus: dateStatus(cycle.start, today),
-          ...(cycle.intervalBasis === undefined
-            ? {}
-            : { intervalBasis: cycle.intervalBasis }),
-          ...(cycle.fallbackFrom === undefined
-            ? {}
-            : { fallbackFrom: cycle.fallbackFrom }),
-          ...(onah === undefined ? {} : { onah }),
-        };
+        kind: "predicted",
+        start: cycle.start,
+        lengthDays: cycle.lengthDays,
+        dateStatus: dateStatus(cycle.start, today),
+        ...(cycle.intervalBasis === undefined
+          ? {}
+          : { intervalBasis: cycle.intervalBasis }),
+        ...(cycle.fallbackFrom === undefined
+          ? {}
+          : { fallbackFrom: cycle.fallbackFrom }),
+        ...(onah === undefined ? {} : { onah }),
+      };
   } catch (error) {
     if (error instanceof RangeError) return null;
     throw error;

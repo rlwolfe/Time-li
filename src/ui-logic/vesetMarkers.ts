@@ -1,5 +1,6 @@
-import { compareDates, type CalendarDate } from "../engine/calendarDate.ts";
+import { type CalendarDate } from "../engine/calendarDate.ts";
 import { createHebrewCalendar } from "../engine/hebrewCalendar.ts";
+import { predictedOnah } from "../engine/mikvah.ts";
 import type { AppData } from "../engine/types.ts";
 import {
   evaluateAppVeset,
@@ -70,11 +71,8 @@ export function getVesetMarkers(
   }
 
   if (nextPeriod?.kind !== "predicted") return [];
-  const latestPeriod = data.periods
-    .slice()
-    .sort((left, right) => compareDates(right.start, left.start))[0];
-  if (latestPeriod === undefined) return [];
-  const onah: Onah = latestPeriod.startedAtNight ? "night" : "day";
+  const onah = predictedOnah(data.periods);
+  if (onah === undefined) return [];
 
   return markersFromCandidates([
     { date: nextPeriod.start, onah },

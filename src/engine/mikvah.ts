@@ -32,6 +32,21 @@ export function halachicStart(start: CalendarDate, startedAtNight: boolean): Cal
   return startedAtNight ? addDays(start, 1) : start;
 }
 
+/** Onah of a predicted period start: the majority of the newest three recorded
+ *  periods, or the newest period's onah when fewer than three are recorded. */
+export function predictedOnah(
+  periods: readonly Pick<PeriodRecord, "start" | "startedAtNight">[],
+): "day" | "night" | undefined {
+  const newest = [...periods]
+    .sort((left, right) => compareDates(right.start, left.start))
+    .slice(0, 3);
+  const latest = newest[0];
+  if (latest === undefined) return undefined;
+  if (newest.length < 3) return latest.startedAtNight ? "night" : "day";
+  const nights = newest.filter((period) => period.startedAtNight).length;
+  return nights >= 2 ? "night" : "day";
+}
+
 /**
  * Date of the last minimum day, counting the first counted day as day 1 (spec 10.1).
  * Ashkenazi, start 7 Nov: 11 Nov. Same period begun at night: 12 Nov.

@@ -13,6 +13,7 @@ import {
   minimumDaysForSetting,
   planMikvah,
   planMikvahForHistory,
+  predictedOnah,
   restartCleanDays,
 } from "../src/engine/mikvah.ts";
 import type { PeriodRecord } from "../src/engine/types.ts";
@@ -435,4 +436,31 @@ test("for an older period the tapped day cannot be after its Mikva day", () => {
     ["hefsek", "firstCleanDay"],
   );
   assert.ok(restartCleanDays(p, d("2026-06-13"), "hefsek", 5, today, { isMostRecent: true }).ok);
+});
+
+test("the predicted onah is the majority of the newest three periods, or the newest period when fewer than three", () => {
+  const p = (start: string, night: boolean) => period(start, start, night);
+  assert.equal(predictedOnah([]), undefined);
+  assert.equal(predictedOnah([p("2026-10-01", true)]), "night");
+  assert.equal(predictedOnah([p("2026-09-01", false), p("2026-10-01", true)]), "night");
+  assert.equal(predictedOnah([p("2026-09-01", true), p("2026-10-01", false)]), "day");
+  assert.equal(
+    predictedOnah([p("2026-08-01", true), p("2026-09-01", true), p("2026-10-01", false)]),
+    "night",
+  );
+  assert.equal(
+    predictedOnah([p("2026-08-01", false), p("2026-09-01", false), p("2026-10-01", true)]),
+    "day",
+  );
+  // Only the newest three count, whatever the input order.
+  assert.equal(
+    predictedOnah([
+      p("2026-10-01", false),
+      p("2026-05-01", true),
+      p("2026-06-01", true),
+      p("2026-07-01", false),
+      p("2026-08-01", false),
+    ]),
+    "day",
+  );
 });
